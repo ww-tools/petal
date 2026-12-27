@@ -1,0 +1,219 @@
+/* Choices, words edited in place, forms, help, names over controls and radio buttons. */
+.choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2);
+  min-width: 0;
+}
+.choice {
+  position: relative;
+  display: grid;
+  min-height: var(--control);
+  padding: var(--s2) 12px;
+  border: 1px solid var(--rule-2);
+  border-radius: 5px;
+  background: var(--field);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.choice:hover {
+  background: var(--tab-hover);
+}
+.choice[aria-pressed="true"] {
+  border-color: var(--line);
+  background: var(--tab);
+}
+.choice[aria-disabled="true"] {
+  background: var(--field);
+  opacity: 0.55;
+  cursor: default;
+}
+.choice[aria-disabled="true"][aria-pressed="true"] {
+  background: var(--tab);
+}
+.choice-words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+}
+.choice-mark {
+  font-weight: 700;
+}
+
+.editable {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  min-width: 0;
+}
+.editable-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-self: stretch;
+}
+/* The copy and the box must wrap alike: same font, padding, border and breaking. */
+.editable-box::after,
+.editable-box > textarea.field {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: var(--control);
+  padding: var(--s2) 12px;
+  border: 1px solid transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.editable-box::after {
+  content: attr(data-words) " ";
+  visibility: hidden;
+}
+.editable-box > textarea.field {
+  field-sizing: fixed;
+  height: 100%;
+  overflow: hidden;
+  resize: none;
+  background: none;
+}
+/* A finger cannot point first, so a line shows that the words can be changed. */
+@media (hover: none) {
+  .editable-box > textarea.field {
+    border-bottom-color: var(--rule-2);
+  }
+}
+/* With no words there would be nothing to press on. */
+.editable-box[data-words=""] > textarea.field,
+.editable-box > textarea.field:is(:hover, :focus) {
+  border-color: var(--rule-2);
+  background: var(--field);
+}
+.editable-box > textarea.field[aria-invalid="true"] {
+  border-color: var(--accent-text);
+}
+.editable-box > textarea.field[aria-busy="true"] {
+  cursor: progress;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s3);
+}
+.form-refusal {
+  overflow-wrap: anywhere;
+}
+/* Empty, it takes no room, and is still there for a screen reader to hear what appears in it. */
+.form-refusal:empty {
+  position: absolute;
+}
+.form button[aria-busy="true"] {
+  position: relative;
+  cursor: progress;
+}
+
+.button.help {
+  flex: none;
+  justify-content: center;
+  width: var(--control);
+  height: var(--control);
+  padding: 0;
+  border: 1px solid var(--rule-2);
+  border-radius: 50%;
+  font-weight: 700;
+}
+.help-words {
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  margin: 0;
+  padding: var(--s3);
+  overflow-y: auto;
+  border: 1px solid var(--rule-2);
+  border-radius: 3px;
+  background: var(--field);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity var(--quick),
+    transform var(--quick),
+    overlay var(--quick) allow-discrete,
+    display var(--quick) allow-discrete;
+}
+.help-words:popover-open {
+  opacity: 1;
+  transform: none;
+}
+.help-words:not(:popover-open) {
+  pointer-events: none;
+}
+@starting-style {
+  .help-words:popover-open {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.labeled.named {
+  grid-template-columns: minmax(0, 1fr);
+}
+.named > .soft {
+  overflow-wrap: anywhere;
+}
+
+.radios {
+  min-width: 0;
+}
+.radios legend {
+  max-width: 100%;
+  margin-bottom: var(--s1);
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.radios > .across {
+  gap: var(--s2);
+}
+.radio {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--control);
+  padding: var(--s1) 12px;
+  border: 1px solid var(--rule-2);
+  border-radius: 3px;
+  background: var(--field);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.radio:hover {
+  background: var(--tab-hover);
+}
+.radio:has(:checked) {
+  border-color: var(--line);
+  background: var(--tab);
+}
+.radio input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--line);
+}
+.radio > span {
+  min-width: 0;
+}
+.radios:disabled .radio {
+  opacity: 0.55;
+  cursor: default;
+}

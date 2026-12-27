@@ -20,7 +20,22 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
         parts: ["Button", "useSaved"],
         use: "To do one thing the moment it is pressed.",
       },
+      {
+        slug: "choices",
+        title: "Choices",
+        parts: ["Choices"],
+        use: "To answer a question, where each answer needs a word on what it does.",
+      },
       { slug: "field", title: "Field", parts: ["Field"], use: "When the person has to type something." },
+      {
+        slug: "editable-text",
+        title: "EditableText",
+        parts: ["EditableText"],
+        use: "For words that are changed where they stand.",
+      },
+      { slug: "form", title: "Form", parts: ["Form"], use: "For several fields that are sent together." },
+      { slug: "labeled", title: "Labeled", parts: ["Labeled"], use: "For a small name over any control." },
+      { slug: "radios", title: "Radios", parts: ["Radios"], use: "To choose one of a few values, all in sight." },
       { slug: "select", title: "Select", parts: ["Select"], use: "To choose one of a fixed set of values." },
       { slug: "check", title: "Check", parts: ["Check"], use: "For something that is either on or off." },
       { slug: "hold", title: "Hold", parts: ["Hold"], use: "For a button that must not be pressed by accident." },
@@ -38,12 +53,21 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
         use: "For a few extra words that nobody needs to finish.",
       },
       { slug: "dialog", title: "Dialog", parts: ["Dialog"], use: "For a question or a short form over the page." },
+      { slug: "help", title: "Help", parts: ["Help"], use: "For an explanation that only some people need." },
+      { slug: "tips", title: "Tips", parts: ["Tips"], use: "For the values of a chart, under the pointer." },
+      {
+        slug: "link",
+        title: "Link",
+        parts: ["Link"],
+        use: "For an address inside the product, followed without loading the page.",
+      },
     ],
   },
   {
     name: "Lists",
     entries: [
       { slug: "list", title: "List", parts: ["List"], use: "For rows of like things that the person works through." },
+      { slug: "fold", title: "Fold", parts: ["Fold"], use: "For a row that goes while its removal is saved." },
       { slug: "band", title: "Band", parts: ["Band"], use: "For a long list that scrolls within its own height." },
       { slug: "tabs", title: "Tabs", parts: ["Tabs"], use: "For parts of one page, shown one at a time." },
       {
@@ -72,6 +96,13 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
         use: "Where there is nothing yet, to offer the way to fill it.",
       },
       { slug: "skeleton", title: "Skeleton", parts: ["Skeleton"], use: "While rows are being fetched." },
+      {
+        slug: "when",
+        title: "When",
+        parts: ["When"],
+        use: "Around what is fetched, for its loading and error states.",
+      },
+      { slug: "working", title: "Working", parts: ["Working"], use: "While something long is running." },
     ],
   },
   {
@@ -91,6 +122,12 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
   {
     name: "Page",
     entries: [
+      {
+        slug: "look",
+        title: "Look",
+        parts: ["applyLook", "setLook", "useLook", "lookChoices"],
+        use: "For the colors, font, text size and movement a person chooses.",
+      },
       {
         slug: "page-head",
         title: "PageHead",

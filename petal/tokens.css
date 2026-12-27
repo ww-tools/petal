@@ -23,6 +23,52 @@
   --serif: "Averia Serif Libre", Georgia, serif;
   --sans: "Averia Sans Libre", "Segoe UI", sans-serif;
   --mono: "Courier Prime", "Courier New", monospace;
+  /* The fonts of numbers that change, in text and in headings. Their digits have one width. */
+  --figures-sans: "Even Sans", var(--sans);
+  --figures-serif: "Even Serif", var(--serif);
+}
+
+/* Other fonts: data-type="..." on <html>, set by setLook (ui/look.ts). "averia", the default, has no rule.
+   These have digits of one width of their own, or take them with tabular-nums (base.css). Fredoka and Georgia
+   do not for certain, so the numbers in their headings are set in the text font. */
+:root[data-type="alegreya"] {
+  --serif: "Alegreya", Georgia, serif;
+  --sans: "Alegreya Sans", "Segoe UI", sans-serif;
+  --figures-sans: var(--sans);
+  --figures-serif: var(--serif);
+}
+:root[data-type="clear"] {
+  --serif: "Literata", Georgia, serif;
+  --sans: "Atkinson Hyperlegible", "Segoe UI", sans-serif;
+  --figures-sans: var(--sans);
+  --figures-serif: var(--serif);
+}
+:root[data-type="round"] {
+  --serif: "Fredoka", "Segoe UI", sans-serif;
+  --sans: "Nunito", "Segoe UI", sans-serif;
+  --figures-sans: var(--sans);
+  --figures-serif: var(--sans);
+}
+:root[data-type="system"] {
+  --serif: Georgia, serif;
+  --sans: system-ui, sans-serif;
+  --figures-sans: var(--sans);
+  --figures-serif: var(--sans);
+}
+
+/* The size of all text: data-size="..." on <html>. In percent of the browser's own 16 px, so that its setting
+   still counts: small is 15 px, regular 16, large 18, largest 20. */
+:root[data-size="small"] {
+  font-size: 93.75%; /* design: the size of all text */
+}
+:root[data-size="regular"] {
+  font-size: 100%; /* design: the size of all text */
+}
+:root[data-size="large"] {
+  font-size: 112.5%; /* design: the size of all text */
+}
+:root[data-size="largest"] {
+  font-size: 125%; /* design: the size of all text */
 }
 
 :root {
@@ -258,12 +304,12 @@
 
 /* The font of numbers that change, where the text around them has this font. Its digits have one width. */
 body {
-  --figures: "Even Sans", var(--sans);
+  --figures: var(--figures-sans);
 }
 h1,
 h2,
 h3 {
-  --figures: "Even Serif", var(--serif);
+  --figures: var(--figures-serif);
 }
 code,
 pre {

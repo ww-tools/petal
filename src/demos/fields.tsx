@@ -107,7 +107,15 @@ const places = {
   long: "The old bakery at the corner of the market square",
 };
 
+const people = [
+  { id: "anna", name: "Anna Berg" },
+  { id: "bo", name: "Bo Lind" },
+  { id: "carla", name: "Carla Nyström" },
+];
+
 export function Selects() {
+  const [payer, setPayer] = useState("");
+  const [often, setOften] = useState<keyof typeof rounds>("week");
   const [round, setRound] = useState<keyof typeof rounds>("month");
   const [place, setPlace] = useState<keyof typeof places>("house");
   return (
@@ -120,6 +128,16 @@ export function Selects() {
       <State name="Long words" note="The list shows each value in full.">
         <div className="narrow">
           <Select label="Where it was" words={places} value={place} onChoose={setPlace} />
+        </div>
+      </State>
+      <State name="Empty" note="Nothing can be chosen too. The names come from a list.">
+        <div className="narrow">
+          <Select label="Paid by" items={people} empty="Nobody yet" value={payer} onChoose={setPayer} />
+        </div>
+      </State>
+      <State name="Quiet" note="No border until it is pointed at or focused.">
+        <div className="narrow">
+          <Select label="Reminder" words={rounds} value={often} onChoose={setOften} quiet />
         </div>
       </State>
     </>

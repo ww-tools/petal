@@ -59,7 +59,7 @@ export function Skeletons() {
   const [loading, setLoading] = useState(false);
   return (
     <>
-      <State name="Loading" note="Shaped like the rows that are coming.">
+      <State name="Loading" note="Shaped like the rows that are coming. After a second it says for how long.">
         <Skeleton rows={4} />
       </State>
       <State name="Working" note="The rows take its place when they arrive.">

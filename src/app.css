@@ -67,7 +67,7 @@ main.page {
   gap: var(--s1);
 }
 .switches .labeled {
-  width: 160px;
+  width: 11rem;
 }
 .state {
   gap: var(--s2);
@@ -105,7 +105,7 @@ main.page {
   font-weight: 700;
 }
 .big {
-  --figures: "Even Serif", var(--serif);
+  --figures: var(--figures-serif);
   min-width: 112px;
   font-family: var(--serif);
   font-size: var(--head);

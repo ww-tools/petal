@@ -1,26 +1,70 @@
 import { useId } from "react";
+import "./waiting.css";
 
-interface Props<K extends string> {
+interface Shared {
   label: string;
-  /** Each value with the words shown for it. */
+  /** No border until it is pointed at or focused. */
+  quiet?: boolean;
+}
+
+/** The values are fixed: each with the words shown for it. */
+interface Words<K extends string> extends Shared {
   words: Record<K, string>;
+  items?: never;
+  empty?: never;
   value: K;
   onChoose: (value: K) => void;
 }
 
-/** One of a fixed set of values, in the browser's own list. */
-export function Select<K extends string>({ label, words, value, onChoose }: Props<K>) {
+/** The same, where nothing can be chosen too: `empty` says it, and its value is "". */
+interface WordsOrNone<K extends string> extends Shared {
+  words: Record<K, string>;
+  items?: never;
+  empty: string;
+  value: K | "";
+  onChoose: (value: K | "") => void;
+}
+
+/** The values are data: things with an id and a name. With `empty`, "" is none of them. */
+interface Items extends Shared {
+  words?: never;
+  items: readonly { id: string; name: string }[];
+  empty?: string;
+  value: string;
+  onChoose: (value: string) => void;
+}
+
+/** One of a set of values, in the browser's own list. */
+export function Select<K extends string>(props: Words<K>): React.JSX.Element;
+export function Select<K extends string>(props: WordsOrNone<K>): React.JSX.Element;
+export function Select(props: Items): React.JSX.Element;
+export function Select({
+  label,
+  quiet,
+  words,
+  items,
+  empty,
+  value,
+  onChoose,
+}: Words<string> | WordsOrNone<string> | Items) {
   const id = useId();
+  const options = items ?? Object.entries(words).map(([key, name]) => ({ id: key, name }));
   return (
     <div className="labeled">
       <label className="small soft" htmlFor={id}>
         {label}
       </label>
       <span className="select-box">
-        <select id={id} className="select" value={value} onChange={(e) => onChoose(e.target.value as K)}>
-          {Object.entries<string>(words).map(([key, shown]) => (
-            <option key={key} value={key}>
-              {shown}
+        <select
+          id={id}
+          className={quiet ? "select quiet" : "select"}
+          value={value}
+          onChange={(e) => onChoose(e.target.value)}
+        >
+          {empty !== undefined && <option value="">{empty}</option>}
+          {options.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.name}
             </option>
           ))}
         </select>

@@ -1,5 +1,9 @@
-/** Whether the person asked for less motion. The style sheet stops CSS motion by itself; script asks here. */
-export const still = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/**
+ * Whether the person asked for less motion, of the computer or with data-still="true" on <html>. The style sheet
+ * stops CSS motion by itself; script asks here.
+ */
+export const still = (): boolean =>
+  document.documentElement.dataset.still === "true" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Plays a short movement from script. Resolves at once when nothing should move. */
 export async function move(element: Element, frames: Keyframe[], ms = 180, delay = 0): Promise<void> {
