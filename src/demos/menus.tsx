@@ -44,22 +44,16 @@ export function Tooltips() {
       <State name="Working" note="Point at it, move the keyboard to it, or press it long.">
         <div className="across">
           <Tooltip text="Only you see this">
-            <button type="button" className="button">
-              Draft
-            </button>
+            <Button onPress={() => {}}>Draft</Button>
           </Tooltip>
           <Tooltip text="The next tooltip comes at once">
-            <button type="button" className="button">
-              Archive
-            </button>
+            <Button onPress={() => {}}>Archive</Button>
           </Tooltip>
         </div>
       </State>
       <State name="Long words">
         <Tooltip text="Everyone in the group gets a message the next time they open it, but no email and no sound.">
-          <button type="button" className="button">
-            Tell the group
-          </button>
+          <Button onPress={() => {}}>Tell the group</Button>
         </Tooltip>
       </State>
     </>
