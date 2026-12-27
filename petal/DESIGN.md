@@ -1,15 +1,19 @@
 # The look and behaviour of every mandalia product
 
 mandalia's own look is the design system. Numbers are borrowed from Apple HIG, Material 3, Fluent 2, Carbon, Atlassian and Ant Design; their styles are not mixed in.
-Source of truth in mandalia: web/src/theme/colors.css, base.css, fonts.ts and web/src/ui/. Copy their values; do not invent new ones.
+Petal is the source of truth: the values are in tokens.css and base.css, the parts in ui/. Use them; do not invent new ones. Paths here are inside Petal's folder: `petal/` in Petal itself, `vendor/petal/` in a product.
+
+## Use it
+
+A product keeps a copy of the folder in vendor/petal and changes nothing in it. It needs react and react-dom, no font package. Import `base.css` once, parts from `ui` (`import { Button } from "../vendor/petal/ui"`), have `<Toasts />` once at the root, and call `followLight()` once at the start. So that a page never opens by day and then turns, a script in its `<head>` sets `data-light` on <html> to `day` or `lamplight` from `matchMedia("(prefers-color-scheme: dark)")`.
 
 ## Tokens (the only values allowed)
 - Color: only the names in tokens.css (--ground, --aside, --field, --ink, --soft, --rule, --rule-2, --btn, --on-btn, --btn-hover, --btn-2, --need, --accent-text, --tab, --tab-hover, --line, --cold, --leaf-text). Default set pink-and-cream; day or lamplight follows the computer (`data-light` on <html>, never a `prefers-color-scheme` rule of your own). No literal colors, gradients, glows or shadows.
 - Type: Averia Serif Libre for headings, Averia Sans Libre for text, Courier Prime only for code and identifiers. Sizes: --small, 1rem, --head, --title, and h3 1.0625rem. Weights 400 and 700.
 - Space (4 px base, Fluent and Carbon): --s1 4, --s2 8, --s3 16, --s4 24, --s5 32, and 48 and 64 between page sections. 12 px inside fields.
 - Controls 44 px high (Apple and Fluent touch target); rows 36 px; menu items 40 px.
-- Radius: 3 px for fields, menus and dialogs, 5 px (--round) for buttons. Nested corners: outer radius = inner radius + padding (`.nest`, `.nest.buttons` in style.css).
-- Numbers that change keep digits of one width: tables, `time`, `output` and number fields do by themselves, anything else gets `.figures`. The font that does it is `--figures` (src/fonts/): Averia has no such digits, so `font-variant-numeric` alone changes nothing. Text outside h1 to h3 that is set in --serif also sets `--figures: "Even Serif", var(--serif)`. A product with other fonts changes `--figures` with them.
+- Radius: 3 px for fields, menus and dialogs, 5 px (--round) for buttons. Nested corners: outer radius = inner radius + padding (`.nest`, `.nest.buttons` in base.css).
+- Numbers that change keep digits of one width: tables, `time`, `output` and number fields do by themselves, anything else gets `.figures`. The font that does it is `--figures` (fonts/): Averia has no such digits, so `font-variant-numeric` alone changes nothing. Text outside h1 to h3 that is set in --serif also sets `--figures: "Even Serif", var(--serif)`. A product with other fonts changes `--figures` with them.
 - Lines: --light-rule between rows, --heavy-rule under a page head. Separate groups with space before lines.
 - Widths to support: 390, 768, 1024, 1280, 1440. Under 700 px the page edge is 16 px (Material compact), else 28 px. No sideways scrolling.
 
@@ -34,7 +38,7 @@ Source of truth in mandalia: web/src/theme/colors.css, base.css, fonts.ts and we
 ## Details, when the product has the thing
 1 Submenu stays open while the pointer travels to it (safe triangle). 2 Deleting something that cannot be restored: hold the button to delete (keyboard: hold Enter or Space), no popup. 3 Nested corners: outer = inner + padding. 4 Changing numbers: digits of one width (`--figures`). 5 Menus grow from the button that opened them. 6 A count that went up pulses once. 7 An opened card grows into the page. 8 Swapped icons cross-fade with a blur. 9 Scrolling past the end of a list gives a little and springs back, where the system does not already. 10 Dialog: the rest of the page dims and blurs. 11 Switching day and lamplight wipes across instead of flashing. 12 A changed number rolls up or down so the direction is seen. 13 A result that was being checked appears letter by letter. 14 A dragged item lifts and the others make room. 15 Overlapping avatars fan out on hover. 16 Several messages stack and expand on hover. 17 Touch lists: swipe a row for its actions, which also exist without swiping. 18 On success the check mark draws itself. 19 Carousel side items sit smaller behind the middle one. 20 A deleted row collapses so the list does not jump. 21 The tab highlight slides to the chosen tab. 22 A first view fades in top to bottom in a quick stagger, once. 23 A like or tick shows at once and is saved after; undo it with a message if saving fails. 24 A wrong entry shakes once and says why. 25 After the first tooltip, the next ones show at once.
 
-## Shared parts (src/ui/)
+## Shared parts (ui/)
 Use these before writing new ones. They work by pointer, touch and keyboard, and move nothing under prefers-reduced-motion.
 
 - **Menu**: a few things to do, under one button; it grows from that button. An item with its own `items` opens a submenu (keep to one level where possible). An item marked `forever` has to be held.
@@ -57,11 +61,21 @@ Use these before writing new ones. They work by pointer, touch and keyboard, and
 - **Avatars**: several people as overlapping circles that fan out on hover, focus or tap and tell their names.
 - **Carousel**: a few things to leaf through, one in front and its neighbours smaller behind. It brings its own bordered surface, so put no card inside.
 - **Band**: a long list that scrolls within its own height. Its end gives a little and springs back, only where the system has no such effect.
-- **light.ts**: `followLight()` (main.tsx has it) wipes across when the computer changes between day and lamplight; `shine("day" | "lamplight")` does the same for a product's own switch.
+- **light.ts**: `followLight()` (called once at the start) wipes across when the computer changes between day and lamplight; `shine("day" | "lamplight")` does the same for a product's own switch.
 - **move**, **morph** and **still** (motion.ts): the only way to move something from script. `morph` moves the whole page from how it was to how it is.
 
 ## Checked automatically
-The product's checks fail when a rule is broken and name the rule. `node design/check.mjs` reads the files; `tests/design.spec.ts` opens every address in `tests/design-pages.json` at each width, by day and by lamplight. Add each new screen to that list, with whatever in the address is needed to show it.
+The product's checks fail when a rule is broken and name the rule. `node petal/design/check.mjs petal src index.html` in Petal itself (in a product `node vendor/petal/design/check.mjs`, which looks at `src`, `index.html` and `public` unless told otherwise, and leaves vendor/petal out) reads the files. A browser test hands the product's addresses to `designTests` (design/design.spec.ts), which opens each one at each width, by day and by lamplight:
+
+```ts
+import { expect, test } from "@playwright/test";
+import { designTests } from "../vendor/petal/design/design.spec";
+import addresses from "./design-pages.json" with { type: "json" };
+
+designTests({ test, expect }, addresses);
+```
+
+Add each new screen to `tests/design-pages.json`, with whatever in the address is needed to show it.
 
 Beside the names in tokens.css, only these values may be written for margin, padding, gap, radius, font size and font. The check reads this list.
 - space: `0` `auto` `12px` `48px` `64px`

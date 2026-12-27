@@ -1,10 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { check } from "./check.mjs";
+import { check } from "../petal/design/check.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const made = [];
@@ -15,8 +15,6 @@ afterEach(() => {
 function product(files) {
   const root = mkdtempSync(join(tmpdir(), "design-"));
   made.push(root);
-  mkdirSync(join(root, "design"));
-  for (const name of ["tokens.css", "DESIGN.md"]) cpSync(join(here, name), join(root, "design", name));
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -135,7 +133,7 @@ describe("what passes", () => {
   });
 
   it("the untouched template", () => {
-    expect(check(join(here, ".."))).toEqual([]);
+    expect(check(join(here, ".."), ["petal", "src", "index.html"])).toEqual([]);
   });
 });
 
@@ -160,7 +158,26 @@ describe("exceptions", () => {
 });
 
 describe("command line", () => {
-  const run = (root) => spawnSync(process.execPath, [join(here, "check.mjs")], { cwd: root, encoding: "utf8" });
+  const run = (root, ...folders) =>
+    spawnSync(process.execPath, [join(here, "../petal/design/check.mjs"), ...folders], { cwd: root, encoding: "utf8" });
+
+  it("looks at the folders it is given", () => {
+    const root = product({
+      "src/a.css": "a { color: red; }",
+      "app/b.tsx": 'const b = <p style={{ color: "red" }} />;',
+    });
+    expect(run(root, "app").stdout).toMatch(/^app\/b\.tsx:1: rule color: /);
+    expect(run(root, "app").stdout).not.toContain("src/");
+  });
+
+  it("leaves a product's copy of Petal out", () => {
+    const root = product({ "vendor/petal/a.css": "a { color: red; }", "vendor/own.css": "a { color: red; }" });
+    expect(check(root, ["vendor"]).map((f) => f.file)).toEqual(["vendor/own.css"]);
+  });
+
+  it("says when a folder it is given is not there", () => {
+    expect(run(product({}), "nowhere").status).not.toBe(0);
+  });
 
   it("exits 1 and names file, line and rule", () => {
     const result = run(product({ "src/a.css": "\na { color: red; }" }));

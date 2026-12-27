@@ -1,0 +1,143 @@
+import { type FormEvent, useState } from "react";
+import { Button, Dialog, Field, Menu, Tooltip, toast } from "../../petal";
+import { State } from "./State";
+
+const say = (text: string) => () => toast(text);
+
+export function Menus() {
+  return (
+    <>
+      <State name="Working" note="“Delete” has to be held, and “Share” opens a second list.">
+        <Menu
+          name="Photo"
+          label="What to do with the photo"
+          items={[
+            { name: "Rename", act: say("Renamed") },
+            {
+              name: "Share",
+              items: [
+                { name: "Copy link", act: say("Link copied") },
+                { name: "Send by email", act: say("Sent") },
+              ],
+            },
+            { name: "Delete", forever: true, act: say("Photo deleted") },
+          ]}
+        />
+      </State>
+      <State name="Long words">
+        <Menu
+          name="More about this long bill"
+          label="What to do with the bill"
+          items={[
+            { name: "Send a friendly reminder to everyone who has not paid yet", act: say("Reminder sent") },
+            { name: "Donaudampfschifffahrtsgesellschaft", act: say("Chosen") },
+          ]}
+        />
+      </State>
+    </>
+  );
+}
+
+export function Tooltips() {
+  return (
+    <>
+      <State name="Working" note="Point at it, move the keyboard to it, or press it long.">
+        <div className="across">
+          <Tooltip text="Only you see this">
+            <button type="button" className="button">
+              Draft
+            </button>
+          </Tooltip>
+          <Tooltip text="The next tooltip comes at once">
+            <button type="button" className="button">
+              Archive
+            </button>
+          </Tooltip>
+        </div>
+      </State>
+      <State name="Long words">
+        <Tooltip text="Everyone in the group gets a message the next time they open it, but no email and no sound.">
+          <button type="button" className="button">
+            Tell the group
+          </button>
+        </Tooltip>
+      </State>
+    </>
+  );
+}
+
+type Open = "question" | "form" | "long";
+
+export function Dialogs() {
+  // Kept in the address by name only, so that a test can open each one.
+  const [open, setOpen] = useState(() => new URLSearchParams(location.search).get("open") as Open | null);
+  const [name, setName] = useState("");
+  const [tried, setTried] = useState(false);
+  const close = (): void => {
+    setOpen(null);
+    setTried(false);
+  };
+  const create = (event: FormEvent): void => {
+    event.preventDefault();
+    setTried(true);
+    if (!name.trim()) return;
+    toast(`${name.trim()} created`);
+    setName("");
+    close();
+  };
+  return (
+    <>
+      <State name="A question" note="Escape closes it.">
+        <Button onPress={() => setOpen("question")}>Leave group</Button>
+      </State>
+      <State name="A short form, with an error" note="Create it with an empty name to see what is said.">
+        <Button onPress={() => setOpen("form")}>New group</Button>
+      </State>
+      <State name="Long words">
+        <Button onPress={() => setOpen("long")}>Read the rules</Button>
+      </State>
+      <Dialog title="Leave this group?" open={open === "question"} onClose={close}>
+        <p>You can join again with a new invitation.</p>
+        <div className="across">
+          <Button
+            kind="main"
+            onPress={() => {
+              toast("You left the group");
+              close();
+            }}
+          >
+            Leave group
+          </Button>
+          <Button onPress={close}>Stay</Button>
+        </div>
+      </Dialog>
+      <Dialog title="New group" open={open === "form"} onClose={close}>
+        <form className="stack" noValidate onSubmit={create}>
+          <Field
+            label="Name"
+            value={name}
+            onChange={setName}
+            error={tried && !name.trim() ? "Give the group a name." : undefined}
+          />
+          <div className="across">
+            <button type="submit" className="button main">
+              Create group
+            </button>
+            <Button onPress={close}>Cancel</Button>
+          </div>
+        </form>
+      </Dialog>
+      <Dialog title="How we share costs in the house by the lake" open={open === "long"} onClose={close}>
+        {[1, 2, 3, 4, 5, 6].map((n) => (
+          <p key={n}>
+            {n}. Whoever pays writes it down the same day, with the receipt, so that nobody has to remember it at the
+            end of the summer.
+          </p>
+        ))}
+        <div className="across">
+          <Button onPress={close}>Close the rules</Button>
+        </div>
+      </Dialog>
+    </>
+  );
+}

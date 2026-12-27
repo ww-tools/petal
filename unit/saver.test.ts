@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { saver } from "./saver";
+import { saver } from "../petal/ui/saver";
 
 /** A save that finishes only when the test says so. */
 function held() {

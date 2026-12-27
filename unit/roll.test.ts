@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { places } from "./roll";
+import { places } from "../petal/ui/roll";
 
 const changed = (before: string, now: string) => places(before, now).map((p) => [p.now, p.old]);
 

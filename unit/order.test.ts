@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { merge, moved, neighbour, placeAt, shift } from "./order";
+import { merge, moved, neighbour, placeAt, shift } from "../petal/ui/order";
 
 const boxes = [
   { top: 0, height: 40 },
