@@ -1,15 +1,30 @@
 import { type ComponentType, useState, useSyncExternalStore } from "react";
-import { Button, type Light, PageHead, Select, shine } from "../petal";
+import { Button, type Light, type Look, lookChoices, PageHead, Select, setLook, shine, useLook } from "../petal";
 import { type Entry, entries, groups } from "./catalogue";
 import { Buttons, Checks, Confirms, Fields, Holds, Selects } from "./demos/fields";
+import { ChoiceSets, EditableTexts, Forms, Helps, Labels, RadioSets } from "./demos/forms";
 import { AvatarSets, Bands, Carousels, Lists, Openings, TabSets } from "./demos/lists";
+import { Looks } from "./demos/look";
 import { Dialogs, Menus, Tooltips } from "./demos/menus";
 import { Empties, Messages, Skeletons } from "./demos/messages";
 import { Counts, IconSwaps, Reveals, Rollings } from "./demos/numbers";
 import { Entrances, PageHeads } from "./demos/page";
+import { Folds, Links, TipSets, Whens, Workings } from "./demos/waiting";
 
 const demos: Record<string, ComponentType> = {
   button: Buttons,
+  choices: ChoiceSets,
+  "editable-text": EditableTexts,
+  form: Forms,
+  labeled: Labels,
+  radios: RadioSets,
+  help: Helps,
+  tips: TipSets,
+  link: Links,
+  fold: Folds,
+  when: Whens,
+  working: Workings,
+  look: Looks,
   field: Fields,
   select: Selects,
   check: Checks,
@@ -35,21 +50,11 @@ const demos: Record<string, ComponentType> = {
   entrance: Entrances,
 };
 
-const colorSets = {
-  "": "Pink and cream",
-  "gold-and-rose": "Gold and rose",
-  strawberries: "Strawberries",
-  sage: "Sage",
-  plum: "Plum",
-  linen: "Linen",
-};
-type Colors = keyof typeof colorSets;
-
-/** The light and color set chosen with the switches, kept in the address so that links and reloading keep them. */
+/** The light and look chosen with the switches, kept in the address so that links and reloading keep them. */
 function chosen(): string {
   const all = new URLSearchParams(location.search);
   const kept = new URLSearchParams();
-  for (const name of ["light", "colors"]) {
+  for (const name of ["light", "colors", "type", "size"]) {
     const value = all.get(name);
     if (value) kept.set(name, value);
   }
@@ -63,21 +68,21 @@ function keep(name: "light" | "colors", value: string): void {
   history.replaceState(history.state, "", url);
 }
 
-/** The light the page is in now, whether it came from the computer or from the switch. */
-function useLight(): Light {
+/** What <html> says now, whether it came from the computer, a switch or what was remembered. */
+function useRoot(name: "light" | "colors"): string | undefined {
   return useSyncExternalStore(
     (tell) => {
       const watch = new MutationObserver(tell);
-      watch.observe(document.documentElement, { attributeFilter: ["data-light"] });
+      watch.observe(document.documentElement, { attributeFilter: [`data-${name}`] });
       return () => watch.disconnect();
     },
-    () => document.documentElement.dataset.light as Light,
+    () => document.documentElement.dataset[name],
   );
 }
 
 function Switches({ onChange }: { onChange: () => void }) {
-  const light = useLight();
-  const [colors, setColors] = useState(() => (document.documentElement.dataset.colors ?? "") as Colors);
+  const light = useRoot("light") as Light;
+  const colors = (useRoot("colors") ?? "pink-and-cream") as Look["colors"];
   const choose = (next: Light): void => {
     keep("light", next);
     shine(next);
@@ -95,12 +100,10 @@ function Switches({ onChange }: { onChange: () => void }) {
       </fieldset>
       <Select
         label="Colors"
-        words={colorSets}
+        words={lookChoices.colors}
         value={colors}
         onChoose={(next) => {
-          if (next) document.documentElement.dataset.colors = next;
-          else delete document.documentElement.dataset.colors;
-          setColors(next);
+          setLook({ colors: next });
           keep("colors", next);
           onChange();
         }}
@@ -163,7 +166,10 @@ function Start({ query }: { query: string }) {
 }
 
 export function App() {
-  const [query, setQuery] = useState(chosen);
+  // Drawn again when a switch or the look changes, so that the links carry what the address now says.
+  const [, setTurn] = useState(0);
+  useLook();
+  const query = chosen();
   const path = location.pathname.replace(/\/$/, "");
   const open = entries.find((entry) => path === `/parts/${entry.slug}`);
   const Demo = open && demos[open.slug];
@@ -173,7 +179,7 @@ export function App() {
     <div className="catalogue">
       <Parts open={open} query={query} />
       <main className="page stack">
-        <Switches onChange={() => setQuery(chosen())} />
+        <Switches onChange={() => setTurn((turn) => turn + 1)} />
         <PageHead title={title} />
         {open && <p>{open.use}</p>}
         {Demo && <Demo />}

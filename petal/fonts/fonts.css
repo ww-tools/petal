@@ -1,4 +1,5 @@
-/* The fonts are part of Petal (licences beside them). Nothing is fetched from elsewhere. */
+/* The fonts are part of Petal (licences beside them). Nothing is fetched from elsewhere. A browser fetches a font
+   only when words are set in it, so those of another data-type are loaded only when it is chosen. */
 @font-face {
   font-family: "Averia Serif Libre"; /* design: gives the font its name */
   font-weight: 400;
@@ -28,4 +29,76 @@
   font-weight: 400;
   font-display: swap;
   src: url("./courier-prime-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Alegreya"; /* design: gives the font its name */
+  font-weight: 400;
+  font-display: swap;
+  src: url("./alegreya-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Alegreya"; /* design: gives the font its name */
+  font-weight: 700;
+  font-display: swap;
+  src: url("./alegreya-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Alegreya Sans"; /* design: gives the font its name */
+  font-weight: 400;
+  font-display: swap;
+  src: url("./alegreya-sans-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Alegreya Sans"; /* design: gives the font its name */
+  font-weight: 700;
+  font-display: swap;
+  src: url("./alegreya-sans-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Literata"; /* design: gives the font its name */
+  font-weight: 400;
+  font-display: swap;
+  src: url("./literata-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Literata"; /* design: gives the font its name */
+  font-weight: 700;
+  font-display: swap;
+  src: url("./literata-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible"; /* design: gives the font its name */
+  font-weight: 400;
+  font-display: swap;
+  src: url("./atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible"; /* design: gives the font its name */
+  font-weight: 700;
+  font-display: swap;
+  src: url("./atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Fredoka"; /* design: gives the font its name */
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fredoka-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Fredoka"; /* design: gives the font its name */
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fredoka-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Nunito"; /* design: gives the font its name */
+  font-weight: 400;
+  font-display: swap;
+  src: url("./nunito-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Nunito"; /* design: gives the font its name */
+  font-weight: 700;
+  font-display: swap;
+  src: url("./nunito-latin-700-normal.woff2") format("woff2");
 }

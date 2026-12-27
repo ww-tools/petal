@@ -302,3 +302,12 @@ textarea.field {
     transition: none !important;
   }
 }
+/* The same when the person asks for it here (data-still on <html>, see ui/look.ts). */
+:root[data-still="true"],
+:root[data-still="true"] *,
+:root[data-still="true"] *::before,
+:root[data-still="true"] *::after,
+:root[data-still="true"] ::backdrop {
+  animation: none !important;
+  transition: none !important;
+}

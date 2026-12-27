@@ -59,6 +59,8 @@ const nothing = () => {};
 
 function App() {
   const [liked, like] = ui.useSaved(false, async () => {});
+  const look = ui.useLook();
+  const { setLook } = ui;
   return (
     <main className="page stack">
       <ui.PageHead title="Expenses">
@@ -66,6 +68,17 @@ function App() {
       </ui.PageHead>
       <ui.Entrance view="expenses">
         <ui.Avatars label="Who shares" people={rows} />
+        <ui.Choices label="How often" choices={[{ label: "Once", effect: "Only this time." }]} onChoose={nothing} />
+        <ui.EditableText label="Group" value="Summer" onSave={() => true} />
+        <ul className="ruled"><ui.Fold onRemove={nothing}>{() => "Salt"}</ui.Fold></ul>
+        <ui.Form send="Send invitation" kind="second" onSend={nothing}><p>One person.</p></ui.Form>
+        <ui.Help about="your share">Split evenly.</ui.Help>
+        <ui.Labeled name="Day"><input className="field" type="date" /></ui.Labeled>
+        <ui.Link href="/notes" go={nothing}>Notes</ui.Link>
+        <ui.Radios label="Split" words={ui.lookChoices.size} value={look.size} onChoose={(size) => setLook({ size })} />
+        <ui.Tips />
+        <ui.When data="Fetched" rows={1}>{(data) => <p>{data}</p>}</ui.When>
+        <ui.Working what="Copying photos" />
         <ui.Band label="Notes"><p>Paid in cash.</p></ui.Band>
         <ui.Button pressed={liked} onPress={() => like(!liked)}>Like</ui.Button>
         <ui.Carousel label="Receipts" items={rows} id={id} name={name}>{(row) => <p>{row.name}</p>}</ui.Carousel>
@@ -93,6 +106,7 @@ function App() {
 }
 
 const root = document.getElementById("root") as HTMLElement;
+ui.applyLook();
 ui.shine("day");
 ui.followLight();
 createRoot(root).render(<App />);

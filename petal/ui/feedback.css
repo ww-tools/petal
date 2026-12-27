@@ -98,6 +98,9 @@
     display: none;
   }
 }
+:root[data-still="true"] .hold-fill {
+  display: none;
+}
 .hold-words {
   display: grid;
 }

@@ -9,3 +9,9 @@
 - How does the person get to it? Every page.
 - How to try it with Playwright? Press "Lamplight", choose "Sage" in "Colors": `<html>` has `data-light="lamplight"` and `data-colors="sage"`.
 - What easily goes wrong? The choice is in the address, so it must survive a reload and following a link to another part.
+
+## Choose how every page looks
+- What is there? On "Look": colors, font, text size and "Keep everything still". "Colors" above every page is the same choice of colors.
+- How does the person get to it? "Look" in the list of parts, under "Page".
+- How to try it with Playwright? Open `/parts/look`, check the radio "Largest": `<html>` has `data-size="largest"`, also after a reload.
+- What easily goes wrong? `?colors=`, `?type=` and `?size=` in an address go over what is remembered; choosing on "Look" takes them out.

@@ -1,0 +1,38 @@
+import { type ReactNode, useId } from "react";
+import "./forms.css";
+
+interface Props<K extends string> {
+  label: string;
+  /** Each value with the words for it. */
+  words: Record<K, string>;
+  value: K;
+  onChoose: (value: K) => void;
+  /** Draws a choice in place of its words, which still name it for a screen reader. */
+  draw?: (value: K) => ReactNode;
+  disabled?: boolean;
+}
+
+/** One of a few values, all of them in sight. */
+export function Radios<K extends string>({ label, words, value, onChoose, draw, disabled }: Props<K>) {
+  const name = useId();
+  return (
+    <fieldset className="radios" disabled={disabled}>
+      <legend className="small soft">{label}</legend>
+      <div className="across">
+        {(Object.entries(words) as [K, string][]).map(([key, shown]) => (
+          <label key={key} className="radio">
+            <input
+              type="radio"
+              name={name}
+              value={key}
+              aria-label={draw ? shown : undefined}
+              checked={key === value}
+              onChange={() => onChoose(key)}
+            />
+            <span>{draw ? draw(key) : shown}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

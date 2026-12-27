@@ -10,7 +10,14 @@
       const chosen = new URLSearchParams(location.search);
       const computer = matchMedia("(prefers-color-scheme: dark)").matches ? "lamplight" : "day";
       document.documentElement.dataset.light = chosen.get("light") === "day" ? "day" : chosen.get("light") === "lamplight" ? "lamplight" : computer;
-      if (chosen.get("colors")) document.documentElement.dataset.colors = chosen.get("colors");
+      // The look chosen with setLook (ui/look.ts), so that it never opens in the usual one and then turns.
+      try {
+        const look = JSON.parse(localStorage.getItem("look"));
+        for (const name of ["colors", "type", "size"]) if (look?.[name]) document.documentElement.dataset[name] = look[name];
+        if (look?.still === true) document.documentElement.dataset.still = "true";
+      } catch {}
+      for (const name of ["colors", "type", "size"])
+        if (chosen.get(name)) document.documentElement.dataset[name] = chosen.get(name);
     </script>
   </head>
   <body>

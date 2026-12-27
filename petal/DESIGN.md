@@ -5,15 +5,26 @@ Petal is the source of truth: the values are in tokens.css and base.css, the par
 
 ## Use it
 
-A product keeps a copy of the folder in vendor/petal and changes nothing in it. It needs react and react-dom, no font package. Import `base.css` once, parts from `ui` (`import { Button } from "../vendor/petal/ui"`), have `<Toasts />` once at the root, and call `followLight()` once at the start. So that a page never opens by day and then turns, a script in its `<head>` sets `data-light` on <html> to `day` or `lamplight` from `matchMedia("(prefers-color-scheme: dark)")`.
+A product keeps a copy of the folder in vendor/petal and changes nothing in it. It needs react and react-dom, no font package. Import `base.css` once, parts from `ui` (`import { Button } from "../vendor/petal/ui"`), have `<Toasts />` (and, for charts, `<Tips />`) once at the root, and call `followLight()` and `applyLook()` once at the start. So that a page never opens by day or in the usual look and then turns, its `<head>` has this:
+
+```html
+<script>
+  document.documentElement.dataset.light = matchMedia("(prefers-color-scheme: dark)").matches ? "lamplight" : "day";
+  try {
+    const look = JSON.parse(localStorage.getItem("look"));
+    for (const name of ["colors", "type", "size"]) if (look?.[name]) document.documentElement.dataset[name] = look[name];
+    if (look?.still === true) document.documentElement.dataset.still = "true";
+  } catch {}
+</script>
+```
 
 ## Tokens (the only values allowed)
 - Color: only the names in tokens.css (--ground, --aside, --field, --ink, --soft, --rule, --rule-2, --btn, --on-btn, --btn-hover, --btn-2, --need, --accent-text, --tab, --tab-hover, --line, --cold, --leaf-text). Default set pink-and-cream; day or lamplight follows the computer (`data-light` on <html>, never a `prefers-color-scheme` rule of your own). No literal colors, gradients, glows or shadows.
-- Type: Averia Serif Libre for headings, Averia Sans Libre for text, Courier Prime only for code and identifiers. Sizes: --small, 1rem, --head, --title, and h3 1.0625rem. Weights 400 and 700.
+- Type: Averia Serif Libre for headings, Averia Sans Libre for text, Courier Prime only for code and identifiers, or the fonts the person chose (Look, below): write `var(--serif)` and `var(--sans)`, never a font's name. Sizes: --small, 1rem, --head, --title, and h3 1.0625rem. Weights 400 and 700.
 - Space (4 px base, Fluent and Carbon): --s1 4, --s2 8, --s3 16, --s4 24, --s5 32, and 48 and 64 between page sections. 12 px inside fields.
 - Controls 44 px high (Apple and Fluent touch target); rows 36 px; menu items 40 px.
 - Radius: 3 px for fields, menus and dialogs, 5 px (--round) for buttons. Nested corners: outer radius = inner radius + padding (`.nest`, `.nest.buttons` in base.css).
-- Numbers that change keep digits of one width: tables, `time`, `output` and number fields do by themselves, anything else gets `.figures`. The font that does it is `--figures` (fonts/): Averia has no such digits, so `font-variant-numeric` alone changes nothing. Text outside h1 to h3 that is set in --serif also sets `--figures: "Even Serif", var(--serif)`. A product with other fonts changes `--figures` with them.
+- Numbers that change keep digits of one width: tables, `time`, `output` and number fields do by themselves, anything else gets `.figures`. The font that does it is `--figures`: Averia has no such digits, so `font-variant-numeric` alone changes nothing. It follows the chosen fonts. Text outside h1 to h3 that is set in --serif also sets `--figures: var(--figures-serif)`. A product with fonts of its own changes `--figures-sans` and `--figures-serif` with them.
 - Lines: --light-rule between rows, --heavy-rule under a page head. Separate groups with space before lines.
 - Widths to support: 390, 768, 1024, 1280, 1440. Under 700 px the page edge is 16 px (Material compact), else 28 px. No sideways scrolling.
 
@@ -33,14 +44,36 @@ A product keeps a copy of the folder in vendor/petal and changes nothing in it. 
 - Keyboard reaches everything; focus is visible; contrast 4.5:1 for text, 3:1 for large text and control edges.
 - Reloading keeps tabs, filters and sorting (keep them in the address).
 - No dialog inside a dialog. Nothing can be sent twice.
-- Motion is short (120 to 250 ms), never delays the person, and stops under prefers-reduced-motion.
+- Motion is short (120 to 250 ms), never delays the person, and stops under prefers-reduced-motion and `data-still="true"` on <html>.
+- What takes more than a second says for how long it has taken.
+
+## Look
+What a person can choose for every page, set on <html> and remembered in this browser (`localStorage`, "look"). `setLook({ type: "clear" })` changes some of it, `useLook()` reads it for a settings screen, `lookChoices` has the values and their words.
+- `data-colors`: pink-and-cream (default), gold-and-rose, strawberries, sage, plum, linen.
+- `data-type`: averia (default); alegreya (Alegreya, Alegreya Sans); clear (Literata, Atkinson Hyperlegible); round (Fredoka, Nunito); system (Georgia, system-ui). A font is fetched only when words are set in it.
+- `data-size`: small 15 px, regular 16 (default), large 18, largest 20. Give widths that hold words in rem, so that they grow with it.
+- `data-still="true"`: nothing moves, as under prefers-reduced-motion. Script asks `still()`.
 
 ## Details, when the product has the thing
 1 Submenu stays open while the pointer travels to it (safe triangle). 2 Deleting something that cannot be restored: hold the button to delete (keyboard: hold Enter or Space), no popup. 3 Nested corners: outer = inner + padding. 4 Changing numbers: digits of one width (`--figures`). 5 Menus grow from the button that opened them. 6 A count that went up pulses once. 7 An opened card grows into the page. 8 Swapped icons cross-fade with a blur. 9 Scrolling past the end of a list gives a little and springs back, where the system does not already. 10 Dialog: the rest of the page dims and blurs. 11 Switching day and lamplight wipes across instead of flashing. 12 A changed number rolls up or down so the direction is seen. 13 A result that was being checked appears letter by letter. 14 A dragged item lifts and the others make room. 15 Overlapping avatars fan out on hover. 16 Several messages stack and expand on hover. 17 Touch lists: swipe a row for its actions, which also exist without swiping. 18 On success the check mark draws itself. 19 Carousel side items sit smaller behind the middle one. 20 A deleted row collapses so the list does not jump. 21 The tab highlight slides to the chosen tab. 22 A first view fades in top to bottom in a quick stagger, once. 23 A like or tick shows at once and is saved after; undo it with a message if saving fails. 24 A wrong entry shakes once and says why. 25 After the first tooltip, the next ones show at once.
 
 ## Shared parts (ui/)
-Use these before writing new ones. They work by pointer, touch and keyboard, and move nothing under prefers-reduced-motion.
+Use these before writing new ones. They work by pointer, touch and keyboard, and move nothing under prefers-reduced-motion or `data-still`.
 
+- **Button**: `main`, `second` or `bare`; `pressed` for one that stays on. `onPress` may return a promise: until it settles the button cannot be pressed again, and after one second its words give way to the time passed and a moving line, in the same space. A failure is shown as a message.
+- **Choices**: a few answers to press, each a bold label with a line on its effect; mark at most one as `recommended`, and the `chosen` one. While `busy`, or while `onChoose` runs, none can be pressed.
+- **EditableText**: words changed where they stand. Leaving saves, Escape restores, Enter saves one line, Ctrl or Cmd with Enter saves several (`long`). `onSave` gets the text and the version the person began with; answer false when it was not saved, and the words stay.
+- **Form**: fields and the button that sends them. Enter sends, never twice at once; refuse by throwing or returning the reason, which is shown in the form. It is `noValidate`: check in `onSend`.
+- **Help**: a round "?" that opens an explanation, named "About …". For what some people need and most do not.
+- **Labeled**: a small name over any control. Over several, such as a row of buttons, give `set`.
+- **Radios**: one of a few values, all in sight; `draw` shows each in its own way. For many values use Select.
+- **Select**: one of a set of values, from `words` or from `items` with id and name; `empty` names the choice of none (value ""); `quiet` has no border until pointed at or focused.
+- **Link**: an ordinary address that the product's router, handed in as `go`, follows without loading the page; new tabs, downloads and other sites are left to the browser.
+- **Working**: something that runs: what it is, for how long, "of about" the usual time, a line that fills or moves, and a `detail`. With only a usual time, the line stops just short of the end.
+- **Skeleton**: ruled rows of the number and height to come; after one second the first says "Fetching it, 3 s", in the same space.
+- **When**: the skeleton, the error with "Try again", or the data; data already there stays under the error.
+- **Tips**: `<Tips />` once per page gives anything with `data-tip` a tooltip that follows the pointer and comes with a tap or keyboard focus. For charts. Give such a thing `tabIndex={0}` and a name. A chart to be swiped across by finger needs `touch-action: pan-y`. For a few words about a control use Tooltip.
+- **Fold**: a row of a `ul.ruled` that folds away while its removal is saved and comes back, with a message, when that is refused. Take it out of the data when saved, and keep the `ul` in place when it is empty. In a List, take the item out of `items` and put it back instead.
 - **Menu**: a few things to do, under one button; it grows from that button. An item with its own `items` opens a submenu (keep to one level where possible). An item marked `forever` has to be held.
 - **place** (place.ts): use it for anything else that pops up from a control, so that it grows from that control.
 - **Tooltip**: a few extra words about a control, never anything needed to finish the task. Touch: long press.

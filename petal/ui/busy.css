@@ -1,0 +1,51 @@
+/* What runs: the time in a busy button, and the line that moves while nobody knows how long it takes. */
+.button[aria-busy="true"] {
+  position: relative;
+}
+.busy-words {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+/* Unseen, but still there: they keep the size and name the button. */
+.busy-words[data-late] {
+  opacity: 0;
+}
+.busy-time {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.busy-line {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+}
+/* A short piece that runs along. Still, it is a whole line, which says as much. */
+.busy-line::after,
+.moving-line::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  animation: busy-run 1.2s ease-in-out infinite;
+}
+@keyframes busy-run {
+  from {
+    width: 40%;
+    translate: -100% 0;
+  }
+  to {
+    width: 40%;
+    translate: 250% 0;
+  }
+}

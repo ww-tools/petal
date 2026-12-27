@@ -57,7 +57,7 @@
   background: var(--tab-hover);
 }
 .card-title {
-  --figures: "Even Serif", var(--serif);
+  --figures: var(--figures-serif);
   font-family: var(--serif);
   font-size: 1.0625rem;
   font-weight: 700;
