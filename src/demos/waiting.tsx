@@ -154,6 +154,8 @@ const week = [
   { day: "Sunday", spent: 17 },
 ];
 
+const rental = "Anna paid for the boat, the life jackets and the Donaudampfschifffahrtsgesellschaft's landing fee.";
+
 export function TipSets() {
   return (
     <>
@@ -182,13 +184,10 @@ export function TipSets() {
         </div>
       </State>
       <State name="Long words">
-        <button
-          type="button"
-          className="button"
-          data-tip="Anna paid for the boat, the life jackets and the Donaudampfschifffahrtsgesellschaft's landing fee."
-        >
-          Boat rental
-        </button>
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a bar is a picture the keyboard reaches */}
+        <svg viewBox="0 0 44 120" width="44" role="img" aria-label="Boat rental" tabIndex={0} data-tip={rental}>
+          <rect x="6" y="12" width="32" height="108" fill="var(--line)" />
+        </svg>
       </State>
     </>
   );
@@ -214,9 +213,9 @@ function Shopping({ save, first = shopping }: { save: () => Promise<unknown>; fi
             {(remove) => (
               <>
                 <span>{item}</span>
-                <button type="button" className="button bare" aria-label={`Remove ${item}`} onClick={remove}>
+                <Button kind="bare" label={`Remove ${item}`} onPress={remove}>
                   Remove
-                </button>
+                </Button>
               </>
             )}
           </Fold>

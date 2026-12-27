@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Choices, EditableText, Field, Form, Help, Labeled, Radios, toast } from "../../petal";
+import { Button, Choices, EditableText, Field, Form, Help, Labeled, Radios, toast } from "../../petal";
 import { failing, State, slowly } from "./State";
 
 const repeats = [
@@ -204,13 +204,19 @@ export function Helps() {
 }
 
 export function Labels() {
-  const [day, setDay] = useState("2026-12-24");
+  const [day, setDay] = useState("Today");
   return (
     <>
       <State name="Working">
         <div className="narrow">
-          <Labeled name="Day">
-            <input className="field" type="date" value={day} onChange={(e) => setDay(e.target.value)} />
+          <Labeled name="Day" set>
+            <div className="across">
+              {["Today", "Yesterday"].map((one) => (
+                <Button key={one} pressed={day === one} onPress={() => setDay(one)}>
+                  {one}
+                </Button>
+              ))}
+            </div>
           </Labeled>
         </div>
       </State>
@@ -231,7 +237,7 @@ export function Labels() {
       <State name="Long words">
         <div className="narrow">
           <Labeled name="Who was there, with everyone who came along later and stayed until the very end">
-            <input className="field" defaultValue="Anna, Ben and Carla" />
+            <input className="field" type="file" />
           </Labeled>
         </div>
       </State>
