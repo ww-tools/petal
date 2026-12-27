@@ -3,10 +3,11 @@
 Notes, not orders that outrank a brief.
 
 ## Where things are
-- `src/`: the pages. `App.tsx` is the start, `ui/` the shared controls.
+- `petal/`: what other products receive (as vendor/petal): parts in `ui/`, tokens, base styles, fonts, design checks.
+- `src/`: Petal's own app, the catalogue. `catalogue.ts` lists the pages; add their addresses to `tests/design-pages.json`.
 - `server.js`: serves the built pages; saved data belongs in `DATA_DIR`.
-- `design/DESIGN.md`: how it looks and behaves.
-- `tests/`: browser tests.
+- `petal/DESIGN.md`: how it looks and behaves.
+- `tests/`: browser tests. `unit/` and `design/`: the rest.
 - `docs/map/README.md`: the map of what a person can do here.
 
 ## Learned here
@@ -14,3 +15,8 @@ Notes, not orders that outrank a brief.
 - When a check or lint rule can catch it, add that instead of a line.
 - Remove lines that are no longer true.
 - At most 40 lines below, grouped under a heading per area. Put a line in its area, not at the end, so that two changes rarely clash.
+
+### Changing petal/
+- A change in petal/ reaches every product. Keep names and props working.
+- When one has to change, keep the old way for as long as a product may use it, and say in the summary what to do.
+- Nothing in petal/ imports from outside it except react and react-dom, fetches anything, or knows a product.

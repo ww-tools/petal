@@ -1,4 +1,4 @@
-/* What the parts in this folder need beyond the base styles in ../style.css. */
+/* What the parts in this folder need beyond the base styles in ../base.css. */
 .skeleton > div {
   display: flex;
   align-items: center;

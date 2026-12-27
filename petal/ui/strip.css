@@ -11,7 +11,7 @@
 .avatars li {
   flex: none;
   /* Closed, each circle lies over a third of the one before. */
-  transform: translateX(calc(var(--at) * -20px));
+  transform: translateX(calc(var(--at) * -14px));
   transition: transform 180ms ease;
 }
 .avatars.fanned li {

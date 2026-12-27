@@ -164,7 +164,7 @@
     backdrop-filter: blur(0) brightness(1);
   }
 }
-/* The rule in style.css that stops movement does not reach a backdrop. */
+/* The rule in base.css that stops movement does not reach a backdrop. */
 @media (prefers-reduced-motion: reduce) {
   .dialog::backdrop {
     transition: none;

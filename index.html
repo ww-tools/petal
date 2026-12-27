@@ -6,7 +6,11 @@
     <title>Petal</title>
     <script>
       // Before anything is painted, so that it never opens by day and then turns. light.ts follows from here.
-      document.documentElement.dataset.light = matchMedia("(prefers-color-scheme: dark)").matches ? "lamplight" : "day";
+      // The catalogue's switches put their choice in the address.
+      const chosen = new URLSearchParams(location.search);
+      const computer = matchMedia("(prefers-color-scheme: dark)").matches ? "lamplight" : "day";
+      document.documentElement.dataset.light = chosen.get("light") === "day" ? "day" : chosen.get("light") === "lamplight" ? "lamplight" : computer;
+      if (chosen.get("colors")) document.documentElement.dataset.colors = chosen.get("colors");
     </script>
   </head>
   <body>

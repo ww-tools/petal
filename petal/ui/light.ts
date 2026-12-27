@@ -13,7 +13,7 @@ export function shine(light: Light): void {
   });
 }
 
-/** Keeps the page in the computer's own light. main.tsx calls it once; index.html sets the first one. */
+/** Keeps the page in the computer's own light. Call it once at the start; a line in the page's head sets the first one. */
 export function followLight(): void {
   const computer = matchMedia(dark);
   const follow = (): void => shine(computer.matches ? "lamplight" : "day");

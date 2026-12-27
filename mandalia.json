@@ -3,7 +3,7 @@
   "checks": [
     { "name": "format", "run": "biome format ." },
     { "name": "lint and types", "run": "biome lint . && tsc --noEmit" },
-    { "name": "design rules", "run": "node design/check.mjs" },
+    { "name": "design rules", "run": "node petal/design/check.mjs petal src index.html" },
     { "name": "tests", "run": "vitest run" },
     { "name": "build", "run": "vite build" },
     { "name": "browser tests", "run": "playwright test" }

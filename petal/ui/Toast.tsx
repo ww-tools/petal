@@ -113,7 +113,7 @@ function Item({ message, open, behind, bottom, height, onHeight, onClose }: Item
   );
 }
 
-/** Where the messages appear, in a pile that spreads out on pointing, focus or a tap. main.tsx has it once. */
+/** Where the messages appear, in a pile that spreads out on pointing, focus or a tap. A product has it once, at its root. */
 export function Toasts() {
   const shown = useSyncExternalStore(listen, () => messages);
   const box = useRef<HTMLDivElement>(null);

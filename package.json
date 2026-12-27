@@ -6,12 +6,9 @@
   "scripts": {
     "build": "vite build",
     "start": "node server.js",
-    "check": "biome format . && biome lint . && tsc --noEmit && node design/check.mjs && vitest run && vite build && playwright test"
+    "check": "biome format . && biome lint . && tsc --noEmit && node petal/design/check.mjs petal src index.html && vitest run && vite build && playwright test"
   },
   "dependencies": {
-    "@fontsource/averia-sans-libre": "5.3.1",
-    "@fontsource/averia-serif-libre": "5.3.1",
-    "@fontsource/courier-prime": "5.3.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

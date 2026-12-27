@@ -1,8 +1,19 @@
-// What design/DESIGN.md asks of a screen that only a browser can tell. Used by design.spec.ts.
-import { expect, type Page } from "@playwright/test";
+// What DESIGN.md asks of a screen that only a browser can tell. Used by design.spec.ts.
+// Nothing is imported: the caller hands in Playwright's own `expect` and page, so that Petal needs no package.
+export interface BrowserPage {
+  on(event: "console", listener: (message: { type(): string; text(): string }) => void): unknown;
+  on(event: "pageerror", listener: (error: Error) => void): unknown;
+  emulateMedia(options: { reducedMotion: "reduce" }): Promise<void>;
+  waitForLoadState(state: "networkidle", options: { timeout: number }): Promise<void>;
+  evaluate<Result>(run: () => Result): Promise<Awaited<Result>>;
+  locator(selector: string): { first(): { waitFor(options: { state: "detached"; timeout: number }): Promise<void> } };
+}
+
+// biome-ignore lint/suspicious/noExplicitAny: Playwright's own types are not imported here
+export type Expect = (actual: any, message?: string) => any;
 
 /** Opens an address, or with no address takes the page as it is, and says what breaks a rule. */
-export async function problems(page: Page, open: () => Promise<unknown>): Promise<string[]> {
+export async function problems(expect: Expect, page: BrowserPage, open: () => Promise<unknown>): Promise<string[]> {
   const errors: string[] = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));

@@ -1,7 +1,9 @@
-// Fails when a file breaks a rule of design/DESIGN.md that can be read from the source. Run from the product root.
+// Fails when a file breaks a rule of DESIGN.md that can be read from the source. Run from the product root:
+//   node vendor/petal/design/check.mjs [folder or file ...]   (without any: src, index.html, public)
+// A product's copy of Petal (vendor/petal) is left out, since Petal checks itself.
 // A finding is dropped only when its line has a comment that starts with "design:" and says why.
-import { existsSync, globSync, readFileSync, realpathSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, globSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const NAMED = `aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet brown
@@ -339,30 +341,56 @@ function labels(code, report) {
   for (const from of lists) strings(code.slice(from, expressionEnd(code, from)), from, /\bname\s*:[^,{}]*$/);
 }
 
-function readRules(root) {
-  const read = (file) => readFileSync(join(root, file), "utf8");
+// The names and lists come from the Petal this file is part of, wherever it lies.
+const PETAL = join(fileURLToPath(import.meta.url), "../..");
+const TOKENS = join(PETAL, "tokens.css");
+
+function readRules() {
   const tokens = new Set(
-    [...uncomment(read("design/tokens.css"), "css", new Set()).matchAll(/(--[-\w]+)\s*:/g)].map((m) => m[1]),
+    [...uncomment(readFileSync(TOKENS, "utf8"), "css", new Set()).matchAll(/(--[-\w]+)\s*:/g)].map((m) => m[1]),
   );
   const section =
-    read("design/DESIGN.md")
+    readFileSync(join(PETAL, "DESIGN.md"), "utf8")
       .split(/^## Checked automatically\s*$/m)[1]
       ?.split(/^## /m)[0] ?? "";
   const lists = {};
   for (const category of ["space", "radius", "font-size", "font-family"]) {
     const line = new RegExp(`^- ${category}:(.*)$`, "m").exec(section);
-    if (!line) throw new Error(`design/DESIGN.md has no "${category}" list under "Checked automatically"`);
+    if (!line) throw new Error(`DESIGN.md has no "${category}" list under "Checked automatically"`);
     lists[category] = new Set([...line[1].matchAll(/`([^`]+)`/g)].map((m) => m[1]));
   }
   return { tokens, lists };
 }
 
-/** Every finding in the product at `root`, as { file, line, rule, text }. */
-export function check(root = process.cwd()) {
-  const rules = readRules(root);
-  const files = globSync(["src/**/*.{css,ts,tsx,js,jsx,html,svg}", "index.html", "public/**/*"], { cwd: root });
+export const FOLDERS = ["src", "index.html", "public"];
+
+/** The files to read, as paths from the product root. A folder or file that is not there holds none. */
+function sources(root, folders) {
+  const found = new Set();
+  for (const folder of folders) {
+    const path = relative(root, resolve(root, folder)).replaceAll("\\", "/") || ".";
+    const stat = statSync(join(root, path), { throwIfNoEntry: false });
+    if (stat?.isFile()) found.add(path);
+    else if (stat)
+      for (const file of globSync("**/*", { cwd: join(root, path), exclude: (name) => name === "node_modules" })) {
+        const whole = join(path, file);
+        if (statSync(join(root, whole)).isFile()) found.add(whole.replaceAll("\\", "/"));
+      }
+  }
+  return (
+    [...found]
+      .filter((path) => !/(^|\/)(vendor\/petal|node_modules|dist)\//.test(path))
+      // Where the colors are defined is the one place that writes them out.
+      .filter((path) => resolve(root, path) !== TOKENS)
+      .sort()
+  );
+}
+
+/** Every finding in the folders of the product at `root`, as { file, line, rule, text }. */
+export function check(root = process.cwd(), folders = FOLDERS) {
+  const rules = readRules();
   const findings = new Map();
-  for (const path of files.map((f) => f.replaceAll("\\", "/")).sort()) {
+  for (const path of sources(root, folders)) {
     // One color written once is found both as a property and as a string; it is said once.
     const add = (line, rule, text) => {
       const key = `${path}:${line}:${rule}:${rule === "color" ? "" : text}`;
@@ -370,7 +398,8 @@ export function check(root = process.cwd()) {
     };
     if (/\.test\./.test(path)) continue;
     if (/sparkle[^/]*\.\w+$/i.test(path)) add(1, "sparkle", "a sparkle asset");
-    if (!/\.(css|html|svg|js)$/.test(path) && !(path.startsWith("src/") && /\.(ts|tsx|jsx)$/.test(path))) continue;
+    // TypeScript under public/ is served as it is and never runs, so it is not read.
+    if (!/\.(css|html|svg|js)$/.test(path) && !(!/(^|\/)public\//.test(path) && /\.(ts|tsx|jsx)$/.test(path))) continue;
     const kind = /\.css$/.test(path) ? "css" : /\.(html|svg)$/.test(path) ? "markup" : "js";
     const excused = new Set();
     const source = readFileSync(join(root, path), "utf8").replaceAll("\r\n", "\n");
@@ -395,8 +424,10 @@ export function check(root = process.cwd()) {
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (!existsSync("design/tokens.css")) throw new Error("Run from the product root: node design/check.mjs");
-  const findings = check();
+  const asked = process.argv.slice(2);
+  const missing = asked.filter((folder) => !existsSync(folder));
+  if (missing.length) throw new Error(`There is no ${missing.join(", ")} here. Run from the product root.`);
+  const findings = check(process.cwd(), asked.length ? asked : FOLDERS);
   for (const f of findings) console.log(`${f.file}:${f.line}: rule ${f.rule}: ${f.text}`);
   if (findings.length) process.exitCode = 1;
 }

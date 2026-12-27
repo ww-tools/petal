@@ -1,6 +1,6 @@
 // Each browser rule, shown to fail on a bad example.
 import { expect, test } from "@playwright/test";
-import { problems } from "./design-rules";
+import { problems } from "../petal/design/rules";
 
 const html = (body: string) => `<!doctype html><html lang="en"><head><style>
   body { margin: 0; background: #fff; color: #000; font: 16px sans-serif }
@@ -27,7 +27,7 @@ const bad: [rule: string, example: string, body: string][] = [
 
 for (const [rule, example, body] of bad) {
   test(`design rule ${rule} fails on ${example}`, async ({ page }) => {
-    const found = await problems(page, () => page.setContent(html(body)));
+    const found = await problems(expect, page, () => page.setContent(html(body)));
     expect(found.join("\n")).toContain(`rule ${rule}:`);
   });
 }
@@ -36,5 +36,5 @@ test("design rules pass a good example", async ({ page }) => {
   const body = `<main><h1>Expenses</h1><p>Read <a href="/">the notes</a> first.</p>
     <label>Name <input></label> <label style="display: flex; height: 44px"><input type="checkbox">Paid</label>
     <button class="button main">Add expense</button></main>`;
-  expect(await problems(page, () => page.setContent(html(body)))).toEqual([]);
+  expect(await problems(expect, page, () => page.setContent(html(body)))).toEqual([]);
 });

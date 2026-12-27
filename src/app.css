@@ -1,0 +1,140 @@
+/* The catalogue's own layout: the list of parts beside the part that is open. */
+.catalogue {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.side {
+  background: var(--aside);
+  padding: var(--s3);
+}
+.side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+.home {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+  padding: 0 var(--s2);
+  font-family: var(--serif);
+  font-size: var(--head);
+  font-weight: 700;
+  text-decoration: none;
+}
+.button.choose {
+  display: none;
+}
+.parts {
+  display: grid;
+  gap: var(--s3);
+  padding-top: var(--s3);
+}
+.parts h2 {
+  padding: 0 var(--s2);
+  font-size: 1.0625rem;
+}
+.parts a {
+  display: flex;
+  align-items: center;
+  min-height: var(--row);
+  padding: 0 var(--s2);
+  border-radius: 5px;
+  text-decoration: none;
+}
+.parts a:hover {
+  background: var(--tab-hover);
+}
+.parts a[aria-current="page"] {
+  background: var(--tab);
+  font-weight: 700;
+}
+main.page {
+  width: 100%;
+  max-width: 800px;
+  gap: var(--s4);
+}
+.switches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: flex-end;
+  gap: var(--s2) var(--s3);
+}
+.switches .across {
+  gap: var(--s1);
+}
+.switches .labeled {
+  width: 160px;
+}
+.state {
+  gap: var(--s2);
+  padding-bottom: var(--s4);
+  border-bottom: var(--light-rule);
+}
+.state:last-of-type {
+  border-bottom: 0;
+}
+.state > div {
+  min-width: 0;
+}
+.narrow {
+  max-width: 360px;
+}
+.start {
+  justify-items: start;
+}
+.start > .wide {
+  justify-self: stretch;
+}
+.row,
+.about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s3);
+  min-height: var(--control);
+}
+.about a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 96px;
+  min-height: var(--row);
+  font-weight: 700;
+}
+.big {
+  --figures: "Even Serif", var(--serif);
+  min-width: 112px;
+  font-family: var(--serif);
+  font-size: var(--head);
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .catalogue {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .side {
+    padding: var(--s2) var(--edge);
+  }
+  .home {
+    padding: 0;
+  }
+  .button.choose {
+    display: inline-flex;
+  }
+  .parts {
+    display: none;
+  }
+  .parts.shown {
+    display: grid;
+  }
+  .about {
+    display: grid;
+    justify-items: start;
+    padding-bottom: var(--s2);
+  }
+}
