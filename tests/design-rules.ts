@@ -1,0 +1,200 @@
+// What design/DESIGN.md asks of a screen that only a browser can tell. Used by design.spec.ts.
+import { expect, type Page } from "@playwright/test";
+
+/** Opens an address, or with no address takes the page as it is, and says what breaks a rule. */
+export async function problems(page: Page, open: () => Promise<unknown>): Promise<string[]> {
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open();
+  // A product that keeps asking its server is never idle, and is then looked at as it is.
+  await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+  await page
+    .locator('[aria-label="Loading"]')
+    .first()
+    .waitFor({ state: "detached", timeout: 5000 })
+    .catch(() => {});
+  await page.evaluate(() => document.fonts.ready);
+  const found = await page.evaluate(look);
+  for (const { at, what } of found.controls) {
+    const control = page.locator(`[data-design-control="${at}"]`);
+    await expect(control)
+      .toHaveAccessibleName(/\S/, { timeout: 500 })
+      .catch(() => found.problems.push(`rule accessible-name: ${what} has no name`));
+  }
+  return [...found.problems, ...errors.map((e) => `rule console-error: ${e}`)];
+}
+
+/** Runs inside the page, so it can use nothing from outside itself. */
+function look(): { problems: string[]; controls: { at: number; what: string }[] } {
+  const problems: string[] = [];
+  const all = <E extends Element = HTMLElement>(selector: string, within: ParentNode = document): E[] => [
+    ...within.querySelectorAll<E>(selector),
+  ];
+  const what = (e: Element): string => e.outerHTML.replace(/ data-design-control="\d+"/, "").slice(0, 90);
+  const shown = (e: Element): boolean =>
+    e.checkVisibility({ visibilityProperty: true }) && e.getClientRects().length > 0;
+  /** Words only for screen readers. */
+  const unseen = (e: Element): boolean => {
+    for (let at: Element | null = e; at; at = at.parentElement) {
+      const box = at.getBoundingClientRect();
+      if (box.width <= 1 && box.height <= 1 && getComputedStyle(at).overflow !== "visible") return true;
+    }
+    return false;
+  };
+  const textNodes = (within: Node): Text[] => {
+    const walk = document.createTreeWalker(within, NodeFilter.SHOW_TEXT);
+    const found: Text[] = [];
+    while (walk.nextNode()) {
+      const node = walk.currentNode as Text;
+      const parent = node.parentElement;
+      if (!parent || !node.data.trim() || parent.closest("script, style, select, textarea, noscript")) continue;
+      if (parent.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !unseen(parent))
+        found.push(node);
+    }
+    return found;
+  };
+  const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  if (!pen) return { problems: ["rule contrast: no canvas to measure with"], controls: [] };
+  const wide = (text: string, style: CSSStyleDeclaration): number => {
+    pen.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    return pen.measureText(text).width;
+  };
+
+  // No sideways scrolling, of the page or of a part of it. A row of tabs may scroll.
+  const root = document.documentElement;
+  const widest = Math.max(root.scrollWidth, document.body.scrollWidth);
+  if (widest > root.clientWidth)
+    problems.push(`rule sideways-scroll: the page is ${widest} px wide in a window of ${root.clientWidth}`);
+  for (const e of all('body *:not(input, textarea, select, [role="tablist"])')) {
+    if (/auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1 && shown(e))
+      problems.push(`rule sideways-scroll: ${what(e)} scrolls sideways`);
+  }
+
+  const controls = all(
+    'a[href], button, input:not([type="hidden"]), select, textarea, summary, [contenteditable]:not([contenteditable="false"]), ' +
+      ["button", "link", "tab", "menuitem", "menuitemcheckbox", "menuitemradio", "checkbox", "radio", "switch"]
+        .concat(["combobox", "slider", "textbox", "searchbox", "spinbutton", "option"])
+        .map((role) => `[role="${role}"]`)
+        .join(", "),
+  ).filter((e) => shown(e) && !e.closest('[aria-hidden="true"], [inert]') && !(e.matches("a") && unseen(e)));
+
+  for (const e of controls) {
+    const style = getComputedStyle(e);
+    const type = e instanceof HTMLInputElement ? e.type : "";
+    const role = e.getAttribute("role");
+    const tick = type === "checkbox" || type === "radio";
+    // A checkbox is pressed by its label, so that is what has to be high enough.
+    const target = tick ? ((e as HTMLInputElement).labels?.[0] ?? e) : e;
+    const field = e.matches("input, select, textarea, [contenteditable]") && !tick;
+    const button = role === "button" || (!role && e.matches("button"));
+    const textboxes = ["textbox", "searchbox", "combobox", "spinbutton"];
+    const least = field || button || textboxes.includes(role ?? "") ? 44 : 36;
+    const inSentence =
+      e.matches("a") &&
+      style.display === "inline" &&
+      [...(e.parentElement?.childNodes ?? [])].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+    const height = target.getBoundingClientRect().height;
+    if (!inSentence && height < least - 0.5)
+      problems.push(`rule control-height: ${what(e)} is ${Math.round(height)} px high, less than ${least}`);
+
+    const cut = (): boolean => {
+      if (e instanceof HTMLTextAreaElement) return false;
+      const room = e.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
+      if (e instanceof HTMLSelectElement) return wide(e.selectedOptions[0]?.text ?? "", style) > room + 1;
+      if (e instanceof HTMLInputElement) {
+        const words = ["button", "submit", "reset"].includes(type) ? e.value : e.value ? "" : e.placeholder;
+        return !tick && wide(words, style) > room + 1;
+      }
+      for (const part of [e, ...all("*", e)]) {
+        const s = getComputedStyle(part);
+        if (unseen(part)) continue;
+        if (/hidden|clip/.test(s.overflowX) && part.scrollWidth > part.clientWidth + 1) return true;
+        if (/hidden|clip/.test(s.overflowY) && part.scrollHeight > part.clientHeight + 1) return true;
+      }
+      // Words that stick out of the control, or out of something around it that hides what sticks out.
+      return textNodes(e).some((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const words = range.getBoundingClientRect();
+        const past = (box: DOMRect): boolean => words.left < box.left - 1 || words.right > box.right + 1;
+        if (style.display !== "inline" && past(e.getBoundingClientRect())) return true;
+        for (let at = e.parentElement; at && at !== document.body; at = at.parentElement) {
+          const overflow = getComputedStyle(at).overflowX;
+          if (/auto|scroll/.test(overflow)) return false;
+          if (/hidden|clip/.test(overflow) && past(at.getBoundingClientRect())) return true;
+        }
+        return false;
+      });
+    };
+    if (cut()) problems.push(`rule clipped-text: the words in ${what(e)} are cut off`);
+  }
+
+  // Contrast: paint what lies behind the words, then the words, and read the two colors.
+  const base = document.body.appendChild(document.createElement("div"));
+  base.style.background = "Canvas";
+  const canvas = getComputedStyle(base).backgroundColor;
+  base.remove();
+  const paint = (color: string, alpha: number): void => {
+    pen.globalAlpha = alpha;
+    pen.fillStyle = color;
+    pen.fillRect(0, 0, 1, 1);
+  };
+  const light = (): number => {
+    const [r = 0, g = 0, b = 0] = [...pen.getImageData(0, 0, 1, 1).data].map((v) => {
+      const c = v / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (e: Element, color: string, style: CSSStyleDeclaration, words: string): void => {
+    if (e.closest(':disabled, [aria-disabled="true"]')) return;
+    const chain: Element[] = [];
+    for (let at: Element | null = e; at; at = at.parentElement) chain.unshift(at);
+    paint(canvas, 1);
+    let alpha = 1;
+    for (const at of chain) {
+      const s = getComputedStyle(at);
+      alpha *= Number(s.opacity);
+      paint(s.backgroundColor, alpha);
+    }
+    const behind = light();
+    paint(color, alpha);
+    const front = light();
+    const ratio = (Math.max(front, behind) + 0.05) / (Math.min(front, behind) + 0.05);
+    const size = Number.parseFloat(style.fontSize);
+    const least = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700) ? 3 : 4.5;
+    if (ratio < least)
+      problems.push(`rule contrast: "${words.trim().slice(0, 40)}" is ${ratio.toFixed(2)}:1, less than ${least}:1`);
+  };
+  for (const node of textNodes(document.body)) {
+    const e = node.parentElement as Element;
+    const style = getComputedStyle(e);
+    contrast(e, e instanceof SVGElement ? style.fill : style.color, style, node.data);
+  }
+  for (const e of all<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea")) {
+    if (!shown(e) || ["checkbox", "radio", "range", "color", "file", "image", "hidden"].includes(e.type)) continue;
+    const words = e instanceof HTMLSelectElement ? (e.selectedOptions[0]?.text ?? "") : e.value;
+    if (words) contrast(e, getComputedStyle(e).color, getComputedStyle(e), words);
+    else if ("placeholder" in e && e.placeholder)
+      contrast(e, getComputedStyle(e, "::placeholder").color, getComputedStyle(e), e.placeholder);
+  }
+
+  // Under an open modal dialog the page's own main button cannot be pressed.
+  const front = all("dialog:modal").at(-1) ?? document;
+  const main = all("button.main, .button.main", front).filter(shown);
+  if (main.length > 1) problems.push(`rule one-main-button: ${main.length} main buttons: ${main.map(what).join(", ")}`);
+
+  const dialog = 'dialog, [role="dialog"], [role="alertdialog"]';
+  for (const e of all(dialog))
+    if (e.parentElement?.closest(dialog)) problems.push(`rule dialog-in-dialog: ${what(e)} is inside a dialog`);
+
+  return {
+    problems,
+    controls: controls.map((e, at) => {
+      e.dataset.designControl = String(at);
+      return { at, what: what(e) };
+    }),
+  };
+}

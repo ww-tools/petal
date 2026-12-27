@@ -1,0 +1,271 @@
+/*
+ * The design variables, copied from mandalia's own theme. Day and lamplight are data-light on <html>, set from the computer.
+ * Pink and cream is the default. Another set: data-colors="..." on <html>, one of
+ * gold-and-rose, strawberries, sage, plum, linen.
+ */
+
+:root {
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 16px;
+  --s4: 24px;
+  --s5: 32px;
+  --control: 44px;
+  --row: 36px;
+  --round: 5px;
+  --edge: 28px;
+  --small: max(14px, 0.875rem);
+  --head: 1.25rem;
+  --title: 1.75rem;
+  --light-rule: 1px solid var(--rule);
+  --heavy-rule: 1.5px solid var(--ink);
+  --quick: 120ms ease;
+  --serif: "Averia Serif Libre", Georgia, serif;
+  --sans: "Averia Sans Libre", "Segoe UI", sans-serif;
+  --mono: "Courier Prime", "Courier New", monospace;
+}
+
+:root {
+  color-scheme: light;
+  --field: #fffefb;
+  --ink: #2c211b;
+  --soft: #5e4f44;
+  --rule: #d8ccb7;
+  --rule-2: #8a7866;
+  --btn-2: rgba(120, 78, 46, 0.11);
+  --need-btn: #fffefb;
+  --cold: #2a556b;
+  --leaf-text: #3b5631;
+  --mark-wash-light: #f09db5;
+  --mark-wash-deep: #dc6a8e;
+  --mark-leaf: #4d6a3f;
+  --mark-gold: #e0b24a;
+  --btn: #f3a3ba;
+  --on-btn: #2c0f1a;
+  --btn-hover: #f7bfcf;
+  --ground: #fffaf4;
+  --aside: #f9f0dc;
+  --need: #fde4ea;
+  --need-rule: #e4a9ba;
+  --need-hover: #f8c0d0;
+  --accent-text: #9e2c55;
+  --tab: #fbd3de;
+  --tab-hover: #fde5e8;
+  --line: #b83b63;
+}
+
+:root[data-light="lamplight"] {
+  color-scheme: dark;
+  --ink: #f2e7d8;
+  --soft: #c5b5a4;
+  --rule: #4d4038;
+  --rule-2: #8a7969;
+  --btn-2: rgba(255, 236, 218, 0.12);
+  --need-btn: rgba(255, 236, 218, 0.14);
+  --cold: #9fcadd;
+  --leaf-text: #a9c594;
+  --mark-leaf: #7f9d6b;
+  --mark-gold: #e6b54a;
+  --field: #3a2e2d;
+  --mark-wash-light: #cf5f84;
+  --mark-wash-deep: #f09ab3;
+  --ground: #2f2524;
+  --aside: #231b1a;
+  --need: #4b2634;
+  --need-rule: #7c4254;
+  --need-hover: #895266;
+  --accent-text: #f6b4c6;
+  --tab: #5c3042;
+  --tab-hover: #482b34;
+  --line: #f3a3ba;
+}
+
+[data-colors="gold-and-rose"] {
+  --btn: #f0c56a;
+  --on-btn: #2b1d05;
+  --btn-hover: #f4d697;
+}
+[data-colors="gold-and-rose"][data-light="day"] {
+  --leaf-text: #4a5a25;
+  --mark-wash-light: #f5b1c0;
+  --mark-wash-deep: #e8809a;
+  --mark-leaf: #5f6f33;
+  --mark-gold: #e3b341;
+  --ground: #fdf8ee;
+  --aside: #f5ecd9;
+  --need: #fbe2e6;
+  --need-rule: #e3a6b6;
+  --need-hover: #f4d694;
+  --accent-text: #a23358;
+  --tab: #f6e2b0;
+  --tab-hover: #f9eccc;
+  --line: #c2456b;
+}
+[data-colors="gold-and-rose"][data-light="lamplight"] {
+  --field: #393029;
+  --leaf-text: #c3cf9a;
+  --mark-wash-light: #e8809a;
+  --mark-wash-deep: #f5b1c0;
+  --ground: #2e2620;
+  --aside: #221c17;
+  --need: #4a2630;
+  --need-rule: #74404e;
+  --need-hover: #765d2f;
+  --accent-text: #f5b1c0;
+  --tab: #57431f;
+  --tab-hover: #45361f;
+  --line: #e8809a;
+}
+
+[data-colors="strawberries"] {
+  --btn: #f4a097;
+  --on-btn: #32100e;
+  --btn-hover: #f7bcb6;
+}
+[data-colors="strawberries"][data-light="day"] {
+  --mark-wash-light: #f08e86;
+  --mark-wash-deep: #dc4a4a;
+  --mark-leaf: #3f6b3a;
+  --mark-gold: #e2b23c;
+  --ground: #fff8ee;
+  --aside: #f6ecdc;
+  --need: #fde0da;
+  --need-rule: #e3a39b;
+  --need-hover: #f8beb6;
+  --accent-text: #a01d2a;
+  --tab: #fbd2ca;
+  --tab-hover: #fde3da;
+  --line: #b3202e;
+}
+[data-colors="strawberries"][data-light="lamplight"] {
+  --field: #3a2d2a;
+  --mark-wash-light: #dc4a4a;
+  --mark-wash-deep: #f08e86;
+  --ground: #2f2422;
+  --aside: #241a19;
+  --need: #4c2523;
+  --need-rule: #7a3b38;
+  --need-hover: #8a514c;
+  --accent-text: #f7b4ac;
+  --tab: #5c2f2c;
+  --tab-hover: #482a28;
+  --line: #f08e86;
+}
+
+[data-colors="sage"] {
+  --btn: #b7cf9c;
+  --on-btn: #1c2a12;
+  --btn-hover: #cdddba;
+}
+[data-colors="sage"][data-light="day"] {
+  --ground: #fbf9f1;
+  --aside: #f0eedc;
+  --need: #fbe3e7;
+  --need-rule: #e3a9b8;
+  --need-hover: #cedfb6;
+  --accent-text: #9e2c55;
+  --tab: #dde9c8;
+  --tab-hover: #eaf0da;
+  --line: #4f6b3a;
+}
+[data-colors="sage"][data-light="lamplight"] {
+  --field: #36372c;
+  --leaf-text: #b9d39f;
+  --mark-wash-light: #dc6a8e;
+  --mark-wash-deep: #f09db5;
+  --ground: #2a2a22;
+  --aside: #1f1f19;
+  --need: #4b2634;
+  --need-rule: #7c4254;
+  --need-hover: #5b6949;
+  --accent-text: #f6b4c6;
+  --tab: #414c31;
+  --tab-hover: #373d2a;
+  --line: #b7cf9c;
+}
+
+[data-colors="plum"] {
+  --btn: #d3a6c0;
+  --on-btn: #2a1222;
+  --btn-hover: #e0c1d3;
+}
+[data-colors="plum"][data-light="day"] {
+  --mark-wash-light: #dba6c4;
+  --mark-wash-deep: #b0618f;
+  --ground: #fcf8f6;
+  --aside: #f4ebe9;
+  --need: #f7e1ec;
+  --need-rule: #dcaec8;
+  --need-hover: #e4c1d4;
+  --accent-text: #8a2f62;
+  --tab: #f0d3e2;
+  --tab-hover: #f5e4eb;
+  --line: #7d3a66;
+}
+[data-colors="plum"][data-light="lamplight"] {
+  --field: #382f34;
+  --mark-wash-light: #b0618f;
+  --mark-wash-deep: #dba6c4;
+  --ground: #2c2529;
+  --aside: #211b1f;
+  --need: #48263c;
+  --need-rule: #70405f;
+  --need-hover: #7c546e;
+  --accent-text: #f0b8d7;
+  --tab: #57314b;
+  --tab-hover: #442c3c;
+  --line: #d3a6c0;
+}
+
+[data-colors="linen"][data-light="day"] {
+  --ground: #fbf8f2;
+  --aside: #f1ebdf;
+  --btn: #4a3b31;
+  --on-btn: #fbf3e7;
+  --btn-hover: #63524a;
+  --need: #f6e6c9;
+  --need-rule: #dcc59b;
+  --need-hover: #ab9c87;
+  --accent-text: #7a4612;
+  --tab: #ecdcc0;
+  --tab-hover: #f3e9d6;
+  --line: #6b4a2f;
+}
+[data-colors="linen"][data-light="lamplight"] {
+  --field: #373029;
+  --mark-wash-light: #dc6a8e;
+  --mark-wash-deep: #f09db5;
+  --ground: #2b2622;
+  --aside: #201c19;
+  --btn: #e2cfae;
+  --on-btn: #2a2118;
+  --btn-hover: #ebddc6;
+  --need: #4a3a22;
+  --need-rule: #6b5632;
+  --need-hover: #6b5d49;
+  --accent-text: #f0cf96;
+  --tab: #4d4030;
+  --tab-hover: #3e342a;
+  --line: #e2cfae;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --edge: 16px;
+    --title: 1.5rem;
+  }
+}
+
+/* The font of numbers that change, where the text around them has this font. Its digits have one width. */
+body {
+  --figures: "Even Sans", var(--sans);
+}
+h1,
+h2,
+h3 {
+  --figures: "Even Serif", var(--serif);
+}
+code,
+pre {
+  --figures: var(--mono);
+}

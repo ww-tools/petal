@@ -1,0 +1,74 @@
+# The look and behaviour of every mandalia product
+
+mandalia's own look is the design system. Numbers are borrowed from Apple HIG, Material 3, Fluent 2, Carbon, Atlassian and Ant Design; their styles are not mixed in.
+Source of truth in mandalia: web/src/theme/colors.css, base.css, fonts.ts and web/src/ui/. Copy their values; do not invent new ones.
+
+## Tokens (the only values allowed)
+- Color: only the names in tokens.css (--ground, --aside, --field, --ink, --soft, --rule, --rule-2, --btn, --on-btn, --btn-hover, --btn-2, --need, --accent-text, --tab, --tab-hover, --line, --cold, --leaf-text). Default set pink-and-cream; day or lamplight follows the computer (`data-light` on <html>, never a `prefers-color-scheme` rule of your own). No literal colors, gradients, glows or shadows.
+- Type: Averia Serif Libre for headings, Averia Sans Libre for text, Courier Prime only for code and identifiers. Sizes: --small, 1rem, --head, --title, and h3 1.0625rem. Weights 400 and 700.
+- Space (4 px base, Fluent and Carbon): --s1 4, --s2 8, --s3 16, --s4 24, --s5 32, and 48 and 64 between page sections. 12 px inside fields.
+- Controls 44 px high (Apple and Fluent touch target); rows 36 px; menu items 40 px.
+- Radius: 3 px for fields, menus and dialogs, 5 px (--round) for buttons. Nested corners: outer radius = inner radius + padding (`.nest`, `.nest.buttons` in style.css).
+- Numbers that change keep digits of one width: tables, `time`, `output` and number fields do by themselves, anything else gets `.figures`. The font that does it is `--figures` (src/fonts/): Averia has no such digits, so `font-variant-numeric` alone changes nothing. Text outside h1 to h3 that is set in --serif also sets `--figures: "Even Serif", var(--serif)`. A product with other fonts changes `--figures` with them.
+- Lines: --light-rule between rows, --heavy-rule under a page head. Separate groups with space before lines.
+- Widths to support: 390, 768, 1024, 1280, 1440. Under 700 px the page edge is 16 px (Material compact), else 28 px. No sideways scrolling.
+
+## Layout
+- One main thing on each screen, near the top left. One filled (main) button per view.
+- Related things close together, unrelated things further apart. Align labels, controls and columns.
+- Show a summary first and details on demand. Controls sit beside what they change.
+- No cards inside cards. No card where a list row does. No colored left borders, decorative badges, eyebrow labels, uppercase headings or sparkle icons. Badges only for something that needs attention. Icons only when they help someone recognise an action.
+
+## Words
+- Remove every sentence the person can finish the task without. One name per thing. Each fact once per screen.
+- Buttons say what they do ("Add expense", never "Submit" or "OK"). One clear label per field.
+- No slogans, no developer words.
+
+## Behaviour
+- Every state exists: loading (one skeleton shaped like the result), empty (with the button that fills it), error (what to do), disabled, hover, focus, selected. Never show "empty" while loading.
+- Keyboard reaches everything; focus is visible; contrast 4.5:1 for text, 3:1 for large text and control edges.
+- Reloading keeps tabs, filters and sorting (keep them in the address).
+- No dialog inside a dialog. Nothing can be sent twice.
+- Motion is short (120 to 250 ms), never delays the person, and stops under prefers-reduced-motion.
+
+## Details, when the product has the thing
+1 Submenu stays open while the pointer travels to it (safe triangle). 2 Deleting something that cannot be restored: hold the button to delete (keyboard: hold Enter or Space), no popup. 3 Nested corners: outer = inner + padding. 4 Changing numbers: digits of one width (`--figures`). 5 Menus grow from the button that opened them. 6 A count that went up pulses once. 7 An opened card grows into the page. 8 Swapped icons cross-fade with a blur. 9 Scrolling past the end of a list gives a little and springs back, where the system does not already. 10 Dialog: the rest of the page dims and blurs. 11 Switching day and lamplight wipes across instead of flashing. 12 A changed number rolls up or down so the direction is seen. 13 A result that was being checked appears letter by letter. 14 A dragged item lifts and the others make room. 15 Overlapping avatars fan out on hover. 16 Several messages stack and expand on hover. 17 Touch lists: swipe a row for its actions, which also exist without swiping. 18 On success the check mark draws itself. 19 Carousel side items sit smaller behind the middle one. 20 A deleted row collapses so the list does not jump. 21 The tab highlight slides to the chosen tab. 22 A first view fades in top to bottom in a quick stagger, once. 23 A like or tick shows at once and is saved after; undo it with a message if saving fails. 24 A wrong entry shakes once and says why. 25 After the first tooltip, the next ones show at once.
+
+## Shared parts (src/ui/)
+Use these before writing new ones. They work by pointer, touch and keyboard, and move nothing under prefers-reduced-motion.
+
+- **Menu**: a few things to do, under one button; it grows from that button. An item with its own `items` opens a submenu (keep to one level where possible). An item marked `forever` has to be held.
+- **place** (place.ts): use it for anything else that pops up from a control, so that it grows from that control.
+- **Tooltip**: a few extra words about a control, never anything needed to finish the task. Touch: long press.
+- **Dialog**: a question or a short form over the dimmed, blurred page. Never for confirming a delete.
+- **IconSwap**: one control that changes between two states, such as play and pause. It names the control, so give the control no label of its own.
+- **Confirm** (and **Hold** beneath it): deleting what cannot be restored. Held for one second by mouse, finger, Enter or Space; no popup. What can be restored gets a plain button.
+- **Toast**: `toast(text)` for news, `toast(text, "problem")` for what went wrong. Messages pile up and spread out on pointing, focus or tap. A problem stays until closed. Say what is wrong with a dialog's form inside the dialog.
+- **Check**: a tick box; the mark draws itself when the person ticks it.
+- **useSaved**: a like or tick that shows at once, is saved after, and is undone with a message if saving fails. Give the part that uses it a `key` per record. A button that stays on takes `pressed`.
+- **Field**: put what is wrong and how to fix it in `error`. It shakes once and reads the reason, and again on each new try: use `<form noValidate>`, or count `attempt` up.
+- **List**: rows of like things. Give `onReorder` only when the person's own order matters, and hand the new order back as `items` at once; rows can be dragged by the grip or moved under "More". `actions` are under "More" and, on touch, behind a swipe; mark deleting for good `forever`. To delete, take the item out of `items`; keep `List` in place when it is empty and pass `empty`.
+- **Tabs**: parts of one page shown one at a time; the highlight slides to the chosen one.
+- **Rolling**: a number that changes; the changed digits roll up when it grew, down when it shrank. `format` writes it, such as with a currency.
+- **Count**: how many there are of something, with what it counts in `label`; it pulses once when it goes up.
+- **Reveal**: the result of a check: `checking` while `result` is missing, then it appears letter by letter (within a quarter second, however long). Keep it in place from before the check, or it has nothing to reveal.
+- **Opening**: cards that each grow into their page and shrink back. The open one is in the address, and the browser's back button closes it. Only where each thing has more than a row can hold; otherwise use List.
+- **Entrance**: around the content of a first view, after loading. Its parts fade in from top to bottom once, and never again on this device; give each view its own `view` name. One per screen.
+- **Avatars**: several people as overlapping circles that fan out on hover, focus or tap and tell their names.
+- **Carousel**: a few things to leaf through, one in front and its neighbours smaller behind. It brings its own bordered surface, so put no card inside.
+- **Band**: a long list that scrolls within its own height. Its end gives a little and springs back, only where the system has no such effect.
+- **light.ts**: `followLight()` (main.tsx has it) wipes across when the computer changes between day and lamplight; `shine("day" | "lamplight")` does the same for a product's own switch.
+- **move**, **morph** and **still** (motion.ts): the only way to move something from script. `morph` moves the whole page from how it was to how it is.
+
+## Checked automatically
+The product's checks fail when a rule is broken and name the rule. `node design/check.mjs` reads the files; `tests/design.spec.ts` opens every address in `tests/design-pages.json` at each width, by day and by lamplight. Add each new screen to that list, with whatever in the address is needed to show it.
+
+Beside the names in tokens.css, only these values may be written for margin, padding, gap, radius, font size and font. The check reads this list.
+- space: `0` `auto` `12px` `48px` `64px`
+- radius: `0` `3px` `5px` `50%`
+- font-size: `1rem` `1.0625rem` `0.9375rem` `inherit`
+- font-family: `inherit`
+
+0.9375rem is for code, 50% for a circle. A left border may only be --light-rule, --heavy-rule, --rule or --rule-2.
+
+An exception in a file needs a comment on that line that starts with `design:` and says why, such as `padding-right: 26px; /* design: room for the arrow */`. The browser checks have no exceptions. A link inside a sentence may be lower than 36 px.

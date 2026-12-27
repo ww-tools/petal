@@ -1,0 +1,67 @@
+/* Numbers, counts, revealed results and cards that grow. */
+.rolling {
+  display: inline-block;
+  white-space: pre;
+}
+.roll-place {
+  display: inline-grid;
+  position: relative;
+  overflow: clip;
+  text-align: center;
+}
+.roll-place > * {
+  grid-area: 1 / 1;
+}
+/* Only seen while it rolls away. It takes no room, so that a wide one leaves no gap. */
+.roll-old {
+  position: absolute;
+  justify-self: center;
+  visibility: hidden;
+  user-select: none;
+}
+
+.count {
+  display: inline-block;
+  min-width: var(--s4);
+  padding: 0 var(--s2);
+  border-radius: 5px;
+  background: var(--tab);
+  text-align: center;
+}
+
+.reveal-word {
+  display: inline-block;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: var(--s3);
+}
+.cards > li {
+  display: grid;
+}
+.card {
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+  min-height: var(--control);
+  padding: var(--s3);
+  border: 1px solid var(--rule-2);
+  border-radius: 3px;
+  background: var(--field);
+  text-align: left;
+  cursor: pointer;
+}
+.card:hover {
+  background: var(--tab-hover);
+}
+.card-title {
+  --figures: "Even Serif", var(--serif);
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.opened h2:focus:not(:focus-visible) {
+  outline: none;
+}

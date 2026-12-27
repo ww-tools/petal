@@ -1,0 +1,175 @@
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, describe, expect, it } from "vitest";
+import { check } from "./check.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const made = [];
+afterEach(() => {
+  for (const root of made.splice(0)) rmSync(root, { recursive: true, force: true });
+});
+
+function product(files) {
+  const root = mkdtempSync(join(tmpdir(), "design-"));
+  made.push(root);
+  mkdirSync(join(root, "design"));
+  for (const name of ["tokens.css", "DESIGN.md"]) cpSync(join(here, name), join(root, "design", name));
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), text);
+  }
+  return root;
+}
+const found = (path, text) => check(product({ [path]: text })).map((f) => `${f.file}:${f.line} ${f.rule}`);
+
+const bad = {
+  color: [
+    ["src/a.css", "a {\n  color: #fff;\n}", 2],
+    ["src/a.css", "a { background: oklch(50% 0.1 20); }", 1],
+    ["src/a.css", "a { border: 1px solid Red; }", 1],
+    ["src/a.css", "a {\n  background-image:\n    repeating-conic-gradient(var(--ink), var(--soft));\n}", 3],
+    ["src/a.css", "a { box-shadow: 0 1px 2px var(--ink); }", 1],
+    ["src/a.css", "a { filter: drop-shadow(0 0 1px var(--ink)); }", 1],
+    ["src/a.tsx", 'const a = <p style={{ textShadow: "0 0 2px var(--ink)" }} />;', 1],
+    ["src/a.tsx", 'const a = <path fill="red" />;', 1],
+    ["src/a.tsx", 'const a = <p style={{ color: on ? "var(--ink)" : "white" }} />;', 1],
+    ["src/a.ts", 'export const brand = "#a0b1c2";', 1],
+    ["src/a.ts", 'el.style.background = "hsl(1 2% 3%)";', 1],
+    ["index.html", '<body style="color: black"></body>', 1],
+    ["public/a.svg", '<svg>\n<rect fill="#000"/>\n</svg>', 2],
+  ],
+  spacing: [
+    ["src/a.css", "a { margin-top: 13px; }", 1],
+    ["src/a.css", "a {\n  padding:\n    var(--s1)\n    7px;\n}", 4],
+    ["src/a.css", ":root { --mine: 13px; }\na { gap: var(--mine); }", 2],
+    ["src/a.css", "a { margin: calc(var(--s1) + 3px); }", 1],
+    ["src/a.tsx", "const a = <p style={{ marginLeft: 4 }} />;", 1],
+    ["src/a.tsx", 'const a = <p style={{ rowGap: wide ? "var(--s2)" : "3px" }} />;', 1],
+    ["src/a.ts", 'el.style.paddingTop = "5px";', 1],
+    ["src/a.ts", 'el.style.setProperty("padding", "5px");', 1],
+  ],
+  radius: [
+    ["src/a.css", "a { border-top-left-radius: 8px; }", 1],
+    ["src/a.tsx", "const a = <p style={{ borderRadius: 12 }} />;", 1],
+  ],
+  "font-size": [
+    ["src/a.css", "a { font-size: 13px; }", 1],
+    ["src/a.tsx", 'const a = <text fontSize="13">x</text>;', 1],
+    ["src/a.tsx", "const a = <text fontSize={13}>x</text>;", 1],
+  ],
+  "font-family": [
+    ["src/a.css", "a { font-family: var(--sans), serif; }", 1],
+    ["src/a.css", "a { font: 700 1rem Arial; }", 1],
+    ["src/a.ts", 'el.style.fontFamily = "Arial";', 1],
+  ],
+  "left-border": [
+    ["src/a.css", "a { border-left: 3px solid var(--line); }", 1],
+    ["src/a.css", "a { border-inline-start: 2px solid; }", 1],
+    ["src/a.tsx", 'const a = <p style={{ borderLeftColor: "var(--need)" }} />;', 1],
+  ],
+  uppercase: [
+    ["src/a.css", "a { text-transform: uppercase; }", 1],
+    ["src/a.tsx", 'const a = <p style={{ textTransform: "uppercase" }} />;', 1],
+  ],
+  sparkle: [
+    ["src/a.tsx", "const a = <p>New ✨</p>;", 1],
+    ["src/a.tsx", "const a = <p>&#x2728;</p>;", 1],
+    ["src/a.ts", 'const a = "\\u2726";', 1],
+    ["src/a.tsx", 'import { Sparkles } from "icons";', 1],
+    ["src/a.tsx", "const a = <IconSparkle />;", 1],
+    ["src/a.css", ".sparkle { color: var(--ink); }", 1],
+    ["public/sparkles.svg", "<svg/>", 1],
+  ],
+  "button-label": [
+    ["src/a.tsx", "const a = <button>Submit</button>;", 1],
+    ["src/a.tsx", "const a = (\n  <Button onPress={() => go(1 > 0)}>\n    OK!\n  </Button>\n);", 3],
+    ["src/a.tsx", 'const a = <button>{busy ? "Saving" : "Submit"}</button>;', 1],
+    ["src/a.tsx", "const a = (\n  <button>\n    <Icon /> Ok\n  </button>\n);", 3],
+    ["src/a.tsx", 'const a = <Button label="ok" onPress={go}>x</Button>;', 1],
+    ["src/a.tsx", 'const a = <input type="submit" />;', 1],
+    ["index.html", '<input type="button" value="OK">', 1],
+    ["src/a.tsx", 'const a = <Confirm name="Delete" sure="OK" onYes={go} />;', 1],
+    ["src/a.tsx", 'const a = <Menu name="Submit" label="x" items={[]} />;', 1],
+    ["src/a.tsx", 'const a = <Menu name="More" items={[{ name: "OK", act }]} />;', 1],
+    ["src/a.tsx", 'const all = [{ name: "Submit", act }];\nconst a = <Menu name="More" items={all} />;', 1],
+  ],
+};
+
+for (const [rule, cases] of Object.entries(bad)) {
+  describe(rule, () => {
+    it.each(cases)("%s: %j", (path, text, line) => {
+      expect(found(path, text)).toContain(`${path}:${line} ${rule}`);
+    });
+  });
+}
+
+describe("what passes", () => {
+  it.each([
+    ["src/a.css", "a { color: currentColor; background: transparent; box-shadow: none; border-color: inherit; }"],
+    ["src/a.css", "#add:hover { color: var(--ink); white-space: nowrap; }"],
+    [
+      "src/a.css",
+      "a { margin: 0 auto -12px calc(-1 * var(--s1)); padding: max(var(--s2), env(safe-area-inset-top)); }",
+    ],
+    ["src/a.css", "a { gap: clamp(var(--s1), var(--s2), 48px) !important; border-radius: 50%; }"],
+    ["src/a.css", "a { font: inherit; font-size: var(--small); font-family: var(--mono); }"],
+    [
+      "src/a.css",
+      "a { border-left: var(--light-rule); border-inline-start: 0; }\nb { border-left: 1px solid var(--rule-2); }",
+    ],
+    ["src/a.css", "/* color: red; margin: 3px; ✨ */"],
+    ["src/a.tsx", "// color: #fff ✨\nconst a = <p>{/* <button>OK</button> */}</p>;"],
+    ["src/a.tsx", 'const a = <a href="#add">Status: red, see http://x.test // it\'s #123</a>;'],
+    ["src/a.tsx", "interface P { gap: number; color?: string }\nconst gap = 4;\nconst s = { marginTop: gap * 2 };"],
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the fixture is source text with a placeholder
+    ["src/a.tsx", "const a = <p style={{ height: 13, padding: 0, margin: `${x}px`, gap: sizes[2] }} />;"],
+    ["src/a.tsx", 'const a = <p style={{ margin: "var(--s1) auto", fontSize: "var(--head)" }} />;'],
+    ["src/a.tsx", 'const a = <button onClick={() => send("ok")}>Add expense</button>;'],
+    ["src/a.tsx", 'const a = <button>{state === "ok" ? "Send again" : "OK, send it"}</button>;'],
+    ["src/a.test.tsx", "const a = <button>OK</button>;"],
+  ])("%s: %j", (path, text) => {
+    expect(found(path, text)).toEqual([]);
+  });
+
+  it("the untouched template", () => {
+    expect(check(join(here, ".."))).toEqual([]);
+  });
+});
+
+describe("exceptions", () => {
+  it.each([
+    ["src/a.css", "a { padding: 26px; /* design: room for the arrow */ }"],
+    ["src/a.ts", 'el.style.color = "red"; // design: a sample of the color'],
+    ["src/a.tsx", "const a = <button>OK</button>; {/* design: quoting another program */}"],
+    ["index.html", '<body style="color: red"> <!-- design: before the styles load -->'],
+  ])("with a reason: %s", (path, text) => {
+    expect(found(path, text)).toEqual([]);
+  });
+
+  it.each([
+    "a { padding: 26px; /* design: */ }",
+    "a { padding: 26px; /* room for the arrow */ }",
+    "/* design: on another line */\na { padding: 26px; }",
+    'a { padding: 26px; content: "/* design: not a comment */"; }',
+  ])("not without a reason on the line: %j", (text) => {
+    expect(found("src/a.css", text)).toHaveLength(1);
+  });
+});
+
+describe("command line", () => {
+  const run = (root) => spawnSync(process.execPath, [join(here, "check.mjs")], { cwd: root, encoding: "utf8" });
+
+  it("exits 1 and names file, line and rule", () => {
+    const result = run(product({ "src/a.css": "\na { color: red; }" }));
+    expect(result.status).toBe(1);
+    expect(result.stdout).toMatch(/^src\/a\.css:2: rule color: /);
+  });
+
+  it("exits 0 when clean", () => {
+    const result = run(product({ "src/a.css": "a { color: var(--ink); }" }));
+    expect([result.status, result.stdout]).toEqual([0, ""]);
+  });
+});

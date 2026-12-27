@@ -1,0 +1,131 @@
+/* Avatars, the carousel and the scrolling band. */
+.avatars {
+  position: relative;
+  width: max(var(--count) * var(--control), 12rem);
+  max-width: 100%;
+}
+.avatars ul {
+  display: flex;
+  width: calc(var(--count) * var(--control));
+}
+.avatars li {
+  flex: none;
+  /* Closed, each circle lies over a third of the one before. */
+  transform: translateX(calc(var(--at) * -20px));
+  transition: transform 180ms ease;
+}
+.avatars.fanned li {
+  transform: none;
+}
+.avatars button {
+  display: grid;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.avatars button span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--ground);
+  border-radius: 50%;
+  background: var(--tab);
+  font-size: var(--small);
+  font-weight: 700;
+}
+/* It lies over what follows instead of pushing it down. */
+.avatars-names {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 3;
+  max-width: 100%;
+  padding: var(--s1) var(--s2);
+  border: 1px solid var(--rule-2);
+  border-radius: 3px;
+  background: var(--field);
+  overflow-wrap: anywhere;
+}
+
+.carousel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s2);
+}
+/* All slides share one cell, so that the tallest sets the height and it never changes on the way. */
+.slides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+}
+.slide {
+  grid-area: 1 / 1;
+  justify-self: center;
+  width: 72%;
+  min-width: 0;
+  padding: var(--s3);
+  border: 1px solid var(--rule-2);
+  border-radius: 3px;
+  background: var(--field);
+  overflow-wrap: anywhere;
+  transition:
+    transform 200ms ease,
+    visibility 200ms;
+}
+.carousel.alone .slide {
+  width: 100%;
+}
+.slide.middle {
+  z-index: 2;
+}
+/* 27.4% of a slide brings the edge of a neighbour to the edge of the stage. */
+.slide.before {
+  z-index: 1;
+  transform: translateX(-27.4%) scale(0.84);
+}
+.slide.after {
+  z-index: 1;
+  transform: translateX(27.4%) scale(0.84);
+}
+.slide.far {
+  visibility: hidden;
+}
+.slide.far.before {
+  transform: translateX(-27.4%) scale(0.7);
+}
+.slide.far.after {
+  transform: translateX(27.4%) scale(0.7);
+}
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+}
+.carousel-controls .button[aria-disabled="true"] {
+  background: var(--btn-2);
+  opacity: 0.55;
+  cursor: default;
+}
+
+.band {
+  /* Holds what is placed absolutely inside, such as .unseen text: it scrolls along and does not lengthen the page. */
+  position: relative;
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.band:focus-visible {
+  outline-offset: -2px;
+}
+.band-hold {
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}

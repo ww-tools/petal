@@ -1,0 +1,30 @@
+/* Averia's own digits, set to one width: the font has no such digits, so font-variant-numeric does nothing for it.
+   Only digits are in here; everything else comes from the next font in --figures. */
+@font-face {
+  font-family: "Even Sans"; /* design: gives the font its name */
+  font-weight: 400;
+  font-display: swap;
+  src: url("./even-sans-400.woff2") format("woff2");
+  unicode-range: U+30-39;
+}
+@font-face {
+  font-family: "Even Sans"; /* design: gives the font its name */
+  font-weight: 700;
+  font-display: swap;
+  src: url("./even-sans-700.woff2") format("woff2");
+  unicode-range: U+30-39;
+}
+@font-face {
+  font-family: "Even Serif"; /* design: gives the font its name */
+  font-weight: 400;
+  font-display: swap;
+  src: url("./even-serif-400.woff2") format("woff2");
+  unicode-range: U+30-39;
+}
+@font-face {
+  font-family: "Even Serif"; /* design: gives the font its name */
+  font-weight: 700;
+  font-display: swap;
+  src: url("./even-serif-700.woff2") format("woff2");
+  unicode-range: U+30-39;
+}

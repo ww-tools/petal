@@ -1,0 +1,5 @@
+{
+  "files": { "includes": ["**", "!dist", "!**/*.md"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 120 },
+  "linter": { "enabled": true }
+}

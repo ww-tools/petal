@@ -1,0 +1,167 @@
+/* Ticks, wrong entries, holding to delete and messages. */
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--control);
+  cursor: pointer;
+}
+
+.check-box {
+  display: grid;
+  flex: none;
+}
+.check-box > * {
+  grid-area: 1 / 1;
+}
+.check-row .check {
+  appearance: none;
+  border: 1px solid var(--rule-2);
+  border-radius: 3px;
+  background: var(--field);
+}
+.check-row .check:checked {
+  border-color: var(--line);
+  background: var(--line);
+}
+.tick {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--ground);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.tick.drawn path {
+  stroke-dasharray: 1 2;
+  animation: draw 200ms ease;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@media (forced-colors: active) {
+  .check-row .check {
+    appearance: auto;
+  }
+  .tick {
+    display: none;
+  }
+}
+
+.button[aria-pressed="true"] {
+  background: var(--tab);
+  font-weight: 700;
+}
+
+.field[aria-invalid="true"] {
+  border-color: var(--accent-text);
+}
+/* Empty, it takes no room. */
+.field-error:empty {
+  position: absolute;
+}
+
+.hold-box {
+  display: inline-flex;
+  max-width: 100%;
+}
+.hold {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  white-space: normal;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.hold-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--need-hover);
+  scale: 0 1;
+  transform-origin: left;
+}
+.hold[data-state="holding"] .hold-fill {
+  scale: 1 1;
+  transition: scale var(--hold) linear;
+}
+/* A fill that jumped to full would say it was done: the words say to keep holding instead. */
+@media (prefers-reduced-motion: reduce) {
+  .hold-fill {
+    display: none;
+  }
+}
+.hold-words {
+  display: grid;
+}
+.hold-words > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.hold-words > span[data-shown="true"] {
+  visibility: visible;
+}
+
+/* Always open and only as high as what is in it, so an empty one is in nothing's way. */
+.toasts {
+  position: fixed;
+  inset: auto var(--edge) var(--s4) auto;
+  width: min(360px, calc(100vw - 2 * var(--edge)));
+  max-height: calc(100dvh - 2 * var(--s4));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+/* From the bottom up, so that a long list starts at the newest. */
+.toasts:popover-open {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.toast-pile {
+  position: relative;
+  flex: none;
+  transition: height 180ms ease;
+}
+.toast {
+  position: absolute;
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  border: 1px solid var(--rule-2);
+  border-radius: 3px;
+  background: var(--aside);
+  transform-origin: top;
+  transition:
+    bottom 180ms ease,
+    height 180ms ease,
+    scale 180ms ease,
+    opacity 180ms ease;
+}
+.toast-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s1) var(--s1) var(--s1) var(--s3);
+  transition: opacity 180ms ease;
+}
+.toast-in > span {
+  min-width: 0;
+}
+.toast[data-behind="true"] .toast-in,
+.toast[data-gone="true"] {
+  opacity: 0;
+  pointer-events: none;
+}

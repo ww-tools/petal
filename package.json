@@ -1,0 +1,29 @@
+{
+  "name": "petal",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "start": "node server.js",
+    "check": "biome format . && biome lint . && tsc --noEmit && node design/check.mjs && vitest run && vite build && playwright test"
+  },
+  "dependencies": {
+    "@fontsource/averia-sans-libre": "5.3.1",
+    "@fontsource/averia-serif-libre": "5.3.1",
+    "@fontsource/courier-prime": "5.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^26",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

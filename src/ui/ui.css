@@ -1,0 +1,15 @@
+/* What the parts in this folder need beyond the base styles in ../style.css. */
+.skeleton > div {
+  display: flex;
+  align-items: center;
+  border-bottom: var(--light-rule);
+}
+.skeleton span {
+  height: 10px;
+  background: var(--btn-2);
+}
+
+.empty {
+  justify-items: start;
+  padding-block: var(--s4);
+}
