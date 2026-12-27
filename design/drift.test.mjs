@@ -1,0 +1,320 @@
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, describe, expect, it, test } from "vitest";
+import { drift } from "../petal/design/drift.mjs";
+
+const petal = join(dirname(fileURLToPath(import.meta.url)), "../petal");
+const made = [];
+afterEach(() => {
+  for (const root of made.splice(0)) rmSync(root, { recursive: true, force: true });
+});
+
+function product(files, { library = false } = {}) {
+  const root = mkdtempSync(join(tmpdir(), "drift-"));
+  made.push(root);
+  if (library) cpSync(petal, join(root, "vendor/petal"), { recursive: true });
+  for (const [path, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), text);
+  }
+  return root;
+}
+/** The findings of one rule, as "file:line what". */
+const found = (files, rule, options) =>
+  drift(product(files, options))
+    .findings.filter((f) => f.rule === rule)
+    .map((f) => `${f.file}:${f.line} ${f.what}`);
+const excepted = (files, options) => drift(product(files, options)).exceptions.map((e) => `${e.file}:${e.line}`);
+
+const PAGE = '<!doctype html>\n<script type="module" src="/src/main.tsx"></script>\n';
+/** A product's files, all of them reached by its one page. */
+const app = (files) => {
+  const imports = Object.keys(files)
+    .filter((f) => f.startsWith("src/"))
+    .map((f) => `import ".${f.slice(3)}";`);
+  return { "index.html": PAGE, "src/main.tsx": imports.join("\n"), ...files };
+};
+
+// Petal's Check, under other names, with other words and another comment.
+const renamedCheck = () =>
+  readFileSync(join(petal, "ui/Check.tsx"), "utf8")
+    .replaceAll("Check", "TickRow")
+    .replaceAll("label", "title")
+    .replaceAll("ticked", "fresh")
+    .replaceAll("setTicked", "setFresh")
+    .replaceAll("onChange(", "onFlip(")
+    .replaceAll("A tick box with its name.", "Our own.")
+    .replaceAll('"check-row"', '"tick-line"');
+
+test("drift: a renamed copy of a part is found", () => {
+  const list = found(app({ "src/TickRow.tsx": renamedCheck() }), 2);
+  expect(list).toEqual([expect.stringMatching(/^src\/TickRow\.tsx:\d+ a copy of Petal's Check \(here TickRow\)$/)]);
+});
+
+const OLD_SKILL = `---
+name: design
+description: Use before adding or changing any screen of this product, and when reviewing one.
+---
+1. Read design/DESIGN.md. Use design/tokens.css and the parts in src/ui/ before writing new ones. A new part goes in src/ui/ and is used everywhere it applies. Add each new screen to tests/design-pages.json.
+2. Build the screen with realistic content, including empty, loading and error.
+3. Run the product's checks. The design checks must pass; never weaken, skip or edit them to get through.
+4. Take screenshots with Playwright at 1440, 1024 and 390 wide, by day and by lamplight, and look at each one.
+5. Fix what is misaligned, cramped, clipped, overflowing or unclear in its order of importance. Screenshot again.
+6. Last pass: can the person tell in five seconds what the screen is and what to do next? Remove anything that does not help with that, without hiding needed information or removing features.
+`;
+
+test("drift: a leftover of the old design kit is found", () => {
+  const whole = found({ ".claude/skills/design/SKILL.md": OLD_SKILL }, 2);
+  expect(whole).toEqual([
+    ".claude/skills/design/SKILL.md:1 left from the old design kit (.claude/skills/design/SKILL.md)",
+  ]);
+  // Also moved elsewhere and lightly changed.
+  const moved = found({ "docs/DESIGN.md": OLD_SKILL.replace("Screenshot again.", "Then look once more.") }, 2);
+  expect(moved).toEqual(["docs/DESIGN.md:1 left from the old design kit (.claude/skills/design/SKILL.md)"]);
+});
+
+test("drift: a page with its own style in server code is found", () => {
+  const files = {
+    "server.js": "const page = `<html>\n<style>\n  body { font-family: Arial }\n</style>\n<button>Go</button>`;",
+    "tools/report.py": '# <style> in a comment is not a page\nPAGE = """<p>\n<button>Send</button>"""',
+    "src/mail.rs": '// <button>\nconst PAGE: &str = r#"<div style="font-family: serif">"#;',
+  };
+  expect(found(files, 5)).toEqual([
+    "server.js:2 a page written here with its own <style>",
+    "server.js:3 a page written here with its own font-family",
+    "server.js:5 a page written here with its own <button>",
+    "src/mail.rs:2 a page written here with its own font-family",
+    "tools/report.py:3 a page written here with its own <button>",
+  ]);
+});
+
+test("drift: a product that uses the library properly passes", () => {
+  const root = product(
+    {
+      "package.json": '{ "dependencies": { "react": "19.3.1", "react-dom": "19.3.1" } }',
+      "index.html": PAGE,
+      "server.js": 'import { createServer } from "node:http";\ncreateServer().listen(3000);\n',
+      "CLAUDE.md": "Parts are in `vendor/petal/ui`; see vendor/petal/DESIGN.md and vendor/petal/design/check.mjs.\n",
+      "src/main.tsx":
+        'import { followLight, Toasts } from "../vendor/petal/ui";\nimport { App } from "./App";\nimport "../vendor/petal/base.css";\nimport "./app.css";\nfollowLight();\nexport const root = [<App key="a" />, <Toasts key="t" />];\n',
+      "src/App.tsx": `import { Button, Field, PageHead } from "../vendor/petal/ui";
+export function App() {
+  const move = (by: number) => by + 1;
+  return (
+    <main className="page stack board">
+      <PageHead title="Board">
+        <Button onPress={() => move(1)}>Add card</Button>
+      </PageHead>
+      <form className="across">
+        <Field label="Name" value="" onChange={() => {}} />
+        <input type="file" />
+        <button type="submit" className="button main">
+          Save card
+        </button>
+      </form>
+    </main>
+  );
+}
+`,
+      "src/app.css":
+        ".board {\n  display: grid;\n  gap: var(--s3);\n}\n.board .across {\n  gap: var(--s1);\n}\n.button.board {\n  display: none;\n}\n",
+      "tests/design.spec.ts":
+        'import { expect, test } from "@playwright/test";\nimport { designTests } from "../vendor/petal/design/design.spec";\nimport addresses from "./design-pages.json" with { type: "json" };\n\ndesignTests({ test, expect }, addresses);\n',
+      "tests/design-pages.json": '["/"]',
+    },
+    { library: true },
+  );
+  const run = spawnSync(process.execPath, ["vendor/petal/design/drift.mjs"], { cwd: root, encoding: "utf8" });
+  expect(run.stdout + run.stderr).toBe("0 findings, 0 exceptions\n");
+  expect(run.status).toBe(0);
+});
+
+describe("drift: each rule, with a look-alike and an exception", () => {
+  it("1: a definition under a name Petal exports", () => {
+    const bad = app({
+      "src/a.tsx": "export function Button() {\n  return <b />;\n}",
+      "src/b.tsx": 'import { memo } from "react";\nconst Dialog = memo(Sheet);',
+      "src/c.tsx": "function Mine() {\n  return <b />;\n}\nexport { Mine as Tabs };",
+      "src/d.ts": "export const useSaved = () => 1;",
+      "src/e.ts": "export function move(el: Element) {\n  el.animate([], 1);\n}",
+    });
+    expect(found(bad, 1)).toEqual([
+      "src/a.tsx:1 its own Button",
+      "src/b.tsx:2 its own Dialog",
+      "src/c.tsx:4 Mine handed out as Tabs",
+      "src/d.ts:1 its own useSaved",
+      "src/e.ts:1 its own move",
+    ]);
+    const good = app({
+      "src/a.ts": "export interface List {\n  id: string;\n}\nexport function move(card: number) {\n  return card;\n}",
+      "src/b.ts": "const Count = 5;\nexport function ButtonRow() {}\nfunction Check(value: string) { return value; }",
+      "src/c.tsx": 'import { Button as Petal } from "../vendor/petal/ui";\nexport { Petal as Button };',
+    });
+    expect(found(good, 1)).toEqual([]);
+    const excuse = app({ "src/a.tsx": "export function List() { // petal: prints only\n  return <ol />;\n}" });
+    expect(found(excuse, 1)).toEqual([]);
+    expect(excepted(excuse)).toEqual(["src/a.tsx:1"]);
+  });
+
+  it("2: copies of code and style", () => {
+    const style =
+      ".NAME {\n  min-height: var(--row);\n  border: 1px solid var(--edge-2);\n  border-radius: 3px;\n  background: var(--paper);\n  padding: var(--s2) 12px;\n  width: 100%;\n}";
+    const copy = app({ "src/a.css": style.replace("NAME", "my-input").replace("--row", "--control") });
+    expect(found(copy, 2)).toEqual([expect.stringMatching(/src\/a\.css:1 a copy of Petal's \.field/)]);
+    // The same arrangement is anybody's, and another component of the same size is its own.
+    const good = app({
+      "src/a.css":
+        ".mine {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 4px;\n  margin: 0;\n}",
+      "src/Score.tsx":
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: a file of the made-up product
+        'import { useEffect, useState } from "react";\nexport function Score({ game }: { game: string }) {\n  const [points, setPoints] = useState<number[]>([]);\n  useEffect(() => {\n    void fetch(`/api/${game}`).then(async (r) => setPoints(await r.json()));\n  }, [game]);\n  const total = points.reduce((a, b) => a + b, 0);\n  return <output>{total > 0 ? total : "none yet"}</output>;\n}',
+    });
+    expect(found(good, 2)).toEqual([]);
+    const excuse = app({ "src/a.css": copy["src/a.css"].replace("{", "{ /* petal: inside a canvas */") });
+    expect(found(excuse, 2)).toEqual([]);
+  });
+
+  it("3: plain elements where Petal has a part", () => {
+    const bad = app({
+      "src/a.tsx":
+        'export const a = (\n  <div>\n    <button onClick={go}>Go</button>\n    <select />\n    <textarea />\n    <input placeholder="Name" />\n    <input type="checkbox" />\n    <dialog />\n    <ul role="menu" />\n  </div>\n);',
+    });
+    expect(found(bad, 3).map((f) => f.split(" ")[0])).toEqual([3, 4, 5, 6, 7, 8, 9].map((n) => `src/a.tsx:${n}`));
+    const good = app({
+      "src/a.tsx":
+        'export const a = (\n  <form>\n    <button type="submit">Save</button>\n    <button aria-expanded={open}>More</button>\n    <input type="file" />\n    <input disabled />\n    <ul role="listbox" />\n    <Button onPress={go}>Go</Button>\n  </form>\n);',
+      "src/b.js": 'export const selector = "<button>";',
+    });
+    expect(found(good, 3)).toEqual([]);
+    const excuse = app({ "src/a.tsx": "export const a = <dialog />; // petal: a full-screen viewer" });
+    expect(found(excuse, 3)).toEqual([]);
+    expect(excepted(excuse)).toEqual(["src/a.tsx:1"]);
+  });
+
+  it("4: Petal's style set again", () => {
+    const bad = app({
+      "src/a.css":
+        '.button {\n  margin: 0;\n}\n.mine .field {\n  border: 0;\n}\n:root {\n  --ink: black;\n}\n@font-face {\n  font-family: "Courier Prime";\n}',
+      "src/b.ts": 'import "@fontsource/courier-prime/400.css";\nexport const palette = ["#aa0000", "#00bb00"];',
+    });
+    expect(found(bad, 4).map((f) => f.split(" ")[0])).toEqual([
+      "src/a.css:1",
+      "src/a.css:4",
+      "src/a.css:8",
+      "src/a.css:8",
+      "src/a.css:10",
+      "src/b.ts:1",
+      "src/b.ts:2",
+      "src/b.ts:2",
+    ]);
+    const good = app({
+      "src/a.css":
+        '.main {\n  color: var(--ink);\n}\n.button.wide {\n  width: 100%;\n}\n.mine .button {\n  margin-left: auto;\n}\n.big {\n  --figures: "Even Serif", var(--serif);\n}',
+      "tools/contrast.ts": 'export const black = "#000000";',
+    });
+    expect(found(good, 4)).toEqual([]);
+    const excuse = app({ "src/a.css": ".button { /* petal: printed pages */\n  margin: 0;\n}" });
+    expect(found(excuse, 4)).toEqual([]);
+    expect(excepted(excuse)).toEqual(["src/a.css:1"]);
+  });
+
+  it("5: pages written by code", () => {
+    const good = {
+      "server.js":
+        'const a = text.includes("<style>");\n// <button>\nconst b = "<p style=\'font-family: inherit\'>";\nconst c = "<buttons>";',
+    };
+    expect(found(good, 5)).toEqual([]);
+    const excuse = { "server.js": 'const mail = "<style>p {}</style>"; // petal: mail cannot load our styles' };
+    expect(found(excuse, 5)).toEqual([]);
+    expect(excepted(excuse)).toEqual(["server.js:1"]);
+  });
+
+  it("6: what nothing uses", () => {
+    const bad = {
+      "index.html": PAGE,
+      "src/main.tsx": 'import "./app.css";\nexport const a = <p className="used" />;',
+      "src/app.css": ".used {\n  margin: 0;\n}\n.gone {\n  margin: 0;\n}",
+      "src/old.ts": "export const a = 1;",
+      "package.json": '{\n  "dependencies": {\n    "@fontsource/courier-prime": "5.3.1"\n  }\n}',
+    };
+    expect(found(bad, 6)).toEqual([
+      "package.json:3 a package only the old kit needed (@fontsource/courier-prime)",
+      "src/app.css:4 a style for .gone, which appears nowhere",
+      "src/old.ts:1 no page reaches this file",
+    ]);
+    const good = {
+      "index.html": PAGE,
+      "src/main.tsx":
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: a file of the made-up product
+        'import "./app.css";\nimport("./pages/" + name);\nconst p = import(`./pages/${name}`);\nexport const a = <p className={`tag-${kind}`} />;',
+      "src/app.css": ".tag-red {\n  margin: 0;\n}\n.used-by-library .inner,\n.tag-blue {\n  margin: 0;\n}",
+      "src/x.ts": 'export const name = "used-by-library";',
+      "src/pages/one.ts": "export const a = 1;",
+      "src/shared.ts": "export const a = 1;",
+      "server.js": 'import "./src/shared.ts";\nimport "./src/x.ts";',
+    };
+    expect(found(good, 6)).toEqual([]);
+    // With no page to start from, nothing can be said.
+    expect(found({ "src/lib.ts": "export const a = 1;" }, 6)).toEqual([]);
+    const excuse = { ...bad, "src/old.ts": "// petal: run by hand\nexport const a = 1;" };
+    expect(found(excuse, 6)).not.toContain("src/old.ts:1 no page reaches this file");
+    expect(excepted(excuse)).toEqual(["src/old.ts:1"]);
+  });
+
+  it("7: notes and tests that point at the old kit", () => {
+    const bad = {
+      "docs/notes.md": "Buttons are in src/ui/Button.\nColors: `design/tokens.css`.",
+      "tests/a.spec.ts": 'import { problems } from "../tests/design-rules";',
+    };
+    expect(found(bad, 7)).toEqual([
+      "docs/notes.md:1 sends people to src/ui/Button, which is gone",
+      "docs/notes.md:2 sends people to design/tokens.css, which is gone",
+      "tests/a.spec.ts:1 sends people to tests/design-rules, which is gone",
+    ]);
+    const good = {
+      "docs/notes.md": "See vendor/petal/design/check.mjs, petal/tokens.css and tests/design-pages.json.\nsrc/ui/Chart",
+      // A file of the product's own that took the old name is not the old kit.
+      "docs/own.md": "Charts: src/ui/Button.tsx",
+      "src/ui/Button.tsx": "export const Chart = 1;",
+    };
+    expect(found(good, 7)).toEqual([]);
+    const excuse = { "docs/notes.md": "It was src/ui/Button. <!-- petal: history -->" };
+    expect(found(excuse, 7)).toEqual([]);
+    expect(excepted(excuse)).toEqual(["docs/notes.md:1"]);
+  });
+
+  it("8: the library is there and unused", () => {
+    const library = { library: true };
+    expect(found({ "index.html": PAGE, "src/main.tsx": "export const a = 1;" }, 8, library)).toEqual([
+      "index.html:1 the product has Petal and imports nothing from it",
+    ]);
+    const good = { "index.html": PAGE, "src/main.tsx": 'import "../vendor/petal/base.css";' };
+    expect(found(good, 8, library)).toEqual([]);
+    expect(found({ "index.html": PAGE }, 8)).toEqual([]);
+    const excuse = { "index.html": "<!doctype html> <!-- petal: moving over next week -->" };
+    expect(found(excuse, 8, library)).toEqual([]);
+    expect(excepted(excuse, library)).toEqual(["index.html:1"]);
+  });
+
+  it("says so when an exception has no reason", () => {
+    expect(found({ "src/a.ts": "export const a = 1; // petal:" }, 0)).toEqual([
+      "src/a.ts:1 an exception without a reason",
+    ]);
+    const bare = app({ "src/a.tsx": "export const a = <dialog />; /* petal: */" });
+    expect(found(bare, 3)).toHaveLength(1);
+  });
+
+  it("gives the same as data, for the folders asked", () => {
+    const root = product({ "a/x.tsx": "export const a = <dialog />;", "b/y.tsx": "export const b = <dialog />;" });
+    const script = join(petal, "design/drift.mjs");
+    const run = spawnSync(process.execPath, [script, "--json", "a"], { cwd: root, encoding: "utf8" });
+    expect(run.status).toBe(1);
+    expect(JSON.parse(run.stdout)).toEqual({
+      findings: [{ file: "a/x.tsx", line: 1, rule: 3, what: "a plain <dialog>", use: "Dialog from petal/ui" }],
+      exceptions: [],
+    });
+  });
+});

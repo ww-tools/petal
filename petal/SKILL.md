@@ -6,7 +6,8 @@ Paths below are inside Petal's folder: `petal/` in Petal itself, `vendor/petal/`
 
 1. Read DESIGN.md. Use tokens.css, base.css and the parts in ui/ before writing new ones. A product does not edit vendor/petal; a part of its own lives in its own src/ and is used everywhere it applies. Add each new screen to tests/design-pages.json.
 2. Build the screen with realistic content, including empty, loading and error.
-3. Run the product's checks. The design checks must pass; never weaken, skip or edit them to get through.
-4. Take screenshots with Playwright at 1440, 1024 and 390 wide, by day and by lamplight, and look at each one.
-5. Fix what is misaligned, cramped, clipped, overflowing or unclear in its order of importance. Screenshot again.
-6. Last pass: can the person tell in five seconds what the screen is and what to do next? Remove anything that does not help with that, without hiding needed information or removing features.
+3. Run `node vendor/petal/design/drift.mjs` (in Petal itself `node petal/design/drift.mjs`) and put right what it lists; DESIGN.md, "Left behind", says how.
+4. Run the product's checks. The design checks must pass; never weaken, skip or edit them to get through.
+5. Take screenshots with Playwright at 1440, 1024 and 390 wide, by day and by lamplight, and look at each one.
+6. Fix what is misaligned, cramped, clipped, overflowing or unclear in its order of importance. Screenshot again.
+7. Last pass: can the person tell in five seconds what the screen is and what to do next? Remove anything that does not help with that, without hiding needed information or removing features.
