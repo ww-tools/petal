@@ -86,3 +86,32 @@ Beside the names in tokens.css, only these values may be written for margin, pad
 0.9375rem is for code, 50% for a circle. A left border may only be --light-rule, --heavy-rule, --rule or --rule-2.
 
 An exception in a file needs a comment on that line that starts with `design:` and says why, such as `padding-right: 26px; /* design: room for the arrow */`. The browser checks have no exceptions. A link inside a sentence may be lower than 36 px.
+
+## Left behind
+
+`node vendor/petal/design/drift.mjs [folder ...]` finds what a product keeps of its own instead of using Petal (in Petal itself `node petal/design/drift.mjs`). Without folders it looks through the whole product, leaving out vendor/, node_modules, dist and other built or downloaded folders. It prints one line per finding and exits with 1 when there is any; `--json` gives the same as data. Put it in the product's checks once it passes.
+
+| Found | Put it right |
+| --- | --- |
+| 1 A component, hook or helper of the product's own under a name Petal exports, also wrapped or handed out under that name | Delete it and import Petal's. Something else that only shares the name gets another one. |
+| 2 A copy of Petal's code or style, or of the old design kit's, renamed or lightly changed | Delete it and use what the finding names. What the copy adds stays in a small part of the product's own around Petal's. |
+| 3 A plain button, select, textarea, input, dialog, or a role menu, tab, tablist, tooltip or dialog | Use the part named. |
+| 4 A rule for a class of Petal's, a variable of Petal's set again, a face or package for a font Petal brings, literal colors, own colors by day and night | Delete it; use Petal's class and color variables. For a variation, add a class of the product's own beside Petal's (`.button.wide`). |
+| 5 A `<style>`, `<button>` or font-family written by a server or a script | Serve base.css and use its classes, or build the page with the parts. |
+| 6 A file in src/ no page reaches, a style for a class written nowhere, a package only the old kit needed | Delete it. |
+| 7 A note or test that sends people to a file of the old kit that is gone or doubled | Point to vendor/petal. |
+| 8 Petal is there and nothing is imported from it | Import base.css and the parts. |
+
+An exception is a comment on the line of the finding that says why: `// petal: <reason>`, `/* petal: <reason> */`, `<!-- petal: <reason> -->` or, in Python, `# petal: <reason>`. Without a reason it is a finding itself. Exceptions are counted and listed. For a whole file, write it on line 1; package.json takes no comments, so remove the package. Test files and fixtures are looked at for 1, 2 and 7 only, and in Petal's own repository not at all.
+
+So that it does not raise wrong alarms, some things are deliberately not found:
+
+- 1: types; a helper with an everyday name (move, morph, still, place, shine, toast) unless it also does that kind of work; a component that shows nothing and wraps nothing.
+- 2: code under about 60 words and signs, and long lists of one shape; styles with under five declarations or that only arrange. A copy that was much rewritten passes.
+- 3: what Petal has no part for: a button that sends a form, opens something (`aria-expanded`, `ref`) or follows the pointer; disabled or read-only fields; file, radio, range and color inputs; a select for several.
+- 4: placing Petal's parts inside something of the product's own; `--figures`; colors in pictures (.svg) and in tools and settings outside src/ and public/.
+- 5: only text in .html, .js, .ts, .rs and .py. A string that is only searched for is left alone.
+- 6: nothing about files when no .html page leads into src/; a class put together from parts (`tag-${kind}`) counts as used.
+- A file that is the old kit's as a whole is reported once for 3 to 5, not line by line.
+
+The fingerprints of the old kit are in design/kit.mjs. They are numbers, not the old files.

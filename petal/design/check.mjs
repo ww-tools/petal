@@ -33,7 +33,7 @@ const STRING = /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`/g;
 const BAD_LABEL = /^(submit|ok)$/;
 
 /** Blanks comments, keeping every offset, and notes the lines excused by a "design:" comment. */
-function uncomment(text, kind, excused) {
+export function uncomment(text, kind, excused) {
   const out = text.split("");
   const blank = (from, to) => {
     if (/^(\/\*|\/\/|<!--)[\s*]*design:\s*(?!\*\/|-->)\S/.test(text.slice(from, to))) excused.add(lineOf(text, from));
@@ -74,10 +74,10 @@ function uncomment(text, kind, excused) {
   return out.join("");
 }
 
-const lineOf = (text, at) => text.slice(0, at).split("\n").length;
+export const lineOf = (text, at) => text.slice(0, at).split("\n").length;
 
 /** Splits at the top level (outside brackets and strings) and keeps where each part starts. */
-function split(text, separator) {
+export function split(text, separator) {
   const parts = [];
   let depth = 0;
   let from = 0;
@@ -158,7 +158,7 @@ function declaration(property, value, rules, report) {
   }
 }
 
-function css(text, base, rules, report) {
+export function css(text, base, rules, report) {
   for (const part of split(text, /[;{}]/)) {
     const found = part.end !== "{" && /^([-\w]+)(\s*:\s*)([\s\S]*)$/.exec(part.text);
     if (!found) continue;
@@ -202,7 +202,7 @@ function literals(expression) {
   return found;
 }
 
-function script(code, rules, report) {
+export function script(code, rules, report) {
   const judge = (name, from, to) => {
     const property = name.startsWith("--") ? name : name.replace(/[A-Z]/g, "-$&").toLowerCase();
     for (const { value, string, at } of literals(code.slice(from, to))) {
@@ -260,9 +260,11 @@ function markup(code, rules, report) {
 }
 
 /** The opening tags of one name, each with its attributes, and where its children begin and end. */
-function tags(code, name) {
+export function tags(code, name) {
   return [...code.matchAll(new RegExp(`<(${name})(?![\\w.-])`, "g"))].map((m) => {
     const attributes = {};
+    /** Attributes written without a value, such as disabled. */
+    const bare = [];
     const next = /\s*(?:\{[^{}]*\}|([-\w:]+)(?:\s*=\s*)?)?/y;
     let at = m.index + m[0].length;
     while (at < code.length) {
@@ -270,7 +272,11 @@ function tags(code, name) {
       const found = next.exec(code);
       if (!found?.[0].trim()) break;
       at = next.lastIndex;
-      if (!found[1] || !/=\s*$/.test(found[0])) continue;
+      if (!found[1]) continue;
+      if (!/=\s*$/.test(found[0])) {
+        bare.push(found[1]);
+        continue;
+      }
       let end;
       if (code[at] === "{") end = expressionEnd(code, at + 1) + 1;
       else {
@@ -283,7 +289,7 @@ function tags(code, name) {
     }
     const open = code.indexOf(">", at);
     const close = code[open - 1] === "/" ? -1 : code.indexOf(`</${m[1]}>`, open);
-    return { at: m.index, attributes, from: open + 1, to: close };
+    return { at: m.index, attributes, bare, from: open + 1, to: close };
   });
 }
 
@@ -345,7 +351,7 @@ function labels(code, report) {
 const PETAL = join(fileURLToPath(import.meta.url), "../..");
 const TOKENS = join(PETAL, "tokens.css");
 
-function readRules() {
+export function readRules() {
   const tokens = new Set(
     [...uncomment(readFileSync(TOKENS, "utf8"), "css", new Set()).matchAll(/(--[-\w]+)\s*:/g)].map((m) => m[1]),
   );
