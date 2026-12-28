@@ -33,3 +33,9 @@
 - How does the person get to it? "Look" in the list of parts, under "Page".
 - How to try it with Playwright? Open `/parts/look`, check the radio "Largest": `<html>` has `data-size="largest"`, also after a reload.
 - What easily goes wrong? `?colors=`, `?type=` and `?size=` in an address go over what is remembered; choosing on "Look" takes them out. At "Largest" in a phone's width, long words must break and nothing scroll sideways (try /parts/opening and /parts/entrance in each font). With fonts that are late (route `**/*.woff2` with a delay) a page stays in the computer's font until reloaded, also on moving between parts, and nothing moves.
+
+## Find Petal among the browser's tabs
+- What is there? A pink petal with a light vein on a rounded deep rose ground, as the tab's icon; 180 px for a home screen.
+- How does the person get to it? Every page: `index.html` names both, the files are in `public/`.
+- How to try it with Playwright? Open `/`, fetch the address in `link[rel="icon"]`: `image/svg+xml`. See tests/icon.spec.ts.
+- What easily goes wrong? The PNG is made from the SVG by hand, so change both. A missing file is answered with the page itself and 200, so look at the type.
