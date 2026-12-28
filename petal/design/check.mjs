@@ -38,6 +38,9 @@ function short(value) {
   return line.length > 80 ? `${line.slice(0, 80)}...` : line;
 }
 
+/** The last `length` characters before `to`, not counting blanks: a long comment leaves any number of them. */
+const behind = (code, to, length) => code.slice(0, to).trimEnd().slice(-length);
+
 /**
  * Walks code from `from`, noting in `found` every string and template, also those inside ${…}, and every pair of
  * brackets. With `hole` it stops at the } that closes a ${ and returns its offset.
@@ -52,7 +55,7 @@ function walk(code, from, found, hole = false) {
     } else if (c === "/") {
       const comment = code[i - 1] !== ":" && /^(\/\*[\s\S]*?\*\/|\/\/.*)/.exec(code.slice(i));
       const regex =
-        /(^|[(,=:[!&|?{;]|\breturn)$/.test(code.slice(Math.max(0, i - 30), i).trimEnd()) &&
+        /(^|[(,=:[!&|?{;]|\breturn)$/.test(behind(code, i, 30)) &&
         /^\/(?:\\.|\[(?:\\.|[^\]\n])*\]|[^/\\\n])+\//.exec(code.slice(i));
       const skipped = comment || regex;
       if (skipped) i += skipped[0].length - 1;
@@ -309,13 +312,18 @@ const CSS_FONT =
 
 /** Whether what these brackets hold is given to the page as a style. */
 function styles(code, { open, close }) {
-  const before = code.slice(Math.max(0, open - 200), open);
+  const before = behind(code, open, 200);
   return (
     /\bstyle=\s*$/.test(before) ||
     /\bCSSProperties\b[\w\s<>[\],|&.]*(=[^;{}]*)?[\s(]*$/.test(before) ||
     /\bCSSProperties\s*>\s*\([^;{}]*$/.test(before) ||
     /\bObject\.assign\(\s*[\w$.?!]*\.style\s*,[^;()]*$/.test(before) ||
-    /^[\s)]*(as|satisfies)\s+[\w.<>, ]*CSSProperties\b/.test(code.slice(close + 1, close + 100))
+    /^[\s)]*(as|satisfies)\s+[\w.<>, ]*CSSProperties\b/.test(
+      code
+        .slice(close + 1)
+        .trimStart()
+        .slice(0, 100),
+    )
   );
 }
 
@@ -341,8 +349,7 @@ export function script(code, rules, report) {
     if (inside[m.index]) continue;
     // An object property follows "{" or ",", and directly inside "(" it is a parameter with its type.
     const enclosing = m[2] ? around(m.index) : [];
-    const before = code.slice(Math.max(0, m.index - 200), m.index).trimEnd();
-    if (m[2] && (!/[{,]$/.test(before) || code[enclosing[0]?.open] === "(")) continue;
+    if (m[2] && (!/[{,]/.test(behind(code, m.index, 1)) || code[enclosing[0]?.open] === "(")) continue;
     let from = m.index + m[0].length;
     const braced = m[3] && code[from] === "{";
     if (braced) from++;

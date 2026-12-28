@@ -161,6 +161,18 @@ describe("font", () => {
       "const t = { font: `${size}px Arial` };",
     ])
       expect(found("src/a.tsx", text), text).toContain("src/a.tsx:1 font-family");
+    // A comment, however long, hides neither the property nor what makes its object a style.
+    const note = `/* ${"why ".repeat(100)}*/`;
+    for (const text of [
+      `const a = <p style={${note} { font: "Arial" }} />;`,
+      `const s: CSSProperties = ${note} { ${note} font: "Arial" };`,
+      `const s = { font: "Arial" } ${note} as CSSProperties;`,
+      `Object.assign(el.style, ${note} { font: "Arial" });`,
+    ])
+      expect(found("src/a.tsx", text), text).toEqual(["src/a.tsx:1 font-family"]);
+    const comment = "  // The card keeps its own room here.\n".repeat(8);
+    const card = `const card = {\n  display: "grid",\n${comment}  padding: 7,\n};`;
+    expect(found("src/a.ts", card)).toEqual(["src/a.ts:11 spacing"]);
     const long = `el.style.fontFamily = "${"Arial ".repeat(500)}";\nexport const c = "rgb(0 0 0) ${"y".repeat(2000)}";`;
     const findings = check(product({ "src/a.ts": long }));
     expect(findings.length).toBeGreaterThan(1);
