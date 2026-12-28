@@ -22,6 +22,13 @@ Notes, not orders that outrank a brief.
 - When one has to change, keep the old way for as long as a product may use it, and say in the summary what to do.
 - Nothing in petal/ imports from outside it except react and react-dom, fetches anything, or knows a product.
 
+### Design check
+- `uncomment` turns comments into as many blanks, so a look back over a fixed number of characters may see nothing
+  else. Use `behind` in check.mjs.
+- What a quote or `/` means cannot be told from the characters beside it (`=> /`/`, `{a}'s`): a wrong guess hides every
+  style up to the next quote, in silence. Ask `read` in check.mjs. After changing it, compare it with `parseSync` of
+  `rolldown/utils` over src, petal and node_modules; cases made up by hand missed this twice.
+
 ### Fonts
 - No stand-in font breaks lines as the real one does (it matches the average width, and differs by computer). So Averia is
   `font-display: optional`; do not make it `swap`.

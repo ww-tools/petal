@@ -137,6 +137,104 @@ describe("what passes", () => {
   });
 });
 
+describe("font", () => {
+  it("words like font: inside a message or PDF code are not taken for a style", () => {
+    const message = "throw new Error(`signature font: ${status}`);\n";
+    const rest = 'const a = "one";\nconst b = `two ${a}`;\n'.repeat(30);
+    expect(found("src/a.ts", message + rest)).toEqual([]);
+    const pdf = 'page.use({ font: "F1", size: 12 });\nconst o = { font: "Helvetica" };\ndraw(t, { font: bold });';
+    expect(found("src/pdf.ts", pdf)).toEqual([]);
+  });
+
+  it("a wrong font in a real style is still found, in a short message", () => {
+    for (const text of [
+      'const a = <p style={{ font: "700 13px Arial" }} />;',
+      'const a = <p style={{ font: "Arial" }} />;',
+      'const a = <p style={on ? { font: "Arial" } : undefined} />;',
+      'const s: CSSProperties = { font: "Arial" };',
+      'const s: Record<string, React.CSSProperties> = { head: { font: "Arial" } };',
+      'const s = { font: "Arial" } as CSSProperties;',
+      'const s = { font: "Arial" } satisfies CSSProperties;',
+      'const s = useMemo<CSSProperties>(() => ({ font: "Arial" }), []);',
+      'Object.assign(el.style, { font: "Arial" });',
+      'el.style.font = "Arial";',
+      "const t = { font: `${size}px Arial` };",
+    ])
+      expect(found("src/a.tsx", text), text).toContain("src/a.tsx:1 font-family");
+    // A comment, however long, hides neither the property nor what makes its object a style.
+    const note = `/* ${"why ".repeat(100)}*/`;
+    for (const text of [
+      `const a = <p style={${note} { font: "Arial" }} />;`,
+      `const s: CSSProperties = ${note} { ${note} font: "Arial" };`,
+      `const s = { font: "Arial" } ${note} as CSSProperties;`,
+      `Object.assign(el.style, ${note} { font: "Arial" });`,
+    ])
+      expect(found("src/a.tsx", text), text).toEqual(["src/a.tsx:1 font-family"]);
+    const comment = "  // The card keeps its own room here.\n".repeat(8);
+    const card = `const card = {\n  display: "grid",\n${comment}  padding: 7,\n};`;
+    expect(found("src/a.ts", card)).toEqual(["src/a.ts:11 spacing"]);
+    const long = `el.style.fontFamily = "${"Arial ".repeat(500)}";\nexport const c = "rgb(0 0 0) ${"y".repeat(2000)}";`;
+    const findings = check(product({ "src/a.ts": long }));
+    expect(findings.length).toBeGreaterThan(1);
+    for (const { text } of findings) expect(text.length).toBeLessThan(250);
+  });
+});
+
+describe("strings", () => {
+  it.each([
+    "const f = (font: string) => font;",
+    'function f(a: number, padding: number = 7, color: "red" | "blue" = "red") {}',
+    'function f(font = "Helvetica") {}',
+    'const a = "the padding: 7px is text";',
+    "const a = <p>the padding: 7px is text</p>;",
+    "const a = `${`font: ${x}`} // margin: 3px`;",
+    'log("el.style.color = red");',
+    'const a = `<p style="padding: ${n}px">`;',
+    "const a = <p>Three sizes, padding: 7px and more</p>;",
+    "const a = <T,>(padding: number = 7, b: T) => b;",
+    'log(`set <b> fill="red"`);',
+  ])("is no style: %j", (text) => {
+    expect(found("src/a.tsx", text)).toEqual([]);
+  });
+
+  it.each([
+    "const a = `${render({ padding: 7 })}`;",
+    'const a = `a ${`b ${el.style.setProperty("padding", "7px")}`}`;',
+    'const s = { padding: `${on ? "7px" : 0} 0` };',
+    'const s = { "padding": 7 };',
+    "const a = '<p style=\"padding: 7px\">';",
+    'el.style.cssText = "top: 0;" + "padding: 7px";',
+    'const a = <p style={on ? "padding: 7px" : ""} />;',
+    "const a = <style>{`a { padding: 7px }`}</style>;",
+    'el.setAttribute("style", `padding: 7px; margin: ${n}px`);',
+    "const q = /`/;\nconst s = { padding: 7 };",
+    // A quote in a regex, wherever a regex may stand, opens no string.
+    "const q = (l) => /^[\"'`]/.test(l);\nconst s = { padding: 7 };\nconst t = `a`;",
+    "if (a) /`/.test(b);\nconst s = { padding: 7 };\nconst t = `a`;",
+    "function f() {}\n/`/.test(b);\nconst s = { padding: 7 };\nconst t = `a`;",
+    "const q = a || typeof /'/, s = { padding: 7, b: '' };",
+    "const q = [a / 2, `b`, c++ / 2, d! / 2, { padding: 7 }, `/`];",
+    "const s = { a: x.some((s) => /\\(/.test(s)), padding: 7 };",
+    "const s = { a: x.some((s) => /[)`]/.test(s)), padding: 7 };\nconst t = `a`;",
+    // Nor does one in the text between tags.
+    "const a = <p>{a}'s list, <b style={{ padding: 7 }}>shared</b> with {b}'s family</p>;",
+    "const a = <p>{a}'s <b style={{ padding: 7 }}>{on ? 'x' : 'y'}</b></p>;",
+    "const a = <p>` // it's (<b style={{ padding: 7 }} /> `</p>;",
+    "const a = <List<string> of={b}>'<b style={{ padding: 7 }} />'</List>;",
+    "const f = <T,>(a: T) => a;\nconst a = <>{b}'s <b style={{ padding: 7 }} />'</>;",
+    'const a = <p title="a \\" style={{ padding: 7 }} id="b" />;',
+    // Code that does not come out even is read in full.
+    "const a = `;\nconst s = { padding: 7 };",
+    "const a = (;\nconst s = { padding: 7 };",
+  ])("still found: %j", (text) => {
+    expect(found("src/a.tsx", text).map((f) => f.split(" ")[1])).toEqual(["spacing"]);
+  });
+});
+
+it("a style in markup written as text is still found", () => {
+  expect(found("src/a.ts", "const a = '<rect fill=\"red\"/>';")).toEqual(["src/a.ts:1 color"]);
+});
+
 describe("exceptions", () => {
   it.each([
     ["src/a.css", "a { padding: 26px; /* design: room for the arrow */ }"],
