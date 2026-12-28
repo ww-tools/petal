@@ -87,3 +87,9 @@
 - How does the person get to it? "Tabs" in the list of parts.
 - How to try it with Playwright? Open `/parts/tabs`, press the tab "Large": the image "A large jug" shows and the address stays. Type in "Which bread", press "Drinks", then "Bread": the words are there. Home and End on a tab go to the first and last. See tests/tabs.spec.ts.
 - What easily goes wrong? A reload keeps the tab only where it has a name, and never what was typed; a hidden panel in sight or reached by Tab; the highlight of a tab that is open at first and lies past the edge of the strip; Home or End taken with Ctrl, Alt, Shift or Cmd.
+
+## Read a page's name and the note beside it
+- What is there? On PageHead: "Name only", "With actions", "Long words", "With a note" (Cards, 214 cards, "Add card") and "Long title and note".
+- How does the person get to it? "PageHead" in the list, under "Page".
+- How to try it with Playwright? Open `/parts/page-head` at 1024: "214 cards" stands on the line of the heading "Cards", "Add card" at the far side. See tests/page-head.spec.ts.
+- What easily goes wrong? The note becoming part of the heading's name; a long note pushing the actions down instead of going under the title; a long word in either pushing the page sideways; an empty note leaving a box, or 0 left out.

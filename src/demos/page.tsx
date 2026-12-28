@@ -19,6 +19,26 @@ export function PageHeads() {
           <Button onPress={() => toast("Exported")}>Export as a table</Button>
         </PageHead>
       </State>
+      <State name="With a note">
+        <PageHead
+          title="Cards"
+          note={
+            <>
+              <span className="figures">214</span> cards
+            </>
+          }
+        >
+          <Button onPress={() => toast("Card added")}>Add card</Button>
+        </PageHead>
+      </State>
+      <State name="Long title and note">
+        <PageHead
+          title="Everything we learned on the trip along the Donau"
+          note="Last practised on Saturday with the Donaudampfschifffahrtsgesellschaftskapitänsprüfung"
+        >
+          <Button onPress={() => toast("Practice started")}>Practise</Button>
+        </PageHead>
+      </State>
     </>
   );
 }
