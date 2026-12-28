@@ -22,5 +22,7 @@ Notes, not orders that outrank a brief.
 - Nothing in petal/ imports from outside it except react and react-dom, fetches anything, or knows a product.
 
 ### Tests
+- After `setViewportSize`, wait for something the new width shows before measuring: what asks `matchMedia` in script is
+  drawn a moment later.
 - What a test must prove goes in no file named like a test (`*.spec.ts`, `*.test.ts`): mandalia keeps those when it
   takes a change out to see the new test fail. So designTests is in `petal/design/screens.ts`.

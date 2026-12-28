@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Entrance, Menu, PageHead, toast } from "../../petal";
+import { BackToTop, Band, Button, Entrance, Menu, PageHead, ScrollColumns, TopBar, toast } from "../../petal";
 import { State } from "./State";
 
 export function PageHeads() {
@@ -43,6 +43,98 @@ export function Entrances() {
           <p>Donaudampfschifffahrtsgesellschaftskapitäne are welcome too.</p>
         </Entrance>
       </div>
+    </State>
+  );
+}
+
+const days = Array.from({ length: 30 }, (_, n) => `${n + 1} June`);
+
+function Days() {
+  return (
+    <ul className="ruled">
+      {days.map((day) => (
+        <li key={day} className="row">
+          {day}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const pages = [
+  { href: "#expenses", name: "Expenses", current: true },
+  { href: "#people", name: "People" },
+];
+
+export function TopBars() {
+  const [month, setMonth] = useState("June");
+  return (
+    <State
+      name="Working"
+      note="Scroll inside: the bar stays. In a low or narrow window the line under it scrolls away."
+    >
+      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard has to reach what scrolls */}
+      <section className="window" aria-label="A page with a top bar" tabIndex={0}>
+        <TopBar
+          name="Home"
+          home="#home"
+          pages={pages}
+          under={
+            <fieldset className="across" aria-label="Month">
+              {["June", "July"].map((name) => (
+                <Button key={name} pressed={month === name} onPress={() => setMonth(name)}>
+                  {name}
+                </Button>
+              ))}
+            </fieldset>
+          }
+        >
+          <Button onPress={() => toast("Expense added")}>Add expense</Button>
+        </TopBar>
+        <div className="stack">
+          <Days />
+        </div>
+      </section>
+    </State>
+  );
+}
+
+export function BackToTops() {
+  return (
+    <State name="In a box" note="Scroll further than the box is high. This page's own does the same for the window.">
+      <Band label="The days of June">
+        <Days />
+        <BackToTop />
+      </Band>
+    </State>
+  );
+}
+
+const board = [
+  ["todo", "To do", 24],
+  ["doing", "Doing", 3],
+  ["done", "Done", 16],
+] as const;
+
+export function ScrollColumnsDemo() {
+  return (
+    <State name="A board" note="Each list scrolls by itself. In a narrow window they follow one another.">
+      <ScrollColumns
+        label="Chores"
+        columns={board.map(([id, name, count]) => ({
+          id,
+          name,
+          children: (
+            <ul className="ruled">
+              {Array.from({ length: count }, (_, n) => `${name}: chore ${n + 1}`).map((chore) => (
+                <li key={chore} className="row">
+                  {chore}
+                </li>
+              ))}
+            </ul>
+          ),
+        }))}
+      />
     </State>
   );
 }

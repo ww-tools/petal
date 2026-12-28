@@ -30,6 +30,8 @@ A product keeps a copy of the folder in vendor/petal and changes nothing in it. 
 
 ## Layout
 - One main thing on each screen, near the top left. One filled (main) button per view.
+- Every page longer than the window has `TopBar` at its top and `BackToTop` at its end; a box that scrolls a long list by itself has a `BackToTop` at its end too. Lists side by side that scroll each by themselves are `ScrollColumns`. A product keeps no sticky header or way back to the top of its own.
+- Whatever else sticks to the top of the page sits at `top: var(--top-bar-height)`, under the bar.
 - Related things close together, unrelated things further apart. Align labels, controls and columns.
 - Show a summary first and details on demand. Controls sit beside what they change.
 - No cards inside cards. No card where a list row does. No colored left borders, decorative badges, eyebrow labels, uppercase headings or sparkle icons. Badges only for something that needs attention. Icons only when they help someone recognise an action.
@@ -60,6 +62,9 @@ What a person can choose for every page, set on <html> and remembered in this br
 ## Shared parts (ui/)
 Use these before writing new ones. They work by pointer, touch and keyboard, and move nothing under prefers-reduced-motion or `data-still`.
 
+- **TopBar**: the top of every page: the product's `name`, its `pages` (under one button in a narrow window), one or two actions as children, and in `under` one line on where one is (tabs, filters, column heads). It stays at the top with a thin line once the page has moved; in a low or narrow window only the bar itself stays. It sets `--top-bar-height` and `scroll-padding-top`, so that no target of a link or of the keyboard hides under it. It stays only as far as its parent reaches, so put it straight into what holds the whole page. One per page or box; `PageHead` still names the page.
+- **BackToTop**: put it at the end of the page, or of a box that scrolls. After more than one window height (or box height) a button comes at the lower right, moves aside from controls, leaves room under the last row, goes up smoothly (at once for less movement) and puts the keyboard at the top.
+- **ScrollColumns**: lists side by side, as on a board, each scrolling by itself with its name in sight and its own `BackToTop`. With more than fit beside each other they wrap; in a narrow window they follow one another and the page scrolls.
 - **Button**: `main`, `second` or `bare`; `pressed` for one that stays on. `onPress` may return a promise: until it settles the button cannot be pressed again, and after one second its words give way to the time passed and a moving line, in the same space. A failure is shown as a message.
 - **Choices**: a few answers to press, each a bold label with a line on its effect; mark at most one as `recommended`, and the `chosen` one. While `busy`, or while `onChoose` runs, none can be pressed.
 - **EditableText**: words changed where they stand. Leaving saves, Escape restores, Enter saves one line, Ctrl or Cmd with Enter saves several (`long`). `onSave` gets the text and the version the person began with; answer false when it was not saved, and the words stay.
@@ -135,7 +140,7 @@ An exception in a file needs a comment on that line that starts with `design:` a
 | --- | --- |
 | 1 A component, hook or helper of the product's own under a name Petal exports, also wrapped or handed out under that name | Delete it and import Petal's. Something else that only shares the name gets another one. |
 | 2 A copy of Petal's code or style, or of the old design kit's, renamed or lightly changed | Delete it and use what the finding names. What the copy adds stays in a small part of the product's own around Petal's. |
-| 3 A plain button, select, textarea, input, dialog, or a role menu, tab, tablist, tooltip or dialog | Use the part named. |
+| 3 A plain button, select, textarea, input, dialog, or a role menu, tab, tablist, tooltip or dialog; a header or navigation bar of the product's own that stays at the top, a control or class that goes back to the top, board columns that each scroll | Use the part named. |
 | 4 A rule for a class of Petal's, a variable of Petal's set again, a face or package for a font Petal brings, literal colors, own colors by day and night | Delete it; use Petal's class and color variables. For a variation, add a class of the product's own beside Petal's (`.button.wide`). |
 | 5 A `<style>`, `<button>` or font-family written by a server or a script | Serve base.css and use its classes, or build the page with the parts. |
 | 6 A file in src/ no page reaches, a style for a class written nowhere, a package only the old kit needed | Delete it. |
@@ -148,7 +153,7 @@ So that it does not raise wrong alarms, some things are deliberately not found:
 
 - 1: types; a helper with an everyday name (move, morph, still, place, shine, toast) unless it also does that kind of work; a component that shows nothing and wraps nothing.
 - 2: code under about 60 words and signs, and long lists of one shape; styles with under five declarations or that only arrange. A copy that was much rewritten passes.
-- 3: what Petal has no part for: a button that sends a form, opens something (`aria-expanded`, `ref`) or follows the pointer; disabled or read-only fields; file, radio, range and color inputs; a select for several.
+- 3: what Petal has no part for: a button that sends a form, opens something (`aria-expanded`, `ref`) or follows the pointer; disabled or read-only fields; file, radio, range and color inputs; a select for several. A top bar is known by its selector (header, nav, or a name such as topbar, navbar, site-header) with sticky or fixed and top 0, so the header of a card, dialog or table is not one. A way back to the top is known by its words on a button or link ("Back to top"), its class, or a handler that only scrolls the window up, so scrolling up on a change of page is left alone. Columns are known by a name such as lane or board-column with scrolling up and down.
 - 4: placing Petal's parts inside something of the product's own; `--figures`; colors in pictures (.svg) and in tools and settings outside src/ and public/.
 - 5: only text in .html, .js, .ts, .rs and .py. A string that is only searched for is left alone.
 - 6: nothing about files when no .html page leads into src/; a class put together from parts (`tag-${kind}`) counts as used.

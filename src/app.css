@@ -2,35 +2,21 @@
 .catalogue {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--top-bar-height));
 }
+/* The list of parts stays beside the page and scrolls by itself. */
 .side {
-  background: var(--aside);
+  position: sticky;
+  top: var(--top-bar-height);
+  align-self: start;
+  height: calc(100dvh - var(--top-bar-height));
+  overflow-y: auto;
   padding: var(--s3);
-}
-.side-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s3);
-}
-.home {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--control);
-  padding: 0 var(--s2);
-  font-family: var(--serif);
-  font-size: var(--head);
-  font-weight: 700;
-  text-decoration: none;
-}
-.button.choose {
-  display: none;
+  background: var(--aside);
 }
 .parts {
   display: grid;
   gap: var(--s3);
-  padding-top: var(--s3);
 }
 .parts h2 {
   padding: 0 var(--s2);
@@ -80,6 +66,16 @@ main.page {
 .state > div {
   min-width: 0;
 }
+/* A window in the page, to show what stays in sight while it scrolls. */
+.window {
+  height: 360px;
+  overflow-y: auto;
+  border: var(--light-rule);
+  border-radius: 3px;
+}
+.window > .stack {
+  padding: var(--s2) var(--edge);
+}
 .narrow {
   max-width: 360px;
 }
@@ -115,22 +111,23 @@ main.page {
 @media (max-width: 700px) {
   .catalogue {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
   }
   .side {
-    padding: var(--s2) var(--edge);
+    display: contents;
   }
-  .home {
-    padding: 0;
-  }
-  .button.choose {
-    display: inline-flex;
-  }
+  /* Over the page, under the bar, so that it is in sight however far the page has moved. */
   .parts {
     display: none;
   }
   .parts.shown {
     display: grid;
+    position: fixed;
+    inset: var(--top-bar-height) 0 0;
+    z-index: 5;
+    align-content: start;
+    overflow-y: auto;
+    padding: var(--s2) var(--edge);
+    background: var(--aside);
   }
   .about {
     display: grid;
