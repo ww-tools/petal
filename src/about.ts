@@ -211,6 +211,31 @@ export const about: Record<string, About> = {
       hold,
     ],
   },
+  table: {
+    code: `<Table
+  label="Shared costs"
+  shown
+  rows={costs}
+  id={(cost) => cost.id}
+  columns={[
+    {
+      id: "what",
+      name: "What",
+      main: true,
+      cell: (cost) => cost.what,
+    },
+    {
+      id: "amount",
+      name: "Amount",
+      number: true,
+      cell: (cost) => cost.amount,
+    },
+  ]}
+  empty={nothingYet}
+  stack={36}
+/>`,
+    details: ["In a narrow box each row becomes a block, with each column's name beside its value."],
+  },
   fold: {
     code: `<Fold
   onRemove={save}

@@ -99,3 +99,9 @@
 - How does the person get to it? "Snippet" in the list of parts, under "Page"; by address `/parts/dialog?open=copy`.
 - How to try it with Playwright? Open `/parts/snippet`, press "Copy the form", paste into a field: the three lines shown. See tests/copy.spec.ts, which also takes `navigator.clipboard` away, as over plain http.
 - What easily goes wrong? Copying inside a modal dialog, where the rest of the page is inert; anything awaited before the old way, which then is refused; the focus or a selection lost.
+
+## Compare things by column
+- What is there? On Table: "Working" (made-up shared costs), "In a narrow box", "Empty", "Long words" and "With a button in each row". In a narrow box each row is a block: what was bought, then "Who", "When" and "Amount" beside their values.
+- How does the person get to it? "Table" in the list of parts, under "Lists".
+- How to try it with Playwright? Open `/parts/table` at 1440: under "Working" the four column heads stand side by side, under "In a narrow box" they are out of sight. Press "Add costs": the rows show. See tests/table.spec.ts.
+- What easily goes wrong? The box, not the window, decides, so look between 1100 and 1300 too, where the column beside the states takes room. Stacked, a screen reader must still find a table. A long word squeezing a short column; a long column name, number or many columns making the page scroll sideways (change the text of a head or an amount at 640 wide); a table in a box sized by its content, which gets no width.

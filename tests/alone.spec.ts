@@ -89,6 +89,7 @@ function App() {
         <ui.Rolling value={12} />
         <ui.Select label="Currency" words={{ eur: "Euro" }} value="eur" onChoose={nothing} />
         <ui.Skeleton rows={2} />
+        <ui.Table label="Sums" rows={rows} id={id} columns={[{ id: "name", name: "Name", cell: name }]} />
         <ui.Tabs name="tab" words={{ all: "All", mine: "Mine" }}>{(open) => <p>{open}</p>}</ui.Tabs>
         <ui.SideList label="Pages" find="Find a page" groups={[{ name: "All", items: [{ href: "/a", name: "A" }] }]} go={nothing} />
         <ui.Trail name="Summer" go={nothing} />

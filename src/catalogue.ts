@@ -67,6 +67,7 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
     name: "Lists",
     entries: [
       { slug: "list", title: "List", parts: ["List"], use: "For rows of like things that the person works through." },
+      { slug: "table", title: "Table", parts: ["Table"], use: "For things compared by column." },
       { slug: "fold", title: "Fold", parts: ["Fold"], use: "For a row that goes while its removal is saved." },
       { slug: "band", title: "Band", parts: ["Band"], use: "For a long list that scrolls within its own height." },
       { slug: "tabs", title: "Tabs", parts: ["Tabs"], use: "For parts of one page, shown one at a time." },
