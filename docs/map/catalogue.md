@@ -63,3 +63,9 @@
 - How does the person get to it? Those parts' pages; "Day" and "Lamplight" from 1100 px up on every page.
 - How to try it with Playwright? Open `/parts/button`, press "Like": "Like without a connection" stays where it is. See tests/parts.spec.ts.
 - What easily goes wrong? Pressed looking like pointed at (same ground); the line over a busy button's moving line; forced colors, which drop the grounds, so tabs and top-bar pages are underlined there.
+
+## Remove a row that folds away
+- What is there? On Fold, rows with "Remove": in "Working" the saving takes 800 ms, in "Saved at once" it answers immediately, in "Error" it is refused and the row comes back. After the last row, "Nothing left to buy." and "Fill the list again".
+- How does the person get to it? "Fold" in the list of parts, under "Lists".
+- How to try it with Playwright? Open `/parts/fold`, press "Remove Firewood" in "Saved at once": the row closes, then leaves. See tests/fold.spec.ts, which also tries an owner of its own (quick refusal, leaving the page meanwhile).
+- What easily goes wrong? A row taken out before it has closed (the rows below jump): `onRemove` only saves, `onGone` takes out. A removed row staying in the data when the Fold goes meanwhile; a second save from a second press; the focus lost; less movement and "Keep everything still", where nothing is waited for.

@@ -5,10 +5,15 @@ import "./waiting.css";
 
 interface Props {
   /**
-   * Saves the removal. A rejected promise or `false` refuses it: the row comes back and the person is told. When it
-   * is saved, take the row out of the data.
+   * Saves the removal. A rejected promise or `false` refuses it: the row comes back and the person is told. Only
+   * save here, and take the row out of the data in `onGone`: taken out here, it can vanish before it has closed.
    */
   onRemove: () => unknown;
+  /**
+   * Called once, when the removal is saved and the row has closed, whichever comes last: take the row out of the
+   * data here. Also called, after saving, when the row left the page for another reason meanwhile.
+   */
+  onGone?: () => void;
   /** What is said when it is refused without a reason of its own. */
   refused?: string;
   className?: string;
@@ -35,12 +40,26 @@ function beside(row: HTMLElement): HTMLElement | null {
 }
 
 /** A row of a `ul.ruled` that folds away while its removal is saved, and comes back when that is refused. */
-export function Fold({ onRemove, refused = "That was not removed. Please try again.", className, children }: Props) {
+export function Fold({
+  onRemove,
+  onGone,
+  refused = "That was not removed. Please try again.",
+  className,
+  children,
+}: Props) {
   const row = useRef<HTMLLIElement>(null);
   const running = useRef(false);
   const [gone, setGone] = useState(false);
   /** Where the focus was in the row, and where it was sent. */
   const focus = useRef<{ from: HTMLElement; to: HTMLElement | null }>(undefined);
+  /** Ends the wait for the row to close. */
+  const closed = useRef<() => void>(undefined);
+  /** The latest one, so that an owner's taking out sees its data as it is then, not as it was at the press. */
+  const takeOut = useRef(onGone);
+  takeOut.current = onGone;
+
+  // A row that is no longer on the page has nothing left to close.
+  useLayoutEffect(() => () => closed.current?.(), []);
 
   useLayoutEffect(() => {
     const element = row.current;
@@ -62,7 +81,9 @@ export function Fold({ onRemove, refused = "That was not removed. Please try aga
       { height: `${height}px`, opacity: 1 },
       { height: "0px", opacity: 0 },
     ]).then(() => {
-      if (current) element.hidden = true;
+      if (!current) return;
+      element.hidden = true;
+      closed.current?.();
     });
     return () => {
       current = false;
@@ -82,18 +103,24 @@ export function Fold({ onRemove, refused = "That was not removed. Please try aga
       to?.focus();
       focus.current = { from: active, to };
     }
+    // Made before the row starts to close, so that its end cannot be missed.
+    const closing = new Promise<void>((done) => {
+      if (element) closed.current = done;
+      else done();
+    });
     setGone(true);
+    let saved = false;
     try {
-      if ((await onRemove()) === false) {
-        toast(refused, "problem");
-        setGone(false);
-      }
+      saved = (await onRemove()) !== false;
+      if (!saved) toast(refused, "problem");
     } catch (error) {
       toast(error instanceof Error ? error.message : refused, "problem");
-      setGone(false);
-    } finally {
-      running.current = false;
     }
+    if (!saved) setGone(false);
+    else if (onGone) await closing;
+    running.current = false;
+    // Last, and outside the try: a fault in it is no refusal, the removal is saved.
+    if (saved) takeOut.current?.();
   };
 
   return (
