@@ -30,18 +30,34 @@ function spot(area: DOMRect, size: number, self: Element, now: DOMRect | undefin
   return null;
 }
 
+/**
+ * Whether something opened over what scrolls lies where the button would be: a modal dialog, or a fixed layer over most
+ * of the area, such as a list of pages on a phone. The button belongs to what is under it.
+ */
+function overlaid(area: DOMRect, size: number, room: Element): boolean {
+  const modal = document.querySelector("dialog:modal");
+  if (modal) return !modal.contains(room);
+  const at = document.elementsFromPoint(area.right - GAP - size / 2, area.bottom - GAP - size / 2);
+  for (let e: Element | null = at.find((found) => !found.matches(".to-top")) ?? null; e; e = e.parentElement) {
+    if (getComputedStyle(e).position !== "fixed") continue;
+    const r = e.getBoundingClientRect();
+    return !e.contains(room) && r.width >= area.width / 2 && r.height >= area.height / 2;
+  }
+  return false;
+}
+
 /** The part of the window that shows what scrolls, below what sticks at its top. */
 function shown(box: HTMLElement | null): DOMRect {
   const page = document.documentElement;
   const whole = new DOMRect(0, 0, page.clientWidth, page.clientHeight);
+  const top = Number.parseFloat(page.style.getPropertyValue("--top-bar-height")) || 0;
   if (!box) {
-    const top = Number.parseFloat(page.style.getPropertyValue("--top-bar-height")) || 0;
     return new DOMRect(0, top, whole.width, whole.height - top);
   }
   const r = box.getBoundingClientRect();
   const left = Math.max(r.left, 0);
-  const top = Math.max(r.top, 0);
-  return new DOMRect(left, top, Math.min(r.right, whole.right) - left, Math.min(r.bottom, whole.bottom) - top);
+  const high = Math.max(r.top, top);
+  return new DOMRect(left, high, Math.min(r.right, whole.right) - left, Math.min(r.bottom, whole.bottom) - high);
 }
 
 /**
@@ -78,7 +94,8 @@ export function BackToTop() {
       // A popover lies above everything and is placed against the window, also out of a box that is moved.
       if (!before) self.showPopover();
       const size = self.offsetWidth;
-      const at = area.height >= size + 2 * GAP ? spot(area, size, self, before) : null;
+      const fits = area.height >= size + 2 * GAP && !overlaid(area, size, room);
+      const at = fits ? spot(area, size, self, before) : null;
       if (!at) {
         hide();
         return;
@@ -91,8 +108,15 @@ export function BackToTop() {
     };
     const sizes = new ResizeObserver(soon);
     sizes.observe(document.body);
-    const changes = new MutationObserver(soon);
-    changes.observe(document.body, { childList: true, subtree: true });
+    // A class or an attribute can open something too. What any such button does to itself is left out, or the buttons of
+    // one page would wake each other for ever.
+    const changes = new MutationObserver((all) => {
+      if (all.some((change) => !(change.target as Element).closest(".to-top-room"))) soon();
+    });
+    changes.observe(document.body, { attributes: true, childList: true, subtree: true });
+    // What slides or grows into place is looked at again once it is there.
+    const arrived = ["transitionend", "animationend"] as const;
+    for (const event of arrived) document.addEventListener(event, soon, true);
     // Scrolling of any box can move a control, or this box, under the button.
     document.addEventListener("scroll", soon, { capture: true, passive: true });
     window.addEventListener("resize", soon);
@@ -101,6 +125,7 @@ export function BackToTop() {
       cancelAnimationFrame(frame);
       sizes.disconnect();
       changes.disconnect();
+      for (const event of arrived) document.removeEventListener(event, soon, true);
       document.removeEventListener("scroll", soon, { capture: true });
       window.removeEventListener("resize", soon);
     };
@@ -118,6 +143,8 @@ export function BackToTop() {
       top.addEventListener("blur", () => top.removeAttribute("tabindex"), { once: true });
     }
     top.focus({ preventScroll: true });
+    // A box whose start is out of sight comes back into it, below what stays at the top.
+    box?.scrollIntoView({ block: "nearest" });
     (box ?? window).scrollTo({ top: 0, behavior: still() ? "instant" : "smooth" });
   };
 

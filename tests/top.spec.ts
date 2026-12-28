@@ -159,6 +159,37 @@ test("lists side by side scroll each by themselves, with their names in sight", 
   expect(await done.evaluate((e) => e.scrollTop)).toBe(0);
   expect((await box(name)).y).toBe(before.y);
 
+  // At the end of a list the wheel moves on to the page: the names stay under the bar.
+  for (const [width, height] of [
+    [1024, 768],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/parts/scroll-columns");
+    await page.locator(".column-body").first().hover();
+    for (let n = 0; n < 14; n++) await page.mouse.wheel(0, 200);
+    await toEnd(page);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    const top = await box(bar(page));
+    for (const heading of await page.locator(".column > h3").all())
+      expect((await box(heading)).y).toBeGreaterThanOrEqual(top.height - 0.5);
+  }
+
+  // In a lower window the list has its own way back, which shows its first row, not under the bar or the name.
+  await page.setViewportSize({ width: 1024, height: 500 });
+  await page.goto("/parts/scroll-columns");
+  await todo.evaluate((e) => e.scrollTo(0, e.scrollHeight));
+  await toEnd(page);
+  await page.locator(".column").first().getByRole("button", { name: "Back to top" }).click();
+  await expect.poll(() => todo.evaluate((e) => e.scrollTop)).toBe(0);
+  const first = page.getByText("To do: chore 1", { exact: true });
+  await expect
+    .poll(async () => {
+      const under = await box(name);
+      return (await box(first)).y - under.y - under.height;
+    })
+    .toBeGreaterThanOrEqual(-0.5);
+
   // Narrow: one after another, the page scrolls, and the name stays under the bar.
   await page.setViewportSize({ width: 390, height: 600 });
   await expect(page.getByRole("button", { name: "All parts" })).toBeVisible();
@@ -171,6 +202,12 @@ test("in a narrow window the list of all parts opens in sight from the bar", asy
   await page.setViewportSize({ width: 390, height: 700 });
   await page.goto("/");
   await toEnd(page);
-  await page.getByRole("button", { name: "All parts" }).click();
+  await expect(toTop(page)).toBeVisible();
+  const all = page.getByRole("button", { name: "All parts" });
+  await all.click();
   await expect(page.getByRole("navigation", { name: "Parts" }).getByRole("link", { name: "Button" })).toBeInViewport();
+  // The button belongs to the page under the list: it lies over none of the list, and comes back with the page.
+  await expect(toTop(page)).toBeHidden();
+  await all.click();
+  await expect(toTop(page)).toBeVisible();
 });

@@ -107,9 +107,19 @@
   border-radius: 3px;
   background: var(--aside);
 }
+/* The page can move too, at the end of a list or in a narrow window: the name then stays under the top bar. */
 .column > h3 {
+  position: sticky;
+  top: var(--top-bar-height);
+  z-index: 1;
   padding: var(--s2) 12px;
   border-bottom: var(--light-rule);
+  background: var(--aside);
+}
+/* Nor does anything the keyboard goes to hide under the name. */
+.column-body,
+.column-body * {
+  scroll-margin-top: 3.5rem;
 }
 .column-body {
   position: relative;
@@ -130,12 +140,6 @@
   }
   .column {
     max-height: none;
-  }
-  .column > h3 {
-    position: sticky;
-    top: var(--top-bar-height);
-    z-index: 1;
-    background: var(--aside);
   }
   .column-body {
     overflow: visible;
