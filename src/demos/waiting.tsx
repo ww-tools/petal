@@ -204,11 +204,8 @@ function Shopping({ save, first = shopping }: { save: () => Promise<unknown>; fi
           <Fold
             key={item}
             className="row"
-            onRemove={async () => {
-              const answer = await save();
-              if (answer !== false) setItems((all) => all.filter((other) => other !== item));
-              return answer;
-            }}
+            onRemove={save}
+            onGone={() => setItems((all) => all.filter((other) => other !== item))}
           >
             {(remove) => (
               <>
@@ -235,6 +232,9 @@ export function Folds() {
     <>
       <State name="Working" note="The row folds away while its removal is saved.">
         <Shopping save={() => slowly(800)} />
+      </State>
+      <State name="Saved at once" note="The saving answers immediately, and the row still folds away first.">
+        <Shopping save={async () => {}} />
       </State>
       <State name="Error" note="The removal is refused, so the row comes back.">
         <Shopping save={failing} />

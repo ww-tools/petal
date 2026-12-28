@@ -278,10 +278,8 @@ function Folding() {
           <Fold
             key={item}
             className="across"
-            onRemove={async () => {
-              await slowly(500);
-              setItems((all) => all.filter((other) => other !== item));
-            }}
+            onRemove={() => slowly(500)}
+            onGone={() => setItems((all) => all.filter((other) => other !== item))}
           >
             {(remove) => (
               <>

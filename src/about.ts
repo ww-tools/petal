@@ -193,7 +193,10 @@ export const about: Record<string, About> = {
     ],
   },
   fold: {
-    code: `<Fold onRemove={remove}>
+    code: `<Fold
+  onRemove={save}
+  onGone={takeOut}
+>
   {(fold) => (
     <Button onPress={fold}>Remove</Button>
   )}
