@@ -41,6 +41,63 @@ test("design rules pass a good example", async ({ page }) => {
   expect(await problems(expect, page, () => page.setContent(html(body)))).toEqual([]);
 });
 
+// Low, cut off, pale and wide, as the layers over a page of a PDF can be.
+const layers = `<div style="overflow: auto"><div style="position: relative; width: 3000px">
+  <button style="height: 12px; width: 30px; overflow: hidden; white-space: nowrap">Signature here</button>
+  <a href="/">Clause 4</a>
+  <p style="color: #ccc">Printed pale</p>
+  <input aria-label="Your name" style="height: 14px; color: #ddd" value="Ada">
+</div></div>`;
+const marked = (inside: string, reason = "the pages of the person's PDF") =>
+  `<div data-design-document="${reason}">${inside}</div>`;
+const looked = async (page: Page, body: string) =>
+  (await problems(expect, page, () => page.setContent(html(body)))).join("\n");
+const leftOut = ["control-height", "clipped-text", "contrast", "sideways-scroll"];
+
+test("design rules leave out a marked document and nothing beside it", async ({ page }) => {
+  expect(await looked(page, `<main><h1>Form</h1>${marked(layers)}</main>`)).toBe("");
+  // The marked box may be the one that scrolls.
+  const scroller = `<div data-design-document="their PDF" style="overflow: auto"><div style="width: 3000px">w</div></div>`;
+  expect(await looked(page, scroller)).toBe("");
+
+  const outside = await looked(page, `<main><h1>Form</h1>${marked("<p>Page 1</p>")}${layers}</main>`);
+  for (const rule of leftOut) expect(outside).toContain(`rule ${rule}:`);
+  const beside = await looked(page, `${marked(layers)}<button style="height: 20px">Save</button>`);
+  expect(beside.match(/rule [a-z-]+:/g)).toEqual(["rule control-height:"]);
+
+  const still: [rule: string, body: string][] = [
+    ["accessible-name", marked("<input>")],
+    ["dialog-in-dialog", marked("<dialog open><dialog open>Sure?</dialog></dialog>")],
+    ["one-main-button", marked('<button class="main">Add</button><button class="main">Save</button>')],
+    ["sideways-scroll", marked('<div style="width: 3000px">wider than the window</div>')],
+    ["console-error", marked('<script>console.error("broken")</script>')],
+  ];
+  for (const [rule, body] of still) expect(await looked(page, body)).toContain(`rule ${rule}:`);
+});
+
+test("a document mark without a reason or around the whole page is a finding", async ({ page }) => {
+  const refused = async (rule: string, body: string): Promise<void> => {
+    const found = await looked(page, body);
+    expect(found, body).toContain(`rule ${rule}:`);
+    // Such a mark leaves nothing out.
+    for (const left of leftOut) expect(found, body).toContain(`rule ${left}:`);
+  };
+  await refused("document-reason", marked(layers, ""));
+  await refused("document-reason", marked(layers, "  "));
+  await refused("document-reason", `<div data-design-document>${layers}</div>`);
+  await refused("document-place", `<main data-design-document="their PDF">${layers}</main>`);
+  await refused("document-place", marked(`<h1>Form</h1>${layers}`));
+  await refused("document-place", `<h1 data-design-document="their PDF">Form ${layers}</h1>`);
+  for (const tag of ["html", "body"]) {
+    const whole = html(layers).replace(`<${tag}`, `<${tag} data-design-document="their PDF"`);
+    const found = await problems(expect, page, () => page.setContent(whole));
+    expect(found.join("\n"), tag).toContain("rule document-place:");
+    expect(found.join("\n"), tag).toContain("rule contrast:");
+  }
+  // A heading inside the document is not the page's.
+  expect(await looked(page, `<h1>Form</h1>${marked("<h1>Lease</h1>")}`)).toBe("");
+});
+
 test("design rule clipped-text fails on a fixed width at the largest text size", async ({ context }) => {
   // A page at an address of its own, with Petal's text sizes and the look read in the head as DESIGN.md has it.
   const sizes = readFileSync(new URL("../petal/tokens.css", import.meta.url), "utf8");

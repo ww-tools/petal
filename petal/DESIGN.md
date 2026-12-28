@@ -152,7 +152,14 @@ Beside the names in tokens.css, only these values may be written for margin, pad
 
 0.9375rem is for code, 50% for a circle. A left border may only be --light-rule, --heavy-rule, --rule or --rule-2.
 
-An exception in a file needs a comment on that line that starts with `design:` and says why, such as `padding-right: 26px; /* design: room for the arrow */`. The browser checks have no exceptions. A link inside a sentence may be lower than 36 px.
+An exception in a file needs a comment on that line that starts with `design:` and says why, such as `padding-right: 26px; /* design: room for the arrow */`. A link inside a sentence may be lower than 36 px.
+
+The browser checks have one exception, for a person's own document shown in the product, such as the pages of their PDF: its sizes and colors are theirs, not the product's. Mark the box that holds it, and say what it holds: `<div data-design-document="the pages of the person's PDF">`. Do not hide such layers in a test, which hides real faults too.
+
+- Left out, for that box and everything in it: control-height, clipped-text, contrast and sideways scrolling of a part. So a box that scrolls a wide document sideways carries the mark itself, or is inside the box that does.
+- Still judged inside it: accessible-name, dialog-in-dialog and one-main-button. Still judged for the whole page: the page itself does not scroll sideways, and no errors in the console.
+- The product's own controls, such as toolbars and panels, stay outside the box.
+- A mark without a reason is a finding (`document-reason`), and so is one on `<html>`, `<body>`, `<main>` or a box that holds the page's h1, its first (`document-place`). Such a mark leaves nothing out.
 
 ## Left behind
 

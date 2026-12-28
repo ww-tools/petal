@@ -73,12 +73,25 @@ function look(): { problems: string[]; controls: { at: number; what: string }[] 
     return pen.measureText(text).width;
   };
 
+  // A box marked as holding a person's own document: its sizes and colors are not the product's to choose.
+  const documents = all("[data-design-document]").filter((box) => {
+    const heading = document.querySelector("h1");
+    if (!box.dataset.designDocument?.trim())
+      problems.push(`rule document-reason: ${what(box)} does not say whose document it holds`);
+    else if (box.matches("html, body, main") || box.contains(heading))
+      problems.push(`rule document-place: ${what(box)} marks the page, not only a person's document`);
+    else return true;
+    return false;
+  });
+  const theirs = (e: Element): boolean => documents.some((box) => box.contains(e));
+
   // No sideways scrolling, of the page or of a part of it. A row of tabs may scroll.
   const root = document.documentElement;
   const widest = Math.max(root.scrollWidth, document.body.scrollWidth);
   if (widest > root.clientWidth)
     problems.push(`rule sideways-scroll: the page is ${widest} px wide in a window of ${root.clientWidth}`);
   for (const e of all('body *:not(input, textarea, select, [role="tablist"])')) {
+    if (theirs(e)) continue;
     if (/auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1 && shown(e))
       problems.push(`rule sideways-scroll: ${what(e)} scrolls sideways`);
   }
@@ -91,7 +104,8 @@ function look(): { problems: string[]; controls: { at: number; what: string }[] 
         .join(", "),
   ).filter((e) => shown(e) && !e.closest('[aria-hidden="true"], [inert]') && !(e.matches("a") && unseen(e)));
 
-  for (const e of controls) {
+  // Height and cut-off words are not asked of the controls of a person's document; a name is, below.
+  for (const e of controls.filter((control) => !theirs(control))) {
     const style = getComputedStyle(e);
     const type = e instanceof HTMLInputElement ? e.type : "";
     const role = e.getAttribute("role");
@@ -120,12 +134,13 @@ function look(): { problems: string[]; controls: { at: number; what: string }[] 
       }
       for (const part of [e, ...all("*", e)]) {
         const s = getComputedStyle(part);
-        if (unseen(part)) continue;
+        if (unseen(part) || theirs(part)) continue;
         if (/hidden|clip/.test(s.overflowX) && part.scrollWidth > part.clientWidth + 1) return true;
         if (/hidden|clip/.test(s.overflowY) && part.scrollHeight > part.clientHeight + 1) return true;
       }
       // Words that stick out of the control, or out of something around it that hides what sticks out.
       return textNodes(e).some((node) => {
+        if (theirs(node.parentElement as Element)) return false;
         const range = document.createRange();
         range.selectNodeContents(node);
         const words = range.getBoundingClientRect();
@@ -160,7 +175,7 @@ function look(): { problems: string[]; controls: { at: number; what: string }[] 
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
   const contrast = (e: Element, color: string, style: CSSStyleDeclaration, words: string): void => {
-    if (e.closest(':disabled, [aria-disabled="true"]')) return;
+    if (theirs(e) || e.closest(':disabled, [aria-disabled="true"]')) return;
     const chain: Element[] = [];
     for (let at: Element | null = e; at; at = at.parentElement) chain.unshift(at);
     paint(canvas, 1);
