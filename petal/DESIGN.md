@@ -62,7 +62,7 @@ A product with the earlier head (no such links, or plain `rel="preload"` links f
 ## Behaviour
 - Every state exists: loading (one skeleton shaped like the result), empty (with the button that fills it), error (what to do), disabled, hover, focus, selected. Never show "empty" while loading.
 - Keyboard reaches everything; focus is visible; contrast 4.5:1 for text, 3:1 for large text and control edges.
-- Reloading keeps tabs, filters and sorting (keep them in the address).
+- Reloading keeps tabs, filters and sorting (keep them in the address). Tabs in a dialog and small choices are not kept.
 - No dialog inside a dialog. Nothing can be sent twice.
 - Motion is short (120 to 250 ms), never delays the person, and stops under prefers-reduced-motion and `data-still="true"` on <html>.
 - What takes more than a second says for how long it has taken.
@@ -112,7 +112,7 @@ Use these before writing new ones. They work by pointer, touch and keyboard, and
 - **useSaved**: a like or tick that shows at once, is saved after, and is undone with a message if saving fails. Give the part that uses it a `key` per record. A button that stays on takes `pressed`.
 - **Field**: put what is wrong and how to fix it in `error`. It shakes once and reads the reason, and again on each new try: use `<form noValidate>`, or count `attempt` up. `disabled` when it cannot be changed now; its name is not faded. `placeholder` is an example, written "Such as …", and never replaces the label. `inputMode` chooses the keyboard of a touch screen, `dir` the direction. `ref` is the box, to read and set the cursor; `onKeyDown`, `onBlur` and `onSelect` are passed on. `autoFocus` has no effect inside a Dialog (use its `first`). `font` (`fontFamily`, `fontSize`, `fontWeight`, `fontStyle`, `lineHeight`) is for text that belongs to a person's document, never for the look of the product.
 - **List**: rows of like things. Give `onReorder` only when the person's own order matters, and hand the new order back as `items` at once; rows can be dragged by the grip or moved under "More". `actions` are under "More" and, on touch, behind a swipe; mark deleting for good `forever`, and what cannot be done with this row now `disabled`. To delete, take the item out of `items`; keep `List` in place when it is empty and pass `empty`.
-- **Tabs**: parts of one page shown one at a time; the highlight slides to the chosen one.
+- **Tabs**: parts of one page shown one at a time; the highlight slides to the chosen one. The arrow keys, Home and End choose. `name` keeps the open tab in the address: give it for parts of a page, so that reloading keeps the tab; leave it out in a dialog and for small choices. `initial` is the tab open at first (the address goes over it). `above` draws what follows the choice over the strip, such as a picture above its sizes. With `keep`, a tab that was opened stays in the page, hidden, so that what was typed there is still there.
 - **Rolling**: a number that changes; the changed digits roll up when it grew, down when it shrank. `format` writes it, such as with a currency.
 - **Count**: how many there are of something, with what it counts in `label`; it pulses once when it goes up.
 - **Reveal**: the result of a check: `checking` while `result` is missing, then it appears letter by letter (within a quarter second, however long). Keep it in place from before the check, or it has nothing to reveal.

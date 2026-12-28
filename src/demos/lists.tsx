@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Avatars, Band, Button, Carousel, Empty, List, Opening, Skeleton, Tabs, toast } from "../../petal";
+import { Avatars, Band, Button, Carousel, Empty, Field, List, Opening, Skeleton, Tabs, toast } from "../../petal";
 import { State, slowly } from "./State";
 
 interface Thing {
@@ -136,6 +136,33 @@ export function Bands() {
   );
 }
 
+const jugs = { small: ["A small jug", 56], medium: ["A medium jug", 80], large: ["A large jug", 112] } as const;
+
+/** A drawing that stands on one line in every size, so that the tabs below it do not move. */
+function Jug({ size }: { size: keyof typeof jugs }) {
+  const [name, height] = jugs[size];
+  return (
+    <svg role="img" aria-label={name} viewBox="0 0 120 112" width="120" height="112">
+      <g
+        transform={`translate(60 112) scale(${height / 112}) translate(-60 -112)`}
+        fill="var(--tab)"
+        stroke="var(--line)"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      >
+        <path d="M84 40c26 0 26 44 0 48" fill="none" />
+        <path d="M34 8h52l-6 22c14 20 16 58 2 80H38c-14-22-12-60 2-80L34 14 24 8z" />
+      </g>
+    </svg>
+  );
+}
+
+/** Holds its own words: they last only as long as it stays in the page. */
+function Wish({ label }: { label: string }) {
+  const [words, setWords] = useState("");
+  return <Field label={label} value={words} onChange={setWords} />;
+}
+
 export function TabSets() {
   return (
     <>
@@ -154,6 +181,22 @@ export function TabSets() {
           }}
         >
           {(open) => <p>{{ a: "Firewood and salt.", b: "Anna has the attic.", c: "The gate. Ben." }[open]}</p>}
+        </Tabs>
+      </State>
+      <State name="A picture above" note="It follows the chosen tab, which is not kept in the address.">
+        <Tabs
+          words={{ small: "Small", medium: "Medium", large: "Large" }}
+          initial="medium"
+          above={(size) => <Jug size={size} />}
+        >
+          {(size) => (
+            <p>{{ small: "Holds two cups.", medium: "Holds four cups.", large: "Holds eight cups." }[size]}</p>
+          )}
+        </Tabs>
+      </State>
+      <State name="Keeps what was typed" note="Type in one tab, open the other and come back.">
+        <Tabs words={{ bread: "Bread", drinks: "Drinks" }} keep>
+          {(open) => <Wish label={{ bread: "Which bread", drinks: "Which drinks" }[open]} />}
         </Tabs>
       </State>
     </>

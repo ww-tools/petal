@@ -81,3 +81,9 @@
 - How does the person get to it? "Field" in the list, then the name in "States".
 - How to try it with Playwright? Open `/parts/field`, click in "Text in the letter", press End: the line says where the cursor is.
 - What easily goes wrong? An example too long for one line is cut at large sizes (keep it short there); a wrong entry must still shake with `ref` given.
+
+## Choose among tabs
+- What is there? On Tabs: "Working" (the open tab is in the address), "Long words" (the strip scrolls), "A picture above" (a jug over Small, Medium and Large; opens on Medium, not in the address) and "Keeps what was typed" (a field under Bread and under Drinks).
+- How does the person get to it? "Tabs" in the list of parts.
+- How to try it with Playwright? Open `/parts/tabs`, press the tab "Large": the image "A large jug" shows and the address stays. Type in "Which bread", press "Drinks", then "Bread": the words are there. Home and End on a tab go to the first and last. See tests/tabs.spec.ts.
+- What easily goes wrong? A reload keeps the tab only where it has a name, and never what was typed; a hidden panel in sight or reached by Tab; the highlight of a tab that is open at first and lies past the edge of the strip; Home or End taken with Ctrl, Alt, Shift or Cmd.

@@ -48,6 +48,7 @@ Notes, not orders that outrank a brief.
   its rule anew. A `new FontFace` of the same file is used: `load` in ui/look.ts.
 
 ### Tests
+- A fresh checkout has no node_modules: `npm ci` first. `npx biome` then fetches an unrelated package of that name.
 - The browser tests are served from `dist/`: `npm run build` before `npx playwright test`, or they try the old code.
 - What must stay in sight is tried by scrolling the page as well as the box: past the end of a list the wheel moves the
   page, which a test that only sets the box's scrollTop never does.
