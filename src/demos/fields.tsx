@@ -11,6 +11,28 @@ function Like({ label, save }: { label: string; save: (next: boolean) => Promise
   );
 }
 
+function SendsForm() {
+  const [message, setMessage] = useState("The firewood has arrived.");
+  const [busy, setBusy] = useState(false);
+  const send = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    await slowly(3000);
+    setBusy(false);
+    toast("Message sent");
+  };
+  return (
+    <form className="stack narrow" onSubmit={send}>
+      <Field label="Message to the group" value={message} onChange={setMessage} />
+      <div>
+        <Button submit busy={busy}>
+          Send message
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 export function Buttons() {
   return (
     <>
@@ -36,6 +58,9 @@ export function Buttons() {
       </State>
       <State name="Error">
         <Button onPress={failing}>Save without a connection</Button>
+      </State>
+      <State name="Sends a form" note="Press the button or Enter in the field. While it sends, neither sends again.">
+        <SendsForm />
       </State>
       <State name="Disabled">
         <Button disabled onPress={() => {}}>
@@ -84,9 +109,7 @@ export function Fields() {
         <form className="stack narrow" noValidate onSubmit={send}>
           <Field label="Email" type="email" value={email} onChange={setEmail} error={tried ? wrong : undefined} />
           <div className="across">
-            <button type="submit" className="button">
-              Send invitation
-            </button>
+            <Button submit>Send invitation</Button>
             <p role="status">{sent && `Invitation sent to ${sent}`}</p>
           </div>
         </form>

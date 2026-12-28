@@ -106,6 +106,57 @@ test("a busy button keeps its size and is pressed once", async ({ page }) => {
   await expect(button).not.toContainText("1 s");
 });
 
+/** The page Button's form, and how often it has been sent. */
+async function sendingForm(page: Page) {
+  await page.goto("/parts/button");
+  const state = page.locator("#state-sends-a-form");
+  const button = state.getByRole("button", { name: "Send message" });
+  await expect(button).toHaveAttribute("type", "submit");
+  await page.evaluate(() => {
+    document.addEventListener("submit", () => {
+      document.body.dataset.sent = String(Number(document.body.dataset.sent ?? 0) + 1);
+    });
+  });
+  const sent = async () => Number((await page.locator("body").getAttribute("data-sent")) ?? 0);
+  return { button, field: state.getByLabel("Message to the group"), sent };
+}
+
+test("a submit button sends its form", async ({ page }) => {
+  const { button, field, sent } = await sendingForm(page);
+  const messages = page.locator(".toast").getByText("Message sent");
+  await button.click();
+  expect(await sent()).toBe(1);
+  await expect(messages).toHaveCount(1);
+  await expect(button).toBeEnabled();
+  await field.press("Enter");
+  expect(await sent()).toBe(2);
+  await expect(messages).toHaveCount(2);
+});
+
+test("a busy submit button does not send again", async ({ page }) => {
+  const { button, field, sent } = await sendingForm(page);
+  // Not where it is on the screen: the presses may scroll the page.
+  const size = async () => {
+    const { width, height } = (await button.boundingBox()) ?? {};
+    return { width, height };
+  };
+  const before = await size();
+  await button.click();
+  await expect(button).toBeDisabled();
+  await expect(button).toHaveAttribute("aria-busy", "true");
+  await button.click({ force: true });
+  await button.press("Enter");
+  await button.press("Space");
+  await field.press("Enter");
+  await button.focus();
+  await expect(button).toContainText("1 s");
+  expect(await size()).toEqual(before);
+  await expect(button).toBeFocused();
+  expect(await sent()).toBe(1);
+  await expect(button).toBeEnabled();
+  await expect(page.locator(".toast").getByText("Message sent")).toHaveCount(1);
+});
+
 test("words that were not saved stay", async ({ page }) => {
   await page.goto("/parts/editable-text");
   const words = page.getByRole("textbox", { name: "Name changed by someone else" });

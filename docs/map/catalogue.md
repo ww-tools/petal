@@ -45,3 +45,9 @@
 - How does the person get to it? Each of those pages; "Disabled" in "States".
 - How to try it with Playwright? Open `/parts/menu`, press "What to do with the album": the focus is on "Rename" ("Print" above it is disabled) and pointing at "Move to" opens nothing. See tests/parts.spec.ts.
 - What easily goes wrong? The arrow keys stuck on a disabled item; a submenu opened by pointing (that is script, which `disabled` does not stop); a hover background on a faded item; a swiped action left enabled.
+
+## Send a form with a button
+- What is there? On Button, the state "Sends a form": a field and "Send message", which works for three seconds with the time passed, then says "Message sent". "Send invitation" (Field, "Error") and "Create group" (Dialog) send their forms the same way.
+- How does the person get to it? "Button" in the list, then "Sends a form" in "States".
+- How to try it with Playwright? Open `/parts/button`, press "Send message": it is busy, "1 s" shows, then "Message sent". Enter in "Message to the group" does the same. See tests/parts.spec.ts.
+- What easily goes wrong? A second send by pressing or Enter while busy (`aria-disabled` does not stop a submit button); the focus or size changing while busy.

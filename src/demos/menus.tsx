@@ -128,9 +128,9 @@ export function Dialogs() {
             error={tried && !name.trim() ? "Give the group a name." : undefined}
           />
           <div className="across">
-            <button type="submit" className="button main">
+            <Button submit kind="main">
               Create group
-            </button>
+            </Button>
             <Button onPress={close}>Cancel</Button>
           </div>
         </form>

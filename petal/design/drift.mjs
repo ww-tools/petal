@@ -166,6 +166,10 @@ const ROLES = {
   alertdialog: "Dialog",
 };
 
+const SENDS = "Button with submit, or Form";
+/** Attributes that send to another form, or in another way. */
+const OWN_SENDING = /^form((a|A)ction|(m|M)ethod|(e|E)nc(t|T)ype|(t|T)arget|(n|N)o(v|V)alidate)?$/;
+
 function plainElements(code, report) {
   const value = (tag, name) => tag.attributes[name]?.value.replace(/^\{?\s*["'`]?|["'`]?\s*\}?$/g, "");
   const has = (tag, pattern) => [...Object.keys(tag.attributes), ...tag.bare].some((name) => pattern.test(name));
@@ -173,14 +177,18 @@ function plainElements(code, report) {
     const name = /^<([a-z0-9]+)/.exec(code.slice(tag.at))?.[1];
     const role = value(tag, "role");
     const say = (what, part) => report(tag.at, what, part);
+    // What Petal's Button cannot do has no part: opening something, following the pointer.
+    const beyondButton = () =>
+      has(tag, /^(aria-expanded|aria-haspopup|aria-controls|ref|popovertarget|popoverTarget|draggable)$/) ||
+      has(tag, /^on(Pointer|Key|Mouse|Touch|Drag|pointer|key|mouse|touch|drag)/);
     if (role && ROLES[role]) say(`an element with role ${role}, made here`, ROLES[role]);
     else if (role) continue;
     else if (name === "button") {
-      // What Petal's Button cannot do has no part: sending a form, opening something, following the pointer.
-      if (/^(submit|reset)$/.test(value(tag, "type") ?? "")) continue;
-      if (has(tag, /^(aria-expanded|aria-haspopup|aria-controls|ref|popovertarget|popoverTarget|draggable)$/)) continue;
-      if (has(tag, /^on(Pointer|Key|Mouse|Touch|Drag|pointer|key|mouse|touch|drag)/)) continue;
-      say("a plain <button>", "Button (or Confirm, to delete for good)");
+      const type = value(tag, "type");
+      if (type === "reset" || beyondButton()) continue;
+      if (type !== "submit") say("a plain <button>", "Button (or Confirm, to delete for good)");
+      // With a name or value, or a form of its own choosing, it sends what Button cannot.
+      else if (!has(tag, /^(name|value)$/) && !has(tag, OWN_SENDING)) say("a plain submit <button>", SENDS);
     } else if (name === "select") {
       if (!has(tag, /^(multiple|ref)$/)) say("a plain <select>", "Select");
     } else if (name === "textarea") {
@@ -191,6 +199,9 @@ function plainElements(code, report) {
       if (type === "checkbox") say("a plain tick box", "Check");
       else if (/^(text|number|date|email|password|search)$/.test(type)) say(`a plain ${type} <input>`, "Field");
       else if (type === "button") say("a plain <input> button", "Button");
+      // Its value is only its words, unless a name sends it along.
+      else if (type === "submit" && !beyondButton() && !has(tag, /^name$/) && !has(tag, OWN_SENDING))
+        say("a plain submit <input>", SENDS);
     } else if (name === "dialog") say("a plain <dialog>", "Dialog");
   }
 }
