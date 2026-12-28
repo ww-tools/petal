@@ -20,3 +20,7 @@ Notes, not orders that outrank a brief.
 - A change in petal/ reaches every product. Keep names and props working.
 - When one has to change, keep the old way for as long as a product may use it, and say in the summary what to do.
 - Nothing in petal/ imports from outside it except react and react-dom, fetches anything, or knows a product.
+
+### Tests
+- What a test must prove goes in no file named like a test (`*.spec.ts`, `*.test.ts`): mandalia keeps those when it
+  takes a change out to see the new test fail. So designTests is in `petal/design/screens.ts`.

@@ -40,9 +40,11 @@
 }
 .cards > li {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 .card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s2);
   align-content: start;
   min-height: var(--control);

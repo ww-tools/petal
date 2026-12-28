@@ -1,4 +1,4 @@
-// What DESIGN.md asks of a screen that only a browser can tell. Used by design.spec.ts.
+// What DESIGN.md asks of a screen that only a browser can tell. Used by screens.ts.
 // Nothing is imported: the caller hands in Playwright's own `expect` and page, so that Petal needs no package.
 export interface BrowserPage {
   on(event: "console", listener: (message: { type(): string; text(): string }) => void): unknown;
