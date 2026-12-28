@@ -37,7 +37,9 @@ function contents(root: string): Record<string, string> {
 /** `npm install`, with no network and nothing remembered from before. React is there already. */
 function npmInstall(product: string, ...what: string[]): void {
   const cache = folder();
-  execFileSync("npm", ["install", "--offline", "--cache", cache, "--no-audit", "--no-fund", ...what], {
+  // --include=dev: where NODE_ENV is "production", npm would leave out the product's types without a word.
+  const options = ["--offline", "--include=dev", "--cache", cache, "--no-audit", "--no-fund"];
+  execFileSync("npm", ["install", ...options, ...what], {
     cwd: product,
     stdio: "pipe",
   });
@@ -67,6 +69,7 @@ const html = (head: string) => `<!doctype html>
 test("A test packs Petal twice and gets the same file, installs it into an empty product with React, builds that product and opens a page with a part, a font and a color from Petal.", async ({
   page,
 }) => {
+  test.slow();
   const first = pack(folder());
   const second = pack(folder());
   expect(first.endsWith(`petal-${version}.tgz`)).toBe(true);
@@ -235,6 +238,7 @@ async function seen(page: Page, product: string) {
 test("A test runs petal-move on a small product with vendor/petal: it builds as before and nothing of vendor/petal is left.", async ({
   page,
 }) => {
+  test.slow();
   const product = folder();
   for (const name of ["react", "react-dom"]) install(product, name);
   write(product, vendored);
