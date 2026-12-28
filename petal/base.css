@@ -246,6 +246,24 @@ textarea.field {
 .head > * {
   min-width: 0;
 }
+/* A title and its note. The box asks for the title's width and takes what the actions leave, so that the note goes
+   under the title before the actions move down. */
+.head-title {
+  display: flex;
+  flex: 1 1 min-content;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s2);
+}
+.head-title > * {
+  min-width: 0;
+  margin: 0;
+}
+/* Counts in full in the box's narrowest width, and still breaks when the box has less. */
+.head-title > h1 {
+  width: max-content;
+  max-width: 100%;
+}
 .across {
   display: flex;
   flex-wrap: wrap;

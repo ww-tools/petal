@@ -371,8 +371,12 @@ setLook({ colors: "sage" });`,
   "page-head": {
     code: `<PageHead title="Expenses">
   <Button onPress={invite}>Invite</Button>
+</PageHead>
+
+<PageHead title="Cards" note={<span className="figures">214 cards</span>}>
+  <Button onPress={add}>Add card</Button>
 </PageHead>`,
-    details: [],
+    details: ["A note stands on the title's line, and goes under the title when there is no room."],
   },
   entrance: {
     code: `<Entrance view="home">
