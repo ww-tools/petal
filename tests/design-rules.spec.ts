@@ -1,5 +1,7 @@
 // Each browser rule, shown to fail on a bad example.
-import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { expect, type Page, test } from "@playwright/test";
+import { designTests } from "../petal/design/design.spec";
 import { problems } from "../petal/design/rules";
 
 const html = (body: string) => `<!doctype html><html lang="en"><head><style>
@@ -37,4 +39,30 @@ test("design rules pass a good example", async ({ page }) => {
     <label>Name <input></label> <label style="display: flex; height: 44px"><input type="checkbox">Paid</label>
     <button class="button main">Add expense</button></main>`;
   expect(await problems(expect, page, () => page.setContent(html(body)))).toEqual([]);
+});
+
+test("design rule clipped-text fails on a fixed width at the largest text size", async ({ context }) => {
+  // A page at an address of its own, with Petal's text sizes and the look read in the head as DESIGN.md has it.
+  const sizes = readFileSync(new URL("../petal/tokens.css", import.meta.url), "utf8");
+  const body = `<!doctype html><html lang="en"><head><script>
+    const look = JSON.parse(localStorage.getItem("look"));
+    if (look?.size) document.documentElement.dataset.size = look.size;
+  </script><style>${sizes}
+    body { font-family: sans-serif }
+    button { height: 44px; width: 110px; white-space: nowrap; font: inherit }
+  </style></head><body><button type="button">Add expense</button></body></html>`;
+  await context.route("**/fixed-width", (route) => route.fulfill({ contentType: "text/html", body }));
+
+  // The very tests designTests makes for this address, two of them run here.
+  const made = new Map<string, (fixtures: { page: Page }) => Promise<void>>();
+  const note = (title: string, run: (fixtures: { page: Page }) => Promise<void>): void => void made.set(title, run);
+  designTests({ test: Object.assign(note, { describe: { configure: () => {} } }), expect }, ["/fixed-width"]);
+  const open = async (title: string): Promise<void> => {
+    const run = made.get(title);
+    expect(run, title).toBeDefined();
+    await run?.({ page: await context.newPage() });
+  };
+
+  await open("design: /fixed-width at 390 by day");
+  await expect(open("design: /fixed-width at 390 in averia, largest")).rejects.toThrow("rule clipped-text:");
 });

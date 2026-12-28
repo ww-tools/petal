@@ -98,7 +98,14 @@ Use these before writing new ones. They work by pointer, touch and keyboard, and
 - **move**, **morph** and **still** (motion.ts): the only way to move something from script. `morph` moves the whole page from how it was to how it is.
 
 ## Checked automatically
-The product's checks fail when a rule is broken and name the rule. `node petal/design/check.mjs petal src index.html` in Petal itself (in a product `node vendor/petal/design/check.mjs`, which looks at `src`, `index.html` and `public` unless told otherwise, and leaves vendor/petal out) reads the files. A browser test hands the product's addresses to `designTests` (design/design.spec.ts), which opens each one at each width, by day and by lamplight:
+The product's checks fail when a rule is broken and name the rule. `node petal/design/check.mjs petal src index.html` in Petal itself (in a product `node vendor/petal/design/check.mjs`, which looks at `src`, `index.html` and `public` unless told otherwise, and leaves vendor/petal out) reads the files. A browser test hands the product's addresses to `designTests` (design/design.spec.ts), which opens each one
+
+- at 390, 768, 1024, 1280 and 1440 px, by day and by lamplight, in the usual look;
+- by day at the largest text size: at 390 px in each of the five fonts, and at 1024 px in averia.
+
+A failure in the second group names the look, such as `/parts/list at 390 in clear, largest`: choose that font and size on a settings screen (or set "look" in `localStorage`) and make the window that wide. `?type=` and `?size=` in a listed address go over these.
+
+In a test of your own:
 
 ```ts
 import { expect, test } from "@playwright/test";
