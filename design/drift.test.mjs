@@ -415,3 +415,81 @@ describe("drift: each rule, with a look-alike and an exception", () => {
     });
   });
 });
+
+test("drift: a comment alone on line 1 excuses the whole file", () => {
+  const faults =
+    "export const a = <dialog />;\nexport const b = <select />;\nexport function Button() {\n  return <b />;\n}";
+  const forms = {
+    "src/a.tsx": `// petal: a viewer of its own\n${faults}`,
+    "src/b.tsx": `/* petal: a viewer of its own */\n${faults}`,
+    "src/c.css": "/* petal: a viewer of its own */\n.button {\n  margin: 0;\n}\n:root {\n  --ink: black;\n}",
+    "src/d.js": `#!/usr/bin/env node\n// petal: a viewer of its own\nexport const d = "<style></style>";`,
+    "tools/e.py": '# petal: a viewer of its own\nPAGE = "<button>Send</button>"',
+    "f.html": "<!-- petal: a viewer of its own -->\n<style></style>",
+  };
+  const { findings, exceptions } = drift(product(app(forms)));
+  expect(findings).toEqual([]);
+  expect(exceptions.map((e) => `${e.file}:${e.line} ${e.covers}`)).toEqual([
+    "f.html:1 1",
+    "src/a.tsx:1 3",
+    "src/b.tsx:1 3",
+    "src/c.css:1 3",
+    "src/d.js:1 1",
+    "tools/e.py:1 1",
+  ]);
+  expect(exceptions[1]).toEqual({ file: "src/a.tsx", line: 1, reason: "a viewer of its own", covers: 3 });
+
+  // A line with its own comment is listed for itself; other files are not covered.
+  const root = product(
+    app({
+      "src/a.tsx": "// petal: viewer\nexport const a = <dialog />;\nexport const b = <select />; // petal: native",
+      "src/b.tsx": "export const c = <dialog />;",
+      "src/c.tsx": "// petal: nothing to cover\nexport const d = 1;",
+    }),
+  );
+  const run = spawnSync(process.execPath, [join(petal, "design/drift.mjs")], { cwd: root, encoding: "utf8" });
+  expect(run.stdout).toBe(
+    "src/b.tsx:1: a plain <dialog>. Use: Dialog from petal/ui.\n" +
+      "exception src/a.tsx:1: viewer (covers 1 finding)\n" +
+      "exception src/a.tsx:3: native\n" +
+      "1 findings, 2 exceptions\n",
+  );
+});
+
+test("drift: a comment behind code on line 1 excuses only that line", () => {
+  const rest = "\nexport const b = <select />;";
+  const files = app({
+    "src/a.tsx": `export const a = <dialog />; // petal: viewer${rest}`,
+    "src/b.tsx": `export const a = <dialog />; /* petal: viewer */${rest}`,
+    "src/c.tsx": `/* petal: viewer */ export const a = <dialog />; /* the rest */${rest}`,
+    "src/d.tsx": `// The viewer. // petal: viewer${rest}`,
+    "src/e.tsx": `export const a = 1;\n// petal: viewer${rest}`,
+    "src/f.tsx": `// petal:${rest}`,
+    "src/g.tsx": `// petal: viewer${rest}\n// petal:`,
+  });
+  expect(found(files, 3).map((f) => f.split(" ")[0])).toEqual(
+    ["a", "b", "c", "d"].map((n) => `src/${n}.tsx:2`).concat("src/e.tsx:3", "src/f.tsx:2"),
+  );
+  expect(found(files, 0).map((f) => f.split(" ")[0])).toEqual(["src/f.tsx:1", "src/g.tsx:3"]);
+});
+
+test("drift: pages behind a typed import.meta.glob are in use", () => {
+  const calls = [
+    'import.meta.glob<Page>("./a/*/index.tsx")',
+    'import.meta.glob<Record<string, Page>>("./b/*.tsx")',
+    'import.meta.glob<{ default: () => void }>("./c/*.tsx", { eager: true })',
+    'import.meta.glob<{\n  default: Map<string, () => Page>;\n  title: ">";\n}>(\n  "./d/*.tsx",\n)',
+    'import.meta.glob<Page>([\n  "./e/*.tsx", // the first "one\n  "!./skipped/*.tsx",\n  \'./f/*.tsx\',\n  // "./unused/*.tsx"\n])',
+    'import.meta.glob(["./g/*.tsx", "/src/h/*.tsx", "@/i/*.tsx"])',
+  ];
+  const pages = ["a/x/index", "b/x", "c/x", "d/x", "e/x", "f/x", "g/x", "h/x", "i/x", "skipped/x", "unused/x"];
+  const files = {
+    "index.html": PAGE,
+    "src/main.tsx": calls.map((call, i) => `export const p${i} = ${call};`).join("\n"),
+    ...Object.fromEntries(pages.map((p) => [`src/${p}.tsx`, "export default 1;"])),
+  };
+  expect(found(files, 6)).toEqual([
+    "src/skipped/x.tsx:1 no page reaches this file",
+    "src/unused/x.tsx:1 no page reaches this file",
+  ]);
+});
