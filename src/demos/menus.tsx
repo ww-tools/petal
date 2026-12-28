@@ -24,6 +24,20 @@ export function Menus() {
           ]}
         />
       </State>
+      <State name="Disabled" note="What cannot be done now is faded and passed over.">
+        <Menu
+          name="Album"
+          label="What to do with the album"
+          items={[
+            { name: "Print", disabled: true, act: say("Printing") },
+            { name: "Rename", act: say("Renamed") },
+            { name: "Move to", disabled: true, items: [{ name: "Archive", act: say("Moved") }] },
+            { name: "Share", items: [{ name: "Copy link", act: say("Link copied") }] },
+            { name: "Delete", forever: true, disabled: true, act: say("Album deleted") },
+            { name: "Leave", forever: true, act: say("You left the album") },
+          ]}
+        />
+      </State>
       <State name="Long words">
         <Menu
           name="More about this long bill"

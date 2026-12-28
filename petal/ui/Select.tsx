@@ -5,6 +5,7 @@ interface Shared {
   label: string;
   /** No border until it is pointed at or focused. */
   quiet?: boolean;
+  disabled?: boolean;
 }
 
 /** The values are fixed: each with the words shown for it. */
@@ -41,6 +42,7 @@ export function Select(props: Items): React.JSX.Element;
 export function Select({
   label,
   quiet,
+  disabled,
   words,
   items,
   empty,
@@ -59,6 +61,7 @@ export function Select({
           id={id}
           className={quiet ? "select quiet" : "select"}
           value={value}
+          disabled={disabled}
           onChange={(e) => onChoose(e.target.value)}
         >
           {empty !== undefined && <option value="">{empty}</option>}

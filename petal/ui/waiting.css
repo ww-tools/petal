@@ -5,7 +5,7 @@
   border-color: transparent;
   background: transparent;
 }
-.select.quiet:is(:hover, :focus-visible) {
+.select.quiet:is(:hover, :focus-visible):not(:disabled) {
   border-color: var(--rule-2);
   background: var(--field);
 }

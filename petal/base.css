@@ -218,6 +218,16 @@ textarea.field {
   accent-color: var(--line);
   cursor: pointer;
 }
+/* Only the control fades: its name is still read, and has to keep its contrast. */
+.field:disabled,
+.select:disabled,
+.check:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.select-box:has(> .select:disabled)::after {
+  opacity: 0.55;
+}
 
 .ruled > * {
   border-bottom: var(--light-rule);

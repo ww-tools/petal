@@ -91,6 +91,12 @@ export function Fields() {
           </div>
         </form>
       </State>
+      <State name="Disabled">
+        <div className="stack narrow">
+          <Field label="Paid by" disabled value="Anna Berg" onChange={() => {}} />
+          <Field label="What was agreed" long disabled value="We share the firewood equally." onChange={() => {}} />
+        </div>
+      </State>
       <State name="Long words">
         <div className="narrow">
           <Field label="Who was there, with everyone who came along later" long value={long} onChange={setLong} />
@@ -140,6 +146,12 @@ export function Selects() {
           <Select label="Reminder" words={rounds} value={often} onChoose={setOften} quiet />
         </div>
       </State>
+      <State name="Disabled" note="The second one is quiet.">
+        <div className="stack narrow">
+          <Select label="Currency" disabled words={{ eur: "Euro" }} value="eur" onChoose={() => {}} />
+          <Select label="Language" disabled quiet words={{ en: "English" }} value="en" onChoose={() => {}} />
+        </div>
+      </State>
     </>
   );
 }
@@ -155,6 +167,10 @@ export function Checks() {
       </State>
       <State name="Ticked">
         <Check label="Tell the others" checked={told} onChange={setTold} />
+      </State>
+      <State name="Disabled">
+        <Check label="Settled" disabled checked onChange={() => {}} />
+        <Check label="Ask for a receipt" disabled checked={false} onChange={() => {}} />
       </State>
       <State name="Long words">
         <div className="narrow">
