@@ -43,7 +43,8 @@ Notes, not orders that outrank a brief.
 
 ### Table
 - A container query takes no variable, so the stacked look is written per `stack` width in Table.tsx.
-- `overflow-wrap: anywhere` in a table cell lets one long column squeeze the others to a letter or two.
+- Only `overflow-wrap: anywhere` keeps a table inside its box (`break-word` lets it grow), and it lets one long column
+  squeeze the others: hence the floors in table.css, capped by the box. Try long words in heads and numbers too.
 
 ### Hiding
 - `hidden` does nothing on an element whose class sets `display` (.stack, .across, .button): put it on a plain element

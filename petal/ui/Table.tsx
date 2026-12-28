@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import "./table.css";
 
 export interface Column<T> {
@@ -53,7 +53,7 @@ export function Table<T>({ label, shown, rows, id, columns, empty, stack = 36 }:
         {stacked(stack)}
       </style>
       {/* biome-ignore lint/a11y/noRedundantRoles: see above */}
-      <table className="table" role="table" data-stack={stack}>
+      <table className="table" role="table" data-stack={stack} style={{ "--columns": columns.length } as CSSProperties}>
         <caption className={shown ? undefined : "unseen"}>{label}</caption>
         {!none && (
           <>

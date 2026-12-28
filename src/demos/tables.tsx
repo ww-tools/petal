@@ -29,7 +29,7 @@ const long: Cost[] = [
     who: "Bo",
     what: "Two large sacks of firewood for the stove in the room upstairs, from the farm",
     when: "8 June",
-    amount: "32.00",
+    amount: "DE89370400440532013000",
   },
 ];
 
@@ -41,6 +41,11 @@ const columns: Column<Cost>[] = [
   { id: "when", name: "When", cell: (cost) => cost.when },
   { id: "amount", name: "Amount", number: true, cell: (cost) => cost.amount },
 ];
+
+// A column name and a number that are each one long word must break too.
+const longNames: Column<Cost>[] = columns.map((column) =>
+  column.id === "when" ? { ...column, name: "Zahlungseingangsdatum" } : column,
+);
 
 const reminding: Column<Cost>[] = [
   ...columns,
@@ -82,7 +87,7 @@ export function Tables() {
         />
       </State>
       <State name="Long words" wide>
-        <Table label="Long costs" rows={long} id={id} columns={columns} />
+        <Table label="Long costs" rows={long} id={id} columns={longNames} />
       </State>
       <State name="With a button in each row" wide>
         <Table label="Costs to settle" rows={costs} id={id} columns={reminding} />

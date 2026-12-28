@@ -15,6 +15,7 @@
   padding-bottom: var(--s2);
   font-weight: 700;
   text-align: start;
+  overflow-wrap: anywhere;
 }
 .table th,
 .table td {
@@ -29,14 +30,11 @@
 .table th.number,
 .table td.number {
   text-align: end;
-  /* A number breaks only when it alone is wider than its room. */
-  overflow-wrap: break-word;
 }
 .table > thead th {
   border-bottom: var(--heavy-rule);
   color: var(--soft);
   font-size: var(--small);
-  overflow-wrap: break-word;
 }
 .table > tbody th,
 .table > tbody td {
@@ -50,7 +48,13 @@
 .table-name {
   display: none;
 }
-/* A long word in one column may break anywhere, which would leave the others no room for their short words. */
+/* Cells may break anywhere, so that the table is never wider than its box; that would let one long column squeeze
+   the others to a letter or two. So each keeps a floor, never more than an equal share of the box: the floors and the
+   gaps between them cannot add up to more than it. Numbers have a higher one, to stay whole. */
 .table > tbody .table-value {
-  min-width: 4rem;
+  --share: calc((100cqi - (var(--columns) - 1) * var(--s3)) / var(--columns));
+  min-width: min(4rem, var(--share));
+}
+.table > tbody .number > .table-value {
+  min-width: min(7rem, var(--share));
 }
