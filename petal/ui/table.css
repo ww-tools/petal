@@ -1,0 +1,56 @@
+/* A table with room for its columns. How it stacks with little room is in Table.tsx. */
+.table-box {
+  /* Its own width decides, so it cannot take its width from what is in it. */
+  container: petal-table / inline-size;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+.table > caption {
+  padding-bottom: var(--s2);
+  font-weight: 700;
+  text-align: start;
+}
+.table th,
+.table td {
+  padding: var(--s1) var(--s3) var(--s1) 0;
+  text-align: start;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.table tr > :last-child {
+  padding-right: 0;
+}
+.table th.number,
+.table td.number {
+  text-align: end;
+  /* A number breaks only when it alone is wider than its room. */
+  overflow-wrap: break-word;
+}
+.table > thead th {
+  border-bottom: var(--heavy-rule);
+  color: var(--soft);
+  font-size: var(--small);
+  overflow-wrap: break-word;
+}
+.table > tbody th,
+.table > tbody td {
+  height: var(--row);
+  border-bottom: var(--light-rule);
+}
+.table > tbody th:has(button),
+.table > tbody td:has(button) {
+  height: var(--control);
+}
+.table-name {
+  display: none;
+}
+/* A long word in one column may break anywhere, which would leave the others no room for their short words. */
+.table > tbody .table-value {
+  min-width: 4rem;
+}

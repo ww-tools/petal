@@ -30,6 +30,7 @@ import { Empties, Messages, Skeletons } from "./demos/messages";
 import { Counts, IconSwaps, Reveals, Rollings } from "./demos/numbers";
 import { BackToTops, Entrances, PageHeads, ScrollColumnsDemo, TopBars } from "./demos/page";
 import { previews } from "./demos/previews";
+import { Tables } from "./demos/tables";
 import { Folds, Links, TipSets, Whens, Workings } from "./demos/waiting";
 import { ContentsDemo, SideLists, Snippets, Trails } from "./demos/wayfinding";
 import { useMatches } from "./useMatches";
@@ -57,6 +58,7 @@ const demos: Record<string, ComponentType> = {
   tooltip: Tooltips,
   dialog: Dialogs,
   list: Lists,
+  table: Tables,
   band: Bands,
   tabs: TabSets,
   opening: Openings,

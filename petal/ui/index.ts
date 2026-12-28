@@ -38,6 +38,7 @@ export { Select } from "./Select";
 export { SideList } from "./SideList";
 export { Skeleton } from "./Skeleton";
 export { Snippet } from "./Snippet";
+export { type Column, Table } from "./Table";
 export { Tabs } from "./Tabs";
 export { Tips } from "./Tips";
 export { Toasts, toast } from "./Toast";

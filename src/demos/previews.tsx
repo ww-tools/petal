@@ -38,6 +38,7 @@ import {
   Skeleton,
   Snippet,
   setLook,
+  Table,
   Tabs,
   Tooltip,
   TopBar,
@@ -264,6 +265,27 @@ function Shopping() {
     >
       {name}
     </List>
+  );
+}
+
+const bought = [
+  { id: "wood", what: "Firewood", amount: "24.00" },
+  { id: "salt", what: "Salt", amount: "1.20" },
+];
+
+function Costs() {
+  return (
+    <Table
+      label="Costs in small"
+      rows={bought}
+      id={(cost) => cost.id}
+      columns={[
+        { id: "what", name: "What", cell: (cost) => cost.what },
+        { id: "amount", name: "Amount", number: true, cell: (cost) => cost.amount },
+      ]}
+      // The tile is narrow, and two short columns fit all the same.
+      stack={14}
+    />
   );
 }
 
@@ -690,6 +712,7 @@ export const previews: Record<string, ComponentType<PreviewProps>> = {
   tips: Chart,
   link: Links,
   list: Shopping,
+  table: Costs,
   fold: Folding,
   band: Diary,
   tabs: TabSet,

@@ -41,6 +41,10 @@ Notes, not orders that outrank a brief.
 - `.button.main:hover` and `.button.bare:hover` outrank a plain state rule and bring a ground made for other words. Try
   a new state hovered, on every kind, by day and by lamplight.
 
+### Table
+- A container query takes no variable, so the stacked look is written per `stack` width in Table.tsx.
+- `overflow-wrap: anywhere` in a table cell lets one long column squeeze the others to a letter or two.
+
 ### Hiding
 - `hidden` does nothing on an element whose class sets `display` (.stack, .across, .button): put it on a plain element
   around it. Test that the text is out of sight, on the page itself: aria-expanded is right all the same.

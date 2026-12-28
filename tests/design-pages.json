@@ -10,6 +10,7 @@
   "/parts/tooltip",
   "/parts/dialog",
   "/parts/list",
+  "/parts/table",
   "/parts/band",
   "/parts/tabs",
   "/parts/opening",
@@ -62,5 +63,6 @@
   "/parts/look?size=largest",
   "/parts/button?size=largest",
   "/parts/list?size=largest&type=clear",
-  "/parts/radios?size=largest&type=round"
+  "/parts/radios?size=largest&type=round",
+  "/parts/table?size=largest&type=clear"
 ]
