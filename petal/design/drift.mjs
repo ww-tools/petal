@@ -1,5 +1,7 @@
+#!/usr/bin/env node
 // Finds what a product keeps of its own instead of using Petal. Run from the product root:
-//   node vendor/petal/design/drift.mjs [--json] [folder or file ...]   (without any: the whole product)
+//   petal-drift [--json] [folder or file ...]   (without any: the whole product)
+// With a copy of Petal instead of the package: node vendor/petal/design/drift.mjs.
 // DESIGN.md, "Left behind", says what is looked for and how to put each right. Only Node, no packages.
 // A finding is dropped only when its line has a comment "petal: <reason>".
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
@@ -45,14 +47,15 @@ function exportedNames() {
         const name = /^\s*(?!type\s)(?:\w+\s+as\s+)?(\w+)\s*$/.exec(part)?.[1];
         if (name) names.add(name);
       }
-    for (const m of text.matchAll(/export\s+\*\s+from\s+["']\.\/([\w-]+)["']/g))
-      for (const ending of [".ts", ".tsx"]) {
+    for (const m of text.matchAll(/export\s+\*\s+from\s+["']\.\/([\w-]+(?:\.js)?)["']/g))
+      for (const ending of [".ts", ".tsx", ""]) {
         const next = join(dirname(file), m[1] + ending);
         if (existsSync(next)) read(next);
       }
     for (const m of text.matchAll(/export\s+(?:async\s+)?(?:function|const|class)\s+(\w+)/g)) names.add(m[1]);
   };
-  read(join(PETAL, "ui/index.ts"));
+  // The installed package has compiled files only.
+  read(["ui/index.ts", "ui/index.js"].map((path) => join(PETAL, path)).find(existsSync));
   return names;
 }
 
@@ -66,17 +69,26 @@ const COMMON = {
   toast: /<\w|createElement|setTimeout|\.push\(/,
 };
 
+/** The fingerprints of the code of the Petal at `petal`, from its sources. The package carries them in parts.json. */
+export function fingerprints(petal) {
+  return walk(petal)
+    .filter((from) => /^ui\/.*\.tsx?$/.test(from) && !from.endsWith(".d.ts") && from !== "ui/index.ts")
+    .sort()
+    .flatMap((from) => {
+      const code = uncomment(readFileSync(join(petal, from), "utf8"), "js", new Set());
+      return codePrints(code).map((unit) => ({ ...unit, from }));
+    });
+}
+
 function library() {
   const files = walk(PETAL).map((path) => join(PETAL, path));
   const classes = new Set();
   const variables = new Set();
-  const prints = [];
+  const carried = join(PETAL, "design/parts.json");
+  const prints = existsSync(carried) ? JSON.parse(readFileSync(carried, "utf8")) : fingerprints(PETAL);
   for (const file of files) {
     const from = relative(PETAL, file).replaceAll("\\", "/");
-    if (/^ui\/.*\.tsx?$/.test(from) && from !== "ui/index.ts") {
-      for (const unit of codePrints(uncomment(readFileSync(file, "utf8"), "js", new Set())))
-        prints.push({ ...unit, from });
-    } else if (from.endsWith(".css")) {
+    if (from.endsWith(".css")) {
       const text = uncomment(readFileSync(file, "utf8"), "css", new Set());
       for (const block of blockPrints(text)) prints.push({ ...block, from });
       // A class is Petal's when it stands on its own somewhere; .main in .button.main does not.
@@ -523,12 +535,24 @@ function oldPaths(kit) {
 
 /* ---------- all of it ---------- */
 
+/** Whether the product has Petal as a package, by its package.json. Its own name does not count. */
+function dependsOnPetal(root) {
+  try {
+    const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+    return ["dependencies", "devDependencies"].some((kind) => manifest[kind]?.petal);
+  } catch {
+    return false;
+  }
+}
+
 /** What the product at `root` keeps of its own, within `folders`: { findings, exceptions }. */
 export function drift(root = process.cwd(), folders = []) {
   root = realpathSync(root);
   const petal = library();
   const { tokens, lists } = readRules();
-  const lib = existsSync(join(root, "vendor/petal")) ? "vendor/petal" : "petal";
+  const installed = dependsOnPetal(root);
+  const copy = existsSync(join(root, "vendor/petal"));
+  const lib = copy && !installed ? "vendor/petal" : "petal";
   const files = walk(root).sort();
   const texts = new Map();
   const read = (path) => {
@@ -560,7 +584,9 @@ export function drift(root = process.cwd(), folders = []) {
     else if (whole && rule !== 0) whole.keys.add(key);
     else findings.set(key, { file, line, rule, what, use });
   };
-  const part = (name) => (name.startsWith("what ") ? name.replace("what ", `what ${lib}/`) : `${name} from ${lib}/ui`);
+  // The package hands out its parts by its own name; a copy, and Petal itself, from the folder ui.
+  const parts = installed ? lib : `${lib}/ui`;
+  const part = (name) => (name.startsWith("what ") ? name.replace("what ", `what ${lib}/`) : `${name} from ${parts}`);
 
   const manifest = files.includes("package.json") ? read("package.json") : "";
   const isKit = (path) => petal.kit.files.find((f) => f.hash === fileHash(join(root, path), path));
@@ -618,7 +644,7 @@ export function drift(root = process.cwd(), folders = []) {
     if (kind === "css") ownStyledParts(code, (at, what, name) => say(3, at, what, part(name)));
 
     // 4
-    if (kind === "css") styleRules(code, petal, lib, say);
+    if (kind === "css") styleRules(code, petal, lib, parts, say);
     const colors = (rule, at, why) => {
       if (rule === "color" && /^(literal|named) color/.test(why))
         say(4, at, why.replace(/\s+/g, " "), `a color variable of ${lib}/tokens.css`);
@@ -643,7 +669,7 @@ export function drift(root = process.cwd(), folders = []) {
               .replace(/[\s:/>]+$/, "")
               .replace("<style", "<style>")
               .replace("<button", "<button>")}`,
-            `${lib}/base.css and its classes, or the parts in ${lib}/ui`,
+            `${lib}/base.css and its classes, or the parts of ${parts}`,
           );
       }
     }
@@ -713,7 +739,7 @@ export function drift(root = process.cwd(), folders = []) {
   }
 
   // 8: the library is there and nothing takes anything from it.
-  if (lib === "vendor/petal") {
+  if (copy || installed) {
     const takes = files.some(
       (f) =>
         !TEST.test(f) &&
@@ -724,7 +750,18 @@ export function drift(root = process.cwd(), folders = []) {
     );
     const where = ["index.html", "package.json"].find((f) => files.includes(f)) ?? files[0];
     if (!takes && where)
-      add(where, 1, 8, "the product has Petal and imports nothing from it", `${lib}/base.css and ${lib}/ui`);
+      add(where, 1, 8, "the product has Petal and imports nothing from it", `${lib}/base.css and ${parts}`);
+  }
+
+  if (copy && installed) {
+    const line = manifest.split("\n").findIndex((l) => /"petal"\s*:/.test(l)) + 1;
+    add(
+      "package.json",
+      line,
+      9,
+      "vendor/petal is left over, though petal is in package.json",
+      "petal, and delete vendor/petal",
+    );
   }
 
   for (const [file, { reason, keys }] of wholes)
@@ -735,7 +772,7 @@ export function drift(root = process.cwd(), folders = []) {
 }
 
 /** Rule 4 in style sheets: Petal's classes, variables, faces and light, set again by the product. */
-function styleRules(code, petal, lib, say) {
+function styleRules(code, petal, lib, parts, say) {
   for (const { selector, at, declarations } of rulesOf(code)) {
     const properties = [...declarations.matchAll(/(?:^|;)\s*([-\w]+)\s*:/g)].map((m) => m[1]);
     for (const one of split(selector, /,/)) {
@@ -762,7 +799,7 @@ function styleRules(code, petal, lib, say) {
   for (const m of code.matchAll(/@font-face\s*\{[^}]*\}/g))
     if (FONT_FAMILY.test(m[0])) say(4, m.index, "its own face for a font Petal brings", `${lib}/base.css`);
   for (const m of code.matchAll(/prefers-color-scheme/g))
-    say(4, m.index, "its own colors by day and night", `followLight from ${lib}/ui and data-light`);
+    say(4, m.index, "its own colors by day and night", `followLight from ${parts} and data-light`);
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

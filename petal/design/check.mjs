@@ -1,6 +1,8 @@
+#!/usr/bin/env node
 // Fails when a file breaks a rule of DESIGN.md that can be read from the source. Run from the product root:
-//   node vendor/petal/design/check.mjs [folder or file ...]   (without any: src, index.html, public)
-// A product's copy of Petal (vendor/petal) is left out, since Petal checks itself.
+//   petal-check [folder or file ...]   (without any: src, index.html, public)
+// With a copy of Petal instead of the package: node vendor/petal/design/check.mjs. Petal itself (vendor/petal or
+// node_modules) is left out, since Petal checks itself.
 // A finding is dropped only when its line has a comment that starts with "design:" and says why.
 import { existsSync, globSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";

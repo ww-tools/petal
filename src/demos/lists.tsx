@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Avatars, Band, Button, Carousel, Empty, Field, List, Opening, Skeleton, Tabs, toast } from "../../petal";
+import { Avatars, Band, Button, Carousel, Empty, Field, List, Opening, Skeleton, Tabs, toast } from "petal";
 import { State, slowly } from "./State";
 
 interface Thing {

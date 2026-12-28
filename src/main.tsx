@@ -1,8 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { applyLook, followLight, Toasts } from "../petal";
+import { applyLook, followLight, Toasts } from "petal";
 import { App } from "./App";
-import "../petal/base.css";
+import "petal/base.css";
 import "./app.css";
 
 // With the light chosen by the switch, the computer's own does not take over on loading.

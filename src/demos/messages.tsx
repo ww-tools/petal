@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Empty, Skeleton, toast } from "../../petal";
+import { Button, Empty, Skeleton, toast } from "petal";
 import { State, slowly } from "./State";
 
 export function Messages() {

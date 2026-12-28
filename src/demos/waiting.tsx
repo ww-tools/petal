@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Empty, Fold, Link, Tips, When, Working } from "../../petal";
+import { Button, Empty, Fold, Link, Tips, When, Working } from "petal";
 import { failing, State, slowly } from "./State";
 
 export function Links() {

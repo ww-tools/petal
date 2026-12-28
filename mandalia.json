@@ -3,7 +3,7 @@
   "shares": "petal",
   "checks": [
     { "name": "format", "run": "biome format ." },
-    { "name": "lint and types", "run": "biome lint . && tsc --noEmit" },
+    { "name": "lint and types", "run": "node tools/package.mjs && biome lint . && tsc --noEmit" },
     { "name": "design rules", "run": "node petal/design/check.mjs petal src index.html" },
     { "name": "nothing kept beside Petal", "run": "node petal/design/drift.mjs" },
     { "name": "tests", "run": "vitest run" },

@@ -6,6 +6,7 @@ Notes for whoever changes or reviews the product, not orders that outrank a brie
 One file per area beside this one (`docs/map/<area>.md`), so that changes made side by side rarely touch the same lines. List them here in the order to walk the whole product, the first visit first.
 
 - [catalogue](catalogue.md)
+- [package](package.md)
 
 ## How to write an entry
 An area file holds a few short entries, each under a heading saying what the person can do, with these four questions:

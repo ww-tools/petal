@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Choices, EditableText, Field, Form, Help, Labeled, Radios, toast } from "../../petal";
+import { Button, Choices, EditableText, Field, Form, Help, Labeled, Radios, toast } from "petal";
 import { failing, State, slowly } from "./State";
 
 const repeats = [

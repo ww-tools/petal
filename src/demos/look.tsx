@@ -1,4 +1,4 @@
-import { Check, type Look, lookChoices, Radios, setLook, useLook } from "../../petal";
+import { Check, type Look, lookChoices, Radios, setLook, useLook } from "petal";
 import { State } from "./State";
 
 /** What the address says goes over what is remembered, so a choice made here takes it out of the address. */

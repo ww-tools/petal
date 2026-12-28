@@ -1,5 +1,5 @@
 import { type FormEvent, type SyntheticEvent, useId, useRef, useState } from "react";
-import { Button, Check, Confirm, Field, Hold, Select, toast, useSaved } from "../../petal";
+import { Button, Check, Confirm, Field, Hold, Select, toast, useSaved } from "petal";
 import { failing, State, slowly } from "./State";
 
 function Like({ label, save }: { label: string; save: (next: boolean) => Promise<unknown> }) {

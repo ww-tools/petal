@@ -1,24 +1,11 @@
-// A product gets petal/ as plain source, in vendor/petal, with react and react-dom and nothing else.
+// A product that has not moved to the package has petal/ as plain source, in vendor/petal, with react and react-dom and nothing else.
 import { spawnSync } from "node:child_process";
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import { build, createLogger } from "vite";
+import { bundle, emptyFolder, install, open, origin, repo } from "./product";
 
-const repo = resolve(import.meta.dirname, "..");
 const petal = join(repo, "petal");
-const origin = "http://product.invalid";
 
 const html = `<!doctype html>
 <html lang="en">
@@ -124,16 +111,6 @@ if (!ui.still()) void ui.move(root, [{ opacity: 0 }, { opacity: 1 }]);
 void ui.morph("grow", () => ui.place(root, document.createElement("div")));
 `;
 
-/** Copies a package of the repo, and what it depends on, as real files. */
-function install(product: string, name: string): void {
-  const to = join(product, "node_modules", name);
-  if (existsSync(to)) return;
-  const from = realpathSync(join(repo, "node_modules", name));
-  cpSync(from, to, { recursive: true, dereference: true });
-  const { dependencies = {} } = JSON.parse(readFileSync(join(from, "package.json"), "utf8"));
-  for (const dependency of Object.keys(dependencies)) install(product, dependency);
-}
-
 /** What in the files of a folder reaches outside it, other than to react and react-dom. */
 function outside(folder: string): string[] {
   const found: string[] = [];
@@ -149,7 +126,8 @@ function outside(folder: string): string[] {
     const path = join(entry.parentPath, entry.name);
     const file = relative(folder, path).replaceAll(sep, "/");
     const type = extname(file);
-    if (type === ".md" || type === ".woff2" || entry.name.startsWith("LICENSE")) continue;
+    // The package's manifest names no file but Petal's own; tests/package.spec.ts is about it.
+    if (type === ".md" || type === ".woff2" || entry.name.startsWith("LICENSE") || file === "package.json") continue;
     // A new kind of file, or a link, has to be thought about before it passes.
     if (!entry.isFile() || !/^\.(tsx?|mjs|css)$/.test(type)) {
       found.push(`${file}: not a kind of file that is read here`);
@@ -173,50 +151,8 @@ function outside(folder: string): string[] {
   return found;
 }
 
-/** Builds the product with nothing of the repo's own settings. Anything doubtful fails it. */
-async function bundle(product: string): Promise<void> {
-  const logger = createLogger("silent");
-  const warnings: string[] = [];
-  logger.warn = logger.warnOnce = (message) => void warnings.push(message);
-  await build({
-    configFile: false,
-    root: product,
-    envDir: false,
-    publicDir: false,
-    logLevel: "silent",
-    customLogger: logger,
-    css: { postcss: {} },
-    // So that every font is a file of its own, to be seen asked for.
-    build: { assetsInlineLimit: 0 },
-    plugins: [
-      {
-        name: "nothing-from-outside",
-        // A folder above the temporary one could have a node_modules too.
-        buildEnd() {
-          for (const id of this.getModuleIds()) {
-            if (id.startsWith("\0") || id.startsWith("vite/")) continue;
-            if (!id.startsWith(`${product}/`)) this.error(`${id} is not part of the product`);
-          }
-        },
-      },
-    ],
-  });
-  expect(warnings).toEqual([]);
-}
-
 async function look(page: Page, dist: string): Promise<void> {
-  const errors: string[] = [];
-  const asked: string[] = [];
-  page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("request", (request) => asked.push(request.url()));
-  await page.context().route("**/*", (route) => {
-    const url = new URL(route.request().url());
-    if (url.origin !== origin) return route.abort();
-    const path = join(dist, url.pathname === "/" ? "index.html" : url.pathname);
-    return existsSync(path) ? route.fulfill({ path }) : route.fulfill({ status: 404 });
-  });
-  await page.goto(`${origin}/`);
+  const { errors, asked } = await open(page, dist);
 
   await page.getByRole("button", { name: "Add expense" }).click();
   await expect(page.locator(".toast").getByText("Expense added")).toBeVisible();
@@ -242,9 +178,8 @@ async function look(page: Page, dist: string): Promise<void> {
 test("the shared folder stands alone", async ({ page }) => {
   expect(outside(petal)).toEqual([]);
 
-  const product = realpathSync(mkdtempSync(join(tmpdir(), "petal-alone-")));
+  const product = emptyFolder();
   try {
-    expect(relative(repo, product).startsWith("..")).toBe(true);
     cpSync(petal, join(product, "vendor/petal"), { recursive: true });
     for (const name of ["react", "react-dom"]) install(product, name);
     mkdirSync(join(product, "src"));
