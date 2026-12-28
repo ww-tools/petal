@@ -413,7 +413,8 @@ setLook({ colors: "sage" });`,
     details: [grows],
   },
   snippet: {
-    code: `<Snippet code={code} />`,
+    code: `// "Copy" calls copyText(code), which works over plain http too.
+<Snippet code={code} />`,
     details: [],
   },
 };

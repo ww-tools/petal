@@ -61,6 +61,8 @@ function App() {
   const [liked, like] = ui.useSaved(false, async () => {});
   const look = ui.useLook();
   const { setLook } = ui;
+  const copyText = ui.copyText;
+  const copy = () => copyText("2");
   return (
     <main className="page stack">
       <ui.TopBar name="Expenses" />
@@ -105,6 +107,7 @@ function App() {
         <ui.Trail name="Summer" go={nothing} />
         <ui.Contents label="Places" items={[{ id: "a", name: "A" }, { id: "b", name: "B" }]} />
         <ui.Snippet code="1 + 1" />
+        <ui.Button onPress={copy}>Copy the total</ui.Button>
         <ui.Tooltip text="Opens the help"><ui.Button onPress={nothing}>Help</ui.Button></ui.Tooltip>
       </ui.Entrance>
       <ui.Toasts />

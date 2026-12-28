@@ -1,5 +1,5 @@
 import { type FormEvent, useRef, useState } from "react";
-import { Button, Dialog, Field, Menu, Tooltip, toast } from "../../petal";
+import { Button, Dialog, Field, Menu, Snippet, Tooltip, toast } from "../../petal";
 import { State } from "./State";
 
 const say = (text: string) => () => toast(text);
@@ -74,7 +74,7 @@ export function Tooltips() {
   );
 }
 
-type Open = "question" | "form" | "long" | "saving";
+type Open = "question" | "form" | "long" | "saving" | "copy";
 
 export function Dialogs() {
   // Kept in the address by name only, so that a test can open each one.
@@ -125,6 +125,9 @@ export function Dialogs() {
       <State name="Held while saving" note="While it saves, about three seconds, Escape does not close it.">
         <Button onPress={() => setOpen("saving")}>Add expense</Button>
       </State>
+      <State name="Copying from it">
+        <Button onPress={() => setOpen("copy")}>Invite someone</Button>
+      </State>
       <Dialog title="Leave this group?" open={open === "question"} onClose={close}>
         <p>You can join again with a new invitation.</p>
         <div className="across">
@@ -165,6 +168,13 @@ export function Dialogs() {
         ))}
         <div className="across">
           <Button onPress={close}>Close the rules</Button>
+        </div>
+      </Dialog>
+      <Dialog title="Invite someone" open={open === "copy"} onClose={close}>
+        <p>Send them these words.</p>
+        <Snippet label="Copy the invitation" code={"Group: The house by the lake\nInvitation code: LAKE-4821"} />
+        <div className="across">
+          <Button onPress={close}>Done</Button>
         </div>
       </Dialog>
       <Dialog title="New expense" open={open === "saving"} onClose={close} held={saving} first={amountField}>

@@ -93,3 +93,9 @@
 - How does the person get to it? "PageHead" in the list, under "Page".
 - How to try it with Playwright? Open `/parts/page-head` at 1024: "214 cards" stands on the line of the heading "Cards", "Add card" at the far side. See tests/page-head.spec.ts.
 - What easily goes wrong? The note becoming part of the heading's name; a long note pushing the actions down instead of going under the title; a long word in either pushing the page sideways; an empty note leaving a box, or 0 left out.
+
+## Copy a piece of code
+- What is there? On Snippet, code with "Copy"; on Dialog, "Invite someone" opens a dialog with the same. It says "Copied".
+- How does the person get to it? "Snippet" in the list of parts, under "Page"; by address `/parts/dialog?open=copy`.
+- How to try it with Playwright? Open `/parts/snippet`, press "Copy the form", paste into a field: the three lines shown. See tests/copy.spec.ts, which also takes `navigator.clipboard` away, as over plain http.
+- What easily goes wrong? Copying inside a modal dialog, where the rest of the page is inert; anything awaited before the old way, which then is refused; the focus or a selection lost.

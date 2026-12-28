@@ -189,4 +189,4 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
 export const entries: readonly Entry[] = groups.flatMap((group) => group.entries);
 
 /** Exports of petal/ui that show nothing, so they have no page of their own. */
-export const helpers: readonly string[] = ["followLight", "shine", "move", "morph", "still", "place"];
+export const helpers: readonly string[] = ["followLight", "shine", "move", "morph", "still", "place", "copyText"];

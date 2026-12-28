@@ -9,6 +9,7 @@ export { Choices } from "./Choices";
 export { Confirm } from "./Confirm";
 export { Contents } from "./Contents";
 export { Count } from "./Count";
+export { copyText } from "./copyText";
 export { Dialog } from "./Dialog";
 export { EditableText } from "./EditableText";
 export { Empty } from "./Empty";

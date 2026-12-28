@@ -92,6 +92,12 @@ export function Snippets() {
       <State name="Working">
         <Snippet code={'<Check label="Paid" checked={paid} />'} />
       </State>
+      <State name="Several lines">
+        <Snippet
+          label="Copy the form"
+          code={'<Form send="Save" onSend={save}>\n  <Field label="Name" value={name} />\n</Form>'}
+        />
+      </State>
       <State name="Long words">
         <div className="narrow">
           <Snippet
