@@ -58,6 +58,8 @@ function App() {
           <Button key={n} current={page === n && "page"} onPress={() => setPage(n)}>Page {n}</Button>
         ))}
         <Button kind="main" current onPress={() => {}}>Main and current</Button>
+        <Button kind="main" pressed onPress={() => {}}>Main and pressed</Button>
+        <Button kind="bare" current onPress={() => {}}>Bare and current</Button>
       </div>
       <Button
         ref={opener}
@@ -127,9 +129,22 @@ test("a button says that it is the current one or unfolds something", async ({ p
   await expect(one).toHaveAttribute("aria-current", "page");
   await expect(two).not.toHaveAttribute("aria-current");
   await expect(button(page, "Main and current")).toHaveAttribute("aria-current", "true");
-  // The words of a current main button are not left light on its pale ground.
-  const color = (name: string) => button(page, name).evaluate((e) => getComputedStyle(e).color);
-  expect(await color("Main and current")).toBe(await color("Plain"));
+  // A current or pressed button of any kind keeps its own ground and words, also while pointed at.
+  const colors = (name: string) =>
+    button(page, name).evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]);
+  // No fading, so that a color is read as it ends up.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const light of ["day", "lamplight"]) {
+    await page.evaluate((value) => document.documentElement.setAttribute("data-light", value), light);
+    await page.mouse.move(0, 0);
+    const marked = await colors("Page 1");
+    for (const name of ["Page 1", "Main and current", "Main and pressed", "Bare and current"]) {
+      expect(await colors(name), `${name}, ${light}`).toEqual(marked);
+      await button(page, name).hover();
+      expect(await colors(name), `${name} hovered, ${light}`).toEqual(marked);
+      await page.mouse.move(0, 0);
+    }
+  }
   const widths = async () => [(await one.boundingBox())?.width, (await two.boundingBox())?.width];
   const before = await widths();
   await two.click();

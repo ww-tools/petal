@@ -62,7 +62,9 @@
 
 /* The pressed one, and the current one of a set. Marked without bold words, which are wider: a line tells it from one
    that is only pointed at, which has the same ground. A border, so that forced colors keep it. */
-.button:is([aria-pressed="true"], [aria-current]) {
+.button:is([aria-pressed="true"], [aria-current]),
+/* Also while pointed at: a main or bare button has a hover ground of its own, made for other words. */
+.button:is([aria-pressed="true"], [aria-current]):is(.main, .bare):hover {
   position: relative;
   background: var(--tab);
   color: var(--ink);
