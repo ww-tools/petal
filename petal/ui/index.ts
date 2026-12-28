@@ -26,6 +26,7 @@ export { type Action, List } from "./List";
 export { followLight, type Light, shine } from "./light";
 export { applyLook, type Look, lookChoices, setLook, useLook } from "./look";
 export { Menu, type MenuItem } from "./Menu";
+export { Meter } from "./Meter";
 export { morph, move, still } from "./motion";
 export { Opening } from "./Opening";
 export { PageHead } from "./PageHead";

@@ -84,6 +84,7 @@ function App() {
         <ui.Button onPress={nothing}><ui.IconSwap swapped={false} icons={["▶", "■"]} names={["Play", "Stop"]} /></ui.Button>
         <ui.List label="Expenses" items={rows} id={id} name={name} onReorder={nothing}>{(row) => row.name}</ui.List>
         <ui.Menu name="Sort" label="Sort" items={[{ name: "By name", act: nothing }]} />
+        <ui.Meter label="Share paid" value={0.5} />
         <ui.Opening name="open" label="Trips" items={rows} id={id} title={name} card={name} page={name} />
         <ui.Reveal result="Balanced" checking="Checking" />
         <ui.Rolling value={12} />

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Count, IconSwap, Reveal, Rolling, toast } from "petal";
+import { Button, Count, IconSwap, Meter, Reveal, Rolling, toast } from "petal";
 import { State, slowly } from "./State";
 
 const money = (value: number): string => `€ ${value.toLocaleString("en", { minimumFractionDigits: 2 })}`;
@@ -55,6 +55,53 @@ export function Counts() {
         <p>
           Photos from the summer at the house by the lake <Count value={12480} label="photos" />
         </p>
+      </State>
+    </>
+  );
+}
+
+const weeks = [0.54, 0.31, 0.72];
+
+export function Meters() {
+  const [turn, setTurn] = useState(0);
+  return (
+    <>
+      <State name="Working">
+        <div className="stack">
+          <Meter label="Games won" value={0.54} named />
+          <Meter label="Games with the red deck" value={0.31} named />
+          <Meter label="Games that ran to the last card" value={0.08} named />
+        </div>
+      </State>
+      <State name="None and all">
+        <div className="stack">
+          <Meter label="None" value={0} named />
+          <Meter label="Nearly none" value={0.002} named />
+          <Meter label="Nearly all" value={0.998} named />
+          <Meter label="All" value={1} named />
+        </div>
+      </State>
+      <State name="Changes">
+        <div className="stack">
+          <Meter label="Games won this week" value={weeks[turn % weeks.length] ?? 0} named />
+          <div>
+            <Button onPress={() => setTurn((n) => n + 1)}>Play another week</Button>
+          </div>
+        </div>
+      </State>
+      <State name="Unknown" note="A share that is not a number.">
+        <Meter label="Games won in July" value={Number.NaN} named />
+      </State>
+      <State name="Long words">
+        <div className="stack">
+          <Meter
+            label="Games won with the deck that was put together at the house by the lake last summer"
+            value={0.602}
+            words={() => "1,204 of 2,000 games"}
+            named
+          />
+          <Meter label="Donaudampfschifffahrtsgesellschaftskapitänsspiele" value={0.4} named />
+        </div>
       </State>
     </>
   );

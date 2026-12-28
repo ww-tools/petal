@@ -105,3 +105,9 @@
 - How does the person get to it? "Table" in the list of parts, under "Lists".
 - How to try it with Playwright? Open `/parts/table` at 1440: under "Working" the four column heads stand side by side, under "In a narrow box" they are out of sight. Press "Add costs": the rows show. See tests/table.spec.ts.
 - What easily goes wrong? The box, not the window, decides, so look between 1100 and 1300 too, where the column beside the states takes room. Stacked, a screen reader must still find a table. A long word squeezing a short column; a long column name, number or many columns making the page scroll sideways (change the text of a head or an amount at 640 wide); a table in a box sized by its content, which gets no width.
+
+## Read a share beside its number
+- What is there? On Meter, lines with their number: "Working" (three shares), "None and all" (0 %, under 1 %, 99 %, 100 %), "Changes" ("Play another week"), "Unknown" (an empty line, "unknown") and "Long words".
+- How does the person get to it? "Meter" in the list of parts, under "Numbers and movement".
+- How to try it with Playwright? Open `/parts/meter`, press "Play another week": the meter "Games won this week" says "31 %" (with a no-break space). See tests/meter.spec.ts and unit/meter.test.ts.
+- What easily goes wrong? Lines ending apart because one number is wider than its space; a table column that gives the line no width (a table asks the content how wide to be); not a number drawn as NaN; the filled part gone in forced colors.

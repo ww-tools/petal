@@ -46,6 +46,9 @@ Notes, not orders that outrank a brief.
 - Only `overflow-wrap: anywhere` keeps a table inside its box (`break-word` lets it grow), and it lets one long column
   squeeze the others: hence the floors in table.css, capped by the box. Try long words in heads and numbers too.
 
+### Unit tests
+- `import from "petal"` fails for a part with CSS ("Unknown file extension"): import its file in petal/ui.
+
 ### Hiding
 - `hidden` does nothing on an element whose class sets `display` (.stack, .across, .button): put it on a plain element
   around it. Test that the text is out of sight, on the page itself: aria-expanded is right all the same.
