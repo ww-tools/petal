@@ -48,3 +48,5 @@ Notes, not orders that outrank a brief.
 - What a test must prove goes in no file named like a test (`*.spec.ts`, `*.test.ts`): mandalia keeps those when it
   takes a change out to see the new test fail. So designTests is in `petal/design/screens.ts`.
 - Only the browser knows `product.localhost`: Playwright's `request` fails there with EAI_AGAIN, so fetch from the page.
+- tests/parts.spec.ts compares where buttons of /parts/button are on screen: a state added above theirs makes the click
+  scroll and fails it. Add new states after them.

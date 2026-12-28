@@ -69,3 +69,15 @@
 - How does the person get to it? "Fold" in the list of parts, under "Lists".
 - How to try it with Playwright? Open `/parts/fold`, press "Remove Firewood" in "Saved at once": the row closes, then leaves. See tests/fold.spec.ts, which also tries an owner of its own (quick refusal, leaving the page meanwhile).
 - What easily goes wrong? A row taken out before it has closed (the rows below jump): `onRemove` only saves, `onGone` takes out. A removed row staying in the data when the Fold goes meanwhile; a second save from a second press; the focus lost; less movement and "Keep everything still", where nothing is waited for.
+
+## Say which button is current or what it unfolds
+- What is there? On Button: "The current one" (three small pages and two boxes of a form, one of each current), "Unfolds something" (text under the button, with "Close" that gives the focus back) and "A picture above its name" (a made-up signature).
+- How does the person get to it? "Button" in the list, then the name in "States".
+- How to try it with Playwright? Open `/parts/button`, press "Page 2": it has `aria-current="page"` and no width changes. Press "Show who paid", then "Close": the focus is on "Show who paid". See tests/passed-on.spec.ts.
+- What easily goes wrong? The mark widening the button; a current main button losing contrast; a picture or long words wider than their box; the picture showing under the time of a busy button.
+
+## Type with an example, number keys or a document's font
+- What is there? On Field: "With an example", "Number keyboard" and "Text of a document" (another font, right to left, and a line saying where the cursor is).
+- How does the person get to it? "Field" in the list, then the name in "States".
+- How to try it with Playwright? Open `/parts/field`, click in "Text in the letter", press End: the line says where the cursor is.
+- What easily goes wrong? An example too long for one line is cut at large sizes (keep it short there); a wrong entry must still shake with `ref` given.

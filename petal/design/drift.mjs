@@ -188,10 +188,11 @@ function plainElements(code, report) {
     const name = /^<([a-z0-9]+)/.exec(code.slice(tag.at))?.[1];
     const role = value(tag, "role");
     const say = (what, part) => report(tag.at, what, part);
-    // What Petal's Button cannot do has no part: opening something, following the pointer.
+    // What Petal's Button cannot do has no part: opening a popup, following the pointer. Of the keys it passes on
+    // onKeyDown only.
     const beyondButton = () =>
-      has(tag, /^(aria-expanded|aria-haspopup|aria-controls|ref|popovertarget|popoverTarget|draggable)$/) ||
-      has(tag, /^on(Pointer|Key|Mouse|Touch|Drag|pointer|key|mouse|touch|drag)/);
+      has(tag, /^(aria-haspopup|popovertarget|popoverTarget|draggable)$/) ||
+      has(tag, /^on(Pointer|Mouse|Touch|Drag|pointer|mouse|touch|drag|[Kk]ey([Uu]p|[Pp]ress))/);
     if (role && ROLES[role]) say(`an element with role ${role}, made here`, ROLES[role]);
     else if (role) continue;
     else if (name === "button") {
@@ -203,12 +204,14 @@ function plainElements(code, report) {
     } else if (name === "select") {
       if (!has(tag, /^(multiple|ref)$/)) say("a plain <select>", "Select");
     } else if (name === "textarea") {
-      if (!has(tag, /^(readonly|readOnly|ref)$/)) say("a plain <textarea>", "Field with long");
+      if (!has(tag, /^(readonly|readOnly)$/)) say("a plain <textarea>", "Field with long");
     } else if (name === "input") {
       const type = tag.attributes.type ? value(tag, "type") : "text";
-      if (has(tag, /^(readonly|readOnly|ref|list|multiple)$/)) continue;
-      if (type === "checkbox") say("a plain tick box", "Check");
-      else if (/^(text|number|date|email|password|search)$/.test(type)) say(`a plain ${type} <input>`, "Field");
+      if (has(tag, /^(readonly|readOnly|list|multiple)$/)) continue;
+      // Check gives no ref; Field and Button do.
+      if (type === "checkbox") {
+        if (!has(tag, /^ref$/)) say("a plain tick box", "Check");
+      } else if (/^(text|number|date|email|password|search)$/.test(type)) say(`a plain ${type} <input>`, "Field");
       else if (type === "button") say("a plain <input> button", "Button");
       // Its value is only its words, unless a name sends it along.
       else if (type === "submit" && !beyondButton() && !has(tag, /^name$/) && !has(tag, OWN_SENDING))

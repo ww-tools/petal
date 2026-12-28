@@ -13,6 +13,23 @@ export const about: Record<string, About> = {
   button: {
     code: `<Button onPress={save}>
   Save
+</Button>
+
+<Button
+  current={page === 1 && "page"}
+  picture={<img src={small} alt="" />}
+  onPress={() => show(1)}
+>
+  Page 1
+</Button>
+
+<Button
+  ref={opener}
+  expanded={open}
+  controls="more"
+  onPress={() => setOpen(!open)}
+>
+  Show more
 </Button>`,
     details: ["A like shows at once, and is undone with a message if saving fails."],
   },
@@ -30,6 +47,8 @@ export const about: Record<string, About> = {
   value={email}
   onChange={setEmail}
   error={wrong}
+  placeholder="Such as anna@example.org"
+  inputMode="email"
 />`,
     details: ["A wrong entry shakes once and says why."],
   },
