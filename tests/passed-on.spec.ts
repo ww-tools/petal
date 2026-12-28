@@ -243,3 +243,36 @@ test("a field passes on example, keyboard, keys, cursor, direction and font", as
   await button(page, "Add lines").click();
   await expect(page.getByLabel("New Lines", { exact: true })).toBeFocused();
 });
+
+test("on the page of Button, what a button unfolds is out of sight until it is pressed", async ({ page }) => {
+  await page.goto("/parts/button");
+  for (const [name, words] of [
+    ["Show who paid", "Anna paid for the firewood, Bo for the boat."],
+    ["Show everything that was agreed about the house, the boat and the firewood", "We share the firewood equally."],
+  ] as const) {
+    const opener = button(page, name);
+    const unfolded = page.locator(`[id="${await opener.getAttribute("aria-controls")}"]`);
+    const text = page.getByText(words, { exact: true });
+    const closed = async () => {
+      await expect(opener).toHaveAttribute("aria-expanded", "false");
+      await expect(unfolded).toBeHidden();
+      await expect(text).toBeHidden();
+    };
+    const opened = async () => {
+      await expect(opener).toHaveAttribute("aria-expanded", "true");
+      await expect(unfolded).toContainText(words);
+      await expect(text).toBeVisible();
+    };
+    await closed();
+    await opener.click();
+    await opened();
+    await unfolded.getByRole("button", { name: "Close" }).click();
+    await closed();
+    await expect(opener).toBeFocused();
+    // Its own button closes it too.
+    await opener.click();
+    await opened();
+    await opener.click();
+    await closed();
+  }
+});

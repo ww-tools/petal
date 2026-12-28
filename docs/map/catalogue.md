@@ -73,8 +73,8 @@
 ## Say which button is current or what it unfolds
 - What is there? On Button: "The current one" (three small pages and two boxes of a form, one of each current), "Unfolds something" (text under the button, with "Close" that gives the focus back) and "A picture above its name" (a made-up signature).
 - How does the person get to it? "Button" in the list, then the name in "States".
-- How to try it with Playwright? Open `/parts/button`, press "Page 2": it has `aria-current="page"` and no width changes. Press "Show who paid", then "Close": the focus is on "Show who paid". See tests/passed-on.spec.ts.
-- What easily goes wrong? The mark widening the button; a current main button losing contrast; a picture or long words wider than their box; the picture showing under the time of a busy button.
+- How to try it with Playwright? Open `/parts/button`, press "Page 2": it has `aria-current="page"` and no width changes. Press "Show who paid": "Anna paid for the firewood, Bo for the boat." shows, which was out of sight. Press "Close": it is gone and the focus is on "Show who paid". See tests/passed-on.spec.ts.
+- What easily goes wrong? The unfolded text in sight while the button says it is closed; the mark widening the button; a current main button losing contrast; a picture or long words wider than their box; the picture showing under the time of a busy button.
 
 ## Type with an example, number keys or a document's font
 - What is there? On Field: "With an example", "Number keyboard" and "Text of a document" (another font, right to left, and a line saying where the cursor is).
