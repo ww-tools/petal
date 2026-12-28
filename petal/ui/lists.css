@@ -6,7 +6,7 @@
   overflow-x: auto;
   border-bottom: var(--light-rule);
 }
-.tabs button {
+.tabs :is(button, a) {
   position: relative;
   flex: none;
   min-height: var(--control);
@@ -17,20 +17,29 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.tabs button[aria-selected="false"]:hover {
+.tabs a {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+.tabs button[aria-selected="false"]:hover,
+.tabs a:not([aria-current]):hover {
   background: var(--tab-hover);
 }
-.tabs button[aria-selected="true"] {
+.tabs button[aria-selected="true"],
+.tabs a[aria-current="page"] {
   background: var(--tab);
 }
 /* Forced colors drop every ground, the highlight's too. */
 @media (forced-colors: active) {
-  .tabs button[aria-selected="true"] {
+  .tabs button[aria-selected="true"],
+  .tabs a[aria-current="page"] {
     text-decoration: underline;
   }
 }
 /* The highlight that slides. Until script has placed it, the chosen tab is coloured by itself. */
-.tabs.marked button[aria-selected="true"] {
+.tabs.marked button[aria-selected="true"],
+.tabs.marked a[aria-current="page"] {
   background: none;
 }
 .tab-mark {
@@ -41,7 +50,7 @@
   background: var(--tab);
   pointer-events: none;
 }
-.tabs button:focus-visible {
+.tabs :is(button, a):focus-visible {
   outline-offset: -2px;
 }
 

@@ -86,7 +86,13 @@
 - What is there? On Tabs: "Working" (the open tab is in the address), "Long words" (the strip scrolls), "A picture above" (a jug over Small, Medium and Large; opens on Medium, not in the address) and "Keeps what was typed" (a field under Bread and under Drinks).
 - How does the person get to it? "Tabs" in the list of parts.
 - How to try it with Playwright? Open `/parts/tabs`, press the tab "Large": the image "A large jug" shows and the address stays. Type in "Which bread", press "Drinks", then "Bread": the words are there. Home and End on a tab go to the first and last. See tests/tabs.spec.ts.
-- What easily goes wrong? A reload keeps the tab only where it has a name, and never what was typed; a hidden panel in sight or reached by Tab; the highlight of a tab that is open at first and lies past the edge of the strip; Home or End taken with Ctrl, Alt, Shift or Cmd.
+- What easily goes wrong? A reload keeps the tab only where it has a name, and never what was typed; a hidden panel in sight or reached by Tab; the highlight of a tab that is open at first and lies past the edge of the strip; an arrow, Home or End taken with Ctrl, Alt, Shift or Cmd (Alt or Cmd with an arrow is the browser's back and forward).
+
+## Go between views that have their own addresses
+- What is there? On Tabs: "Links to views" (Rooms, People, Money) and "Links with long words" (the strip scrolls; the current link is in sight). They are LinkTabs: links in a navigation that look like tabs.
+- How does the person get to it? "Tabs" in the list of parts, then the name in "States".
+- How to try it with Playwright? Open `/parts/tabs`, press the link "People": the address ends in `?view=people`, it has `aria-current="page"` and the highlight is under it. The browser's back returns to "Rooms". See tests/tabs.spec.ts.
+- What easily goes wrong? Back, forward and reload marking another link than the address says; no link current (no highlight may stay); a new tab (Ctrl or Cmd); the current link past the edge on a phone; a width changing with the current one.
 
 ## Read a page's name and the note beside it
 - What is there? On PageHead: "Name only", "With actions", "Long words", "With a note" (Cards, 214 cards, "Add card") and "Long title and note".

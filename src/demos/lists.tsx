@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Avatars, Band, Button, Carousel, Empty, Field, List, Opening, Skeleton, Tabs, toast } from "petal";
+import { Avatars, Band, Button, Carousel, Empty, Field, LinkTabs, List, Opening, Skeleton, Tabs, toast } from "petal";
 import { State, slowly } from "./State";
 
 interface Thing {
@@ -163,6 +163,36 @@ function Wish({ label }: { label: string }) {
   return <Field label={label} value={words} onChange={setWords} />;
 }
 
+interface ViewsProps {
+  label: string;
+  /** What the view is called in the address. */
+  name: string;
+  views: Record<string, string>;
+  initial?: string;
+}
+
+/** Links to views of this page, which the address tells apart. Back and forward draw the whole catalogue anew. */
+function Views({ label, name, views, initial }: ViewsProps) {
+  const [, setTurn] = useState(0);
+  const address = new URL(location.href);
+  const open = address.searchParams.get(name) ?? initial ?? Object.keys(views)[0];
+  const to = (key: string): string => {
+    address.searchParams.set(name, key);
+    return `${address.pathname}${address.search}`;
+  };
+  return (
+    <LinkTabs
+      label={label}
+      tabs={Object.entries(views).map(([key, words]) => ({ href: to(key), name: words, current: key === open }))}
+      go={(next) => {
+        const same = new URL(next, location.href).href === location.href;
+        history[same ? "replaceState" : "pushState"](history.state, "", next);
+        setTurn((turn) => turn + 1);
+      }}
+    />
+  );
+}
+
 export function TabSets() {
   return (
     <>
@@ -198,6 +228,23 @@ export function TabSets() {
         <Tabs words={{ bread: "Bread", drinks: "Drinks" }} keep>
           {(open) => <Wish label={{ bread: "Which bread", drinks: "Which drinks" }[open]} />}
         </Tabs>
+      </State>
+      <State name="Links to views" note="Each view has its own address, so the back button returns to the one before.">
+        <Views label="House" name="view" views={{ rooms: "Rooms", people: "People", money: "Money" }} />
+      </State>
+      <State name="Links with long words" note="The current one is brought into sight.">
+        <div className="narrow">
+          <Views
+            label="Around the house"
+            name="chore"
+            initial="mend"
+            views={{
+              buy: "Everything we still have to buy",
+              sleep: "Who sleeps in which room",
+              mend: "What broke and who will mend it",
+            }}
+          />
+        </div>
       </State>
     </>
   );

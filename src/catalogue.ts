@@ -70,7 +70,12 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
       { slug: "table", title: "Table", parts: ["Table"], use: "For things compared by column." },
       { slug: "fold", title: "Fold", parts: ["Fold"], use: "For a row that goes while its removal is saved." },
       { slug: "band", title: "Band", parts: ["Band"], use: "For a long list that scrolls within its own height." },
-      { slug: "tabs", title: "Tabs", parts: ["Tabs"], use: "For parts of one page, shown one at a time." },
+      {
+        slug: "tabs",
+        title: "Tabs",
+        parts: ["Tabs", "LinkTabs"],
+        use: "For parts of one page, shown one at a time, and for views with addresses of their own.",
+      },
       {
         slug: "opening",
         title: "Opening",
