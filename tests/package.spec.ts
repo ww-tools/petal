@@ -106,7 +106,9 @@ createRoot(document.getElementById("root") as HTMLElement).render(
     // The product's compiler reads the types that come with the package.
     "src/types.d.ts": 'declare module "*.css";\n',
   });
-  npmInstall(product, first);
+  // The packed file lies in the product, as DESIGN.md says.
+  cpSync(first, join(product, `petal-${version}.tgz`));
+  npmInstall(product, `./petal-${version}.tgz`);
   // React is the product's own, not one that came with Petal.
   expect(existsSync(join(product, "node_modules/petal/node_modules"))).toBe(false);
 
@@ -323,7 +325,7 @@ test("The packed file holds only what is meant to be shared.", () => {
     for (const path of [repo, `${homedir()}/`, into, "node_modules/.petal"]) expect(text, file).not.toContain(path);
   }
   const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-  expect(manifest).toMatchObject({ name: "petal", version, sideEffects: ["**/*.css"] });
+  expect(manifest).toMatchObject({ name: "petal", version, private: true, sideEffects: ["**/*.css"] });
   expect(Object.keys(manifest.peerDependencies)).toEqual(["react", "react-dom"]);
   expect(manifest.dependencies).toBeUndefined();
 });

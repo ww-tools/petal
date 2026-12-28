@@ -1,6 +1,7 @@
 {
   "name": "petal",
   "description": "The shared parts, colors, fonts and design rules of mandalia and everything made with it.",
+  "private": true,
   "type": "module",
   "sideEffects": [
     "**/*.css"

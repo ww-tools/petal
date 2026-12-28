@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // Moves a product from its copy in vendor/petal to the package. Run from the product root:
 //   petal-move <version | petal-<version>.tgz | file:...>
+// A product keeps the packed file beside its package.json; a version names that file, never one from a registry.
+// Run with a newer file, it updates a product that has moved, and removes the older files from the product root.
 // It changes what it can tell for sure and lists the rest. Running it again changes nothing. Only Node, no packages.
 // It does not run npm: package-lock.json and node_modules are up to whoever runs it.
 import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const PETAL = join(fileURLToPath(import.meta.url), "..");
@@ -21,6 +23,8 @@ const SPECIFIER =
   /(\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|\bmock\s*\(\s*|@import\s+(?:url\(\s*)?)(["'`])([^"'`\n]+)\2/g;
 const COMMAND = /\bnode\s+(?:\.\/)?vendor\/petal\/design\/(check|drift)\.mjs/g;
 const PATH = /((?:\.{1,2}\/|\/)*)(?<![\w-])vendor\/petal(?![\w.-])(\/[\w./-]*)?/g;
+/** The name `npm run pack` gives the file of a version. */
+const PACKED = /^petal-(\d+\.\d+\.\d+(?:-[\w.]+)?)\.tgz$/;
 const PIECES = /(["'])vendor\1(\s*,\s*)(["'])petal\3/g;
 const LEFT = /vendor\/petal(?![\w-])|["']vendor["']\s*,\s*["']petal["']/;
 
@@ -122,12 +126,45 @@ function unlisted(text) {
   return text.replace(new RegExp(`\\s*${list.source},`), "").replace(new RegExp(`,\\s*${list.source}`), "");
 }
 
-/** Where the version points: as given, or a packed file as seen from the product. */
+const isFile = (path) => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
+
+/** What package.json is to say: `file:` and the packed file, as seen from the product. */
 function wanted(root, given) {
-  if (/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(given) || given.startsWith("file:")) return given;
-  if (given.endsWith(".tgz") && existsSync(resolve(root, given)))
+  if (given.startsWith("file:")) return given;
+  if (/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(given)) {
+    const name = `petal-${given}.tgz`;
+    if (isFile(join(root, name))) return `file:${name}`;
+    throw new Error(
+      `There is no ${name} here. Put it in ${root}, beside package.json, and run this again. Petal's "npm run pack" makes it.`,
+    );
+  }
+  if (given.endsWith(".tgz") && isFile(resolve(root, given)))
     return `file:${relative(root, realpathSync(resolve(root, given))).replaceAll("\\", "/")}`;
   throw new Error(`"${given}" is no version and no packed file that is here`);
+}
+
+/** Which of two versions comes first: negative when `a` does. 1.0.0-rc.1 comes before 1.0.0. */
+function compare(a, b) {
+  const [first, second] = [a, b].map((version) => version.split(/-(.*)/));
+  const order = (x, y) => x.localeCompare(y, "en", { numeric: true });
+  return order(first[0], second[0]) || Number(!first[1]) - Number(!second[1]) || order(first[1] ?? "", second[1] ?? "");
+}
+
+/** The packed files in the product root: those older than the one now named, and those newer. */
+function others(root, spec) {
+  const path = resolve(root, spec.slice("file:".length));
+  const named = PACKED.exec(basename(path))?.[1];
+  const older = [];
+  const newer = [];
+  // Only beside a file that is there and is the product's own: else the last one it has could go.
+  if (named && isFile(path) && !relative(root, path).startsWith(".."))
+    for (const entry of readdirSync(root, { withFileTypes: true })) {
+      const version = PACKED.exec(entry.name)?.[1];
+      if (!version || !entry.isFile() || join(root, entry.name) === path) continue;
+      const order = compare(version, named);
+      if (order) (order < 0 ? older : newer).push(entry.name);
+    }
+  return { older: older.sort(), newer: newer.sort() };
 }
 
 /** Moves the product at `root` and returns { changed: paths, left: what is still to be done by hand }. */
@@ -140,6 +177,7 @@ export function move(root, given) {
   const copy = statSync(join(root, COPY), { throwIfNoEntry: false })?.isDirectory() ?? false;
   if (!copy && !has) throw new Error(`There is no ${COPY} here and no petal in package.json: nothing to move`);
 
+  const { older, newer } = others(root, version);
   const names = exported();
   const changed = [];
   const left = [];
@@ -158,6 +196,10 @@ export function move(root, given) {
     rmSync(join(root, COPY), { recursive: true, force: true });
     changed.push(`${COPY}/ (removed)`);
   }
+  for (const name of older) {
+    rmSync(join(root, name));
+    changed.push(`${name} (removed)`);
+  }
 
   for (const [file, text] of texts) {
     text.split("\n").forEach((line, i) => {
@@ -173,20 +215,17 @@ export function move(root, given) {
     left.push(
       'vitest settings: a unit test that loads parts of Petal needs test.server.deps.inline: ["petal"], since Node cannot read their CSS',
     );
-  if (changed.includes("package.json")) {
-    left.push("package-lock.json and node_modules: run npm install");
-    if (!version.startsWith("file:"))
-      left.push(
-        `npm's public registry has another package called "petal": before npm install, make sure ${version} comes from where this Petal is, or give petal-move the packed file`,
-      );
-  }
+  if (changed.includes("package.json")) left.push("package-lock.json and node_modules: run npm install");
+  for (const name of newer) left.push(`${name}: newer than the file named, so it stays; remove one of the two`);
+  if (version.startsWith("file:..") || version.startsWith("file:/"))
+    left.push(`${version}: the file is not in the product; copy it beside package.json and give petal-move that one`);
   return { changed, left };
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [given, ...more] = process.argv.slice(2);
   if (!given || more.length) {
-    console.error("Use: petal-move <version | petal-<version>.tgz>, from the product root");
+    console.error("Use: petal-move <petal-<version>.tgz | version>, from the product root, with the file there");
     process.exit(2);
   }
   try {

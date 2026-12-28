@@ -539,3 +539,21 @@ test("drift: a plain button or text box that Petal can now replace is found", ()
   ];
   expect(lines(file(good))).toEqual([]);
 });
+
+test("drift: petal named by anything but its packed file is found", () => {
+  const said = (petal, files = {}, kind = "dependencies") =>
+    found({ "package.json": JSON.stringify({ [kind]: { petal } }, null, 2), ...files }, 9);
+  const file = { "petal-1.2.3.tgz": "" };
+  for (const spec of ["1.2.3", "^1.2.3", "latest", "npm:petal@1.2.3", "file:../petal", "file:petal-1.2.3.tgz"])
+    expect(said(spec), spec).toEqual([
+      expect.stringMatching(/^package\.json:3 .*another package from npm's registry$/),
+    ]);
+  expect(said("1.2.3", file)).toHaveLength(1);
+  expect(said("1.2.3", file, "devDependencies")).toHaveLength(1);
+  expect(said("*", {}, "peerDependencies")).toHaveLength(1);
+  expect(said("file:petal-1.2.3.tgz", file)).toEqual([]);
+  expect(said("file:./petal-1.2.3.tgz", file)).toEqual([]);
+  expect(said("file:petal-1.2.3.tgz", { ...file, "petal-1.2.2.tgz": "" })).toEqual([
+    "package.json:3 more than one packed Petal lies here (petal-1.2.2.tgz, petal-1.2.3.tgz)",
+  ]);
+});
