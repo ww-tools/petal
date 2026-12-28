@@ -1,0 +1,26 @@
+{
+  "name": "petal",
+  "description": "The shared parts, colors, fonts and design rules of mandalia and everything made with it.",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./index.ts",
+    "./base.css": "./base.css",
+    "./tokens.css": "./tokens.css",
+    "./fonts/*": "./fonts/*",
+    "./design": "./design/screens.ts",
+    "./design/rules": "./design/rules.ts",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "petal-check": "./design/check.mjs",
+    "petal-drift": "./design/drift.mjs",
+    "petal-move": "./move.mjs"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

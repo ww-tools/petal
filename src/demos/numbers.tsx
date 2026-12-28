@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Count, IconSwap, Reveal, Rolling, toast } from "../../petal";
+import { Button, Count, IconSwap, Reveal, Rolling, toast } from "petal";
 import { State, slowly } from "./State";
 
 const money = (value: number): string => `€ ${value.toLocaleString("en", { minimumFractionDigits: 2 })}`;

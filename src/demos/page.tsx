@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BackToTop, Band, Button, Entrance, Menu, PageHead, ScrollColumns, TopBar, toast } from "../../petal";
+import { BackToTop, Band, Button, Entrance, Menu, PageHead, ScrollColumns, TopBar, toast } from "petal";
 import { State } from "./State";
 
 export function PageHeads() {

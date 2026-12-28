@@ -1,11 +1,11 @@
 # The look and behaviour of every mandalia product
 
 mandalia's own look is the design system. Numbers are borrowed from Apple HIG, Material 3, Fluent 2, Carbon, Atlassian and Ant Design; their styles are not mixed in.
-Petal is the source of truth: the values are in tokens.css and base.css, the parts in ui/. Use them; do not invent new ones. Paths here are inside Petal's folder: `petal/` in Petal itself, `vendor/petal/` in a product.
+Petal is the source of truth: the values are in tokens.css and base.css, the parts in ui/. Use them; do not invent new ones. Paths here are inside Petal's folder: `petal/` in Petal itself, `node_modules/petal/` in a product (`vendor/petal/` in one that has not moved).
 
 ## Use it
 
-A product keeps a copy of the folder in vendor/petal and changes nothing in it. It needs react and react-dom, no font package. Import `base.css` once, parts from `ui` (`import { Button } from "../vendor/petal/ui"`), have `<Toasts />` (and, for charts, `<Tips />`) once at the root, and call `followLight()` and `applyLook()` once at the start. So that a page never opens by day or in the usual look and then turns, its `<head>` has this:
+A product has Petal as a dependency: the packed file petal-<version>.tgz that `npm run pack` makes in Petal (`npm install ./petal-<version>.tgz`). To update, install the newer one. It needs react and react-dom of its own, no font package. Import `petal/base.css` once, parts from `petal` (`import { Button } from "petal"`; `petal/tokens.css` is the colors and measures alone), have `<Toasts />` (and, for charts, `<Tips />`) once at the root, and call `followLight()` and `applyLook()` once at the start. So that a page never opens by day or in the usual look and then turns, its `<head>` has this:
 
 ```html
 <script>
@@ -20,7 +20,7 @@ A product keeps a copy of the folder in vendor/petal and changes nothing in it. 
 </script>
 ```
 
-The looks' fonts are `font-display: optional`: one that is not there at the first paint is not used on that load, which stays in a font of the computer sized to it, so that no text moves. So that it is there, the script above asks early for the files of the chosen look. It finds them in links that come **before** it in the `<head>`, four for each look, with no `rel` (nothing is fetched until the script gives one) and the address the build knows the file by:
+The looks' fonts are `font-display: optional`: one that is not there at the first paint is not used on that load, which stays in a font of the computer sized to it, so that no text moves. So that it is there, the script above asks early for the files of the chosen look. It finds them in links that come **before** it in the `<head>`, four for each look, with no `rel` (nothing is fetched until the script gives one) and the address the build knows the file by (in a product `/node_modules/petal/fonts/…`):
 
 ```html
 <link data-look="averia" as="font" type="font/woff2" crossorigin href="…/fonts/averia-sans-libre-latin-400-normal.woff2">
@@ -34,6 +34,20 @@ The looks' fonts are `font-display: optional`: one that is not there at the firs
 | round | fredoka, nunito |
 
 A product with the earlier head (no such links, or plain `rel="preload"` links for Averia) still works; only the early loading of the chosen look is missing.
+
+A unit test that runs in Node (Vitest) and loads parts needs `test: { server: { deps: { inline: ["petal"] } } }` in its settings, since Node cannot read the parts' CSS.
+
+### Move from vendor/petal
+From the product root, with the packed file in the product (it stays there, and is committed):
+
+```sh
+npm exec --package=./petal-<version>.tgz -- petal-move petal-<version>.tgz
+npm install
+```
+
+It takes out vendor/petal, puts petal in package.json, and changes imports, CSS imports, paths, the checks in mandalia.json and scripts in package.json. It lists what it could not change; running it again changes nothing. A plain version (`petal-move 1.2.3`) is written as given: npm's public registry has another package called "petal", so give one only where npm gets this Petal.
+
+A product that has not moved keeps its copy in vendor/petal, changes nothing in it, and imports by path (`"../vendor/petal/ui"`).
 
 ## Tokens (the only values allowed)
 - Color: only the names in tokens.css (--ground, --aside, --field, --ink, --soft, --rule, --rule-2, --btn, --on-btn, --btn-hover, --btn-2, --need, --accent-text, --tab, --tab-hover, --line, --cold, --leaf-text). Default set pink-and-cream; day or lamplight follows the computer (`data-light` on <html>, never a `prefers-color-scheme` rule of your own). No literal colors, gradients, glows or shadows.
@@ -127,7 +141,7 @@ Use these before writing new ones. They work by pointer, touch and keyboard, and
 - **move**, **morph** and **still** (motion.ts): the only way to move something from script. `morph` moves the whole page from how it was to how it is.
 
 ## Checked automatically
-The product's checks fail when a rule is broken and name the rule. `node petal/design/check.mjs petal src index.html` in Petal itself (in a product `node vendor/petal/design/check.mjs`, which looks at `src`, `index.html` and `public` unless told otherwise, and leaves vendor/petal out) reads the files. A browser test hands the product's addresses to `designTests` (design/design.spec.ts), which opens each one
+The product's checks fail when a rule is broken and name the rule. `node petal/design/check.mjs petal src index.html` in Petal itself (in a product `petal-check`, which looks at `src`, `index.html` and `public` unless told otherwise, and leaves Petal out; with a copy `node vendor/petal/design/check.mjs`) reads the files. A browser test hands the product's addresses to `designTests` (from `petal/design`), which opens each one
 
 - at 390, 768, 1024, 1280 and 1440 px, by day and by lamplight, in the usual look;
 - by day at the largest text size: at 390 px in each of the five fonts, and at 1024 px in averia.
@@ -138,7 +152,7 @@ In a test of your own:
 
 ```ts
 import { expect, test } from "@playwright/test";
-import { designTests } from "../vendor/petal/design/design.spec";
+import { designTests } from "petal/design"; // with a copy: "../vendor/petal/design/design.spec"
 import addresses from "./design-pages.json" with { type: "json" };
 
 designTests({ test, expect }, addresses);
@@ -165,7 +179,7 @@ The browser checks have one exception, for a person's own document shown in the 
 
 ## Left behind
 
-`node vendor/petal/design/drift.mjs [folder ...]` finds what a product keeps of its own instead of using Petal (in Petal itself `node petal/design/drift.mjs`). Without folders it looks through the whole product, leaving out vendor/, node_modules, dist and other built or downloaded folders. It prints one line per finding and exits with 1 when there is any; `--json` gives the same as data. Put it in the product's checks once it passes.
+`petal-drift [folder ...]` (with a copy `node vendor/petal/design/drift.mjs`) finds what a product keeps of its own instead of using Petal (in Petal itself `node petal/design/drift.mjs`). Without folders it looks through the whole product, leaving out vendor/, node_modules, dist and other built or downloaded folders. It prints one line per finding and exits with 1 when there is any; `--json` gives the same as data. Put it in the product's checks once it passes.
 
 | Found | Put it right |
 | --- | --- |
@@ -175,8 +189,9 @@ The browser checks have one exception, for a person's own document shown in the 
 | 4 A rule for a class of Petal's, a variable of Petal's set again, a face or package for a font Petal brings, literal colors, own colors by day and night | Delete it; use Petal's class and color variables. For a variation, add a class of the product's own beside Petal's (`.button.wide`). |
 | 5 A `<style>`, `<button>` or font-family written by a server or a script | Serve base.css and use its classes, or build the page with the parts. |
 | 6 A file in src/ no page reaches, a style for a class written nowhere, a package only the old kit needed | Delete it. |
-| 7 A note or test that sends people to a file of the old kit that is gone or doubled | Point to vendor/petal. |
+| 7 A note or test that sends people to a file of the old kit that is gone or doubled | Point to petal. |
 | 8 Petal is there and nothing is imported from it | Import base.css and the parts. |
+| 9 vendor/petal is left over, though petal is in package.json | Run petal-move, or delete vendor/petal. |
 
 An exception is a comment on the line of the finding that says why: `// petal: <reason>`, `/* petal: <reason> */`, `<!-- petal: <reason> -->` or, in Python, `# petal: <reason>`. Without a reason it is a finding itself. Exceptions are counted and listed. For a whole file, write it alone on its line, on line 1 (on line 2 after a `#!` line): it covers every rule in that file and is listed once, with the number of findings it covers. Behind code, also on line 1, it excuses only that line. A line further down with a comment of its own is listed for itself, and one without a reason is still a finding. package.json takes no comments, so remove the package. Test files and fixtures are looked at for 1, 2 and 7 only, and in Petal's own repository not at all.
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Band, Contents, SideList, Snippet, Trail } from "../../petal";
+import { Band, Contents, SideList, Snippet, Trail } from "petal";
 import { State } from "./State";
 
 const chapters = [

@@ -18,8 +18,7 @@ import {
   TopBar,
   Trail,
   useLook,
-} from "../petal";
-import { useMatches } from "../petal/ui/scroller";
+} from "petal";
 import { about } from "./about";
 import { type Entry, entries, groups } from "./catalogue";
 import { Buttons, Checks, Confirms, Fields, Holds, Selects } from "./demos/fields";
@@ -33,6 +32,7 @@ import { BackToTops, Entrances, PageHeads, ScrollColumnsDemo, TopBars } from "./
 import { previews } from "./demos/previews";
 import { Folds, Links, TipSets, Whens, Workings } from "./demos/waiting";
 import { ContentsDemo, SideLists, Snippets, Trails } from "./demos/wayfinding";
+import { useMatches } from "./useMatches";
 
 const demos: Record<string, ComponentType> = {
   button: Buttons,

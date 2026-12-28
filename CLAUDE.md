@@ -3,7 +3,9 @@
 Notes, not orders that outrank a brief.
 
 ## Where things are
-- `petal/`: what other products receive (as vendor/petal): parts in `ui/`, tokens, base styles, fonts, design checks.
+- `petal/`: what other products receive (the package "petal", or still a copy in vendor/petal): parts in `ui/`, tokens,
+  base styles, fonts, design checks, `move.mjs`.
+- `tools/package.mjs`: makes that package, into node_modules/petal for `src/` and into the .tgz others install.
 - `src/`: Petal's own app, the catalogue. `catalogue.ts` lists the pages; add their addresses to `tests/design-pages.json`,
   and give each a demo (`App.tsx`), a small one for "/" (`demos/previews.tsx`) and its code (`about.ts`).
 - `server.js`: serves the built pages; saved data belongs in `DATA_DIR`.
@@ -21,6 +23,12 @@ Notes, not orders that outrank a brief.
 - A change in petal/ reaches every product. Keep names and props working.
 - When one has to change, keep the old way for as long as a product may use it, and say in the summary what to do.
 - Nothing in petal/ imports from outside it except react and react-dom, fetches anything, or knows a product.
+
+### Package
+- `src/` imports "petal" from node_modules, made anew by vite.config.ts and the type check: after a change in petal/,
+  `node tools/package.mjs` before `tsc` alone, and restart `npx vite`.
+- The `exports` in petal/package.json name the sources, not the compiled files: a product's relative import of its
+  vendor/petal follows them too. tools/package.mjs turns them into the compiled ones.
 
 ### Design check
 - `uncomment` turns comments into as many blanks, so a look back over a fixed number of characters may see nothing

@@ -1,5 +1,5 @@
 import { type FormEvent, useRef, useState } from "react";
-import { Button, Dialog, Field, Menu, Snippet, Tooltip, toast } from "../../petal";
+import { Button, Dialog, Field, Menu, Snippet, Tooltip, toast } from "petal";
 import { State } from "./State";
 
 const say = (text: string) => () => toast(text);

@@ -47,7 +47,7 @@ import {
   useSaved,
   When,
   Working,
-} from "../../petal";
+} from "petal";
 import { slowly } from "./State";
 import "./previews.css";
 
