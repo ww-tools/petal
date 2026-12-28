@@ -30,8 +30,10 @@ Notes, not orders that outrank a brief.
   `rolldown/utils` over src, petal and node_modules; cases made up by hand missed this twice.
 
 ### Fonts
-- No stand-in font breaks lines as the real one does (it matches the average width, and differs by computer). So Averia is
-  `font-display: optional`; do not make it `swap`.
+- No stand-in font breaks lines as the real one does (it matches the average width, and differs by computer). So the
+  looks' fonts are `font-display: optional`; do not make them `swap`.
+- In Chrome an `optional` face that was late once stays unused until reload, also after `document.fonts.load` or writing
+  its rule anew. A `new FontFace` of the same file is used: `load` in ui/look.ts.
 
 ### Tests
 - The browser tests are served from `dist/`: `npm run build` before `npx playwright test`, or they try the old code.

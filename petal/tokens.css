@@ -34,20 +34,20 @@
    These have digits of one width of their own, or take them with tabular-nums (base.css). Fredoka and Georgia
    do not for certain, so the numbers in their headings are set in the text font. */
 :root[data-type="alegreya"] {
-  --serif: "Alegreya", Georgia, serif;
-  --sans: "Alegreya Sans", "Segoe UI", sans-serif;
+  --serif: "Alegreya", "Alegreya stand-in Georgia", "Alegreya stand-in Times", Georgia, serif;
+  --sans: "Alegreya Sans", "Alegreya Sans stand-in", "Segoe UI", sans-serif;
   --figures-sans: var(--sans);
   --figures-serif: var(--serif);
 }
 :root[data-type="clear"] {
-  --serif: "Literata", Georgia, serif;
-  --sans: "Atkinson Hyperlegible", "Segoe UI", sans-serif;
+  --serif: "Literata", "Literata stand-in Georgia", "Literata stand-in Times", Georgia, serif;
+  --sans: "Atkinson Hyperlegible", "Atkinson Hyperlegible stand-in", "Segoe UI", sans-serif;
   --figures-sans: var(--sans);
   --figures-serif: var(--serif);
 }
 :root[data-type="round"] {
-  --serif: "Fredoka", "Segoe UI", sans-serif;
-  --sans: "Nunito", "Segoe UI", sans-serif;
+  --serif: "Fredoka", "Fredoka stand-in", "Segoe UI", sans-serif;
+  --sans: "Nunito", "Nunito stand-in", "Segoe UI", sans-serif;
   --figures-sans: var(--sans);
   --figures-serif: var(--sans);
 }

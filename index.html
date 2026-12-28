@@ -6,11 +6,24 @@
     <title>Petal</title>
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <!-- Asked for before the styles that name them are read: one that is late is not used on this load (fonts.css). -->
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/petal/fonts/averia-sans-libre-latin-400-normal.woff2" />
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/petal/fonts/averia-sans-libre-latin-700-normal.woff2" />
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/petal/fonts/averia-serif-libre-latin-400-normal.woff2" />
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="/petal/fonts/averia-serif-libre-latin-700-normal.woff2" />
+    <!-- The fonts of the looks. The script below asks early for those of the chosen one alone: one that is late is not used
+         on this load (fonts.css). Without rel nothing is fetched; the build renames the addresses. -->
+    <link data-look="averia" as="font" type="font/woff2" crossorigin href="/petal/fonts/averia-sans-libre-latin-400-normal.woff2" />
+    <link data-look="averia" as="font" type="font/woff2" crossorigin href="/petal/fonts/averia-sans-libre-latin-700-normal.woff2" />
+    <link data-look="averia" as="font" type="font/woff2" crossorigin href="/petal/fonts/averia-serif-libre-latin-400-normal.woff2" />
+    <link data-look="averia" as="font" type="font/woff2" crossorigin href="/petal/fonts/averia-serif-libre-latin-700-normal.woff2" />
+    <link data-look="alegreya" as="font" type="font/woff2" crossorigin href="/petal/fonts/alegreya-latin-400-normal.woff2" />
+    <link data-look="alegreya" as="font" type="font/woff2" crossorigin href="/petal/fonts/alegreya-latin-700-normal.woff2" />
+    <link data-look="alegreya" as="font" type="font/woff2" crossorigin href="/petal/fonts/alegreya-sans-latin-400-normal.woff2" />
+    <link data-look="alegreya" as="font" type="font/woff2" crossorigin href="/petal/fonts/alegreya-sans-latin-700-normal.woff2" />
+    <link data-look="clear" as="font" type="font/woff2" crossorigin href="/petal/fonts/literata-latin-400-normal.woff2" />
+    <link data-look="clear" as="font" type="font/woff2" crossorigin href="/petal/fonts/literata-latin-700-normal.woff2" />
+    <link data-look="clear" as="font" type="font/woff2" crossorigin href="/petal/fonts/atkinson-hyperlegible-latin-400-normal.woff2" />
+    <link data-look="clear" as="font" type="font/woff2" crossorigin href="/petal/fonts/atkinson-hyperlegible-latin-700-normal.woff2" />
+    <link data-look="round" as="font" type="font/woff2" crossorigin href="/petal/fonts/fredoka-latin-400-normal.woff2" />
+    <link data-look="round" as="font" type="font/woff2" crossorigin href="/petal/fonts/fredoka-latin-700-normal.woff2" />
+    <link data-look="round" as="font" type="font/woff2" crossorigin href="/petal/fonts/nunito-latin-400-normal.woff2" />
+    <link data-look="round" as="font" type="font/woff2" crossorigin href="/petal/fonts/nunito-latin-700-normal.woff2" />
     <script>
       // Before anything is painted, so that it never opens by day and then turns. light.ts follows from here.
       // The catalogue's switches put their choice in the address.
@@ -25,6 +38,8 @@
       } catch {}
       for (const name of ["colors", "type", "size"])
         if (chosen.get(name)) document.documentElement.dataset[name] = chosen.get(name);
+      const type = document.documentElement.dataset.type || "averia";
+      for (const link of document.querySelectorAll("link[data-look]")) if (link.dataset.look === type) link.rel = "preload";
     </script>
   </head>
   <body>

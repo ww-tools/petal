@@ -15,10 +15,25 @@ A product keeps a copy of the folder in vendor/petal and changes nothing in it. 
     for (const name of ["colors", "type", "size"]) if (look?.[name]) document.documentElement.dataset[name] = look[name];
     if (look?.still === true) document.documentElement.dataset.still = "true";
   } catch {}
+  const type = document.documentElement.dataset.type || "averia";
+  for (const link of document.querySelectorAll("link[data-look]")) if (link.dataset.look === type) link.rel = "preload";
 </script>
 ```
 
-Averia is `font-display: optional`: when it is not there at the first paint, that load stays in a font of the computer, so that no text moves. So that it is there, the `<head>` also asks for its four files (`fonts/averia-*.woff2`), each with `<link rel="preload" as="font" type="font/woff2" crossorigin href="…">`, at the address the build knows them by.
+The looks' fonts are `font-display: optional`: one that is not there at the first paint is not used on that load, which stays in a font of the computer sized to it, so that no text moves. So that it is there, the script above asks early for the files of the chosen look. It finds them in links that come **before** it in the `<head>`, four for each look, with no `rel` (nothing is fetched until the script gives one) and the address the build knows the file by:
+
+```html
+<link data-look="averia" as="font" type="font/woff2" crossorigin href="…/fonts/averia-sans-libre-latin-400-normal.woff2">
+```
+
+| `data-look` | files in `fonts/`, each as `…-latin-400-normal.woff2` and `…-latin-700-normal.woff2` |
+| --- | --- |
+| averia | averia-sans-libre, averia-serif-libre |
+| alegreya | alegreya, alegreya-sans |
+| clear | literata, atkinson-hyperlegible |
+| round | fredoka, nunito |
+
+A product with the earlier head (no such links, or plain `rel="preload"` links for Averia) still works; only the early loading of the chosen look is missing.
 
 ## Tokens (the only values allowed)
 - Color: only the names in tokens.css (--ground, --aside, --field, --ink, --soft, --rule, --rule-2, --btn, --on-btn, --btn-hover, --btn-2, --need, --accent-text, --tab, --tab-hover, --line, --cold, --leaf-text). Default set pink-and-cream; day or lamplight follows the computer (`data-light` on <html>, never a `prefers-color-scheme` rule of your own). No literal colors, gradients, glows or shadows.
@@ -53,7 +68,7 @@ Averia is `font-display: optional`: when it is not there at the first paint, tha
 - What takes more than a second says for how long it has taken.
 
 ## Look
-What a person can choose for every page, set on <html> and remembered in this browser (`localStorage`, "look"). `setLook({ type: "clear" })` changes some of it, `useLook()` reads it for a settings screen, `lookChoices` has the values and their words.
+What a person can choose for every page, set on <html> and remembered in this browser (`localStorage`, "look"). `setLook({ type: "clear" })` changes some of it, `useLook()` reads it for a settings screen, `lookChoices` has the values and their words. All of it shows at once, except that another font is written on <html> only when its files are there or have failed, after two seconds at the latest, and shows without a reload. So change the font with `setLook`, not by writing `data-type` yourself.
 - `data-colors`: pink-and-cream (default), gold-and-rose, strawberries, sage, plum, linen.
 - `data-type`: averia (default); alegreya (Alegreya, Alegreya Sans); clear (Literata, Atkinson Hyperlegible); round (Fredoka, Nunito); system (Georgia, system-ui). A font is fetched only when words are set in it.
 - `data-size`: small 15 px, regular 16 (default), large 18, largest 20. Give widths that hold words in rem, so that they grow with it.
