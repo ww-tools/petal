@@ -1,6 +1,7 @@
 /* The base of every screen: a product imports this once, before its own styles. */
 @import "./fonts/fonts.css";
 @import "./fonts/even.css";
+@import "./fonts/stand-in.css";
 /* Colors and measures. See DESIGN.md. */
 @import "./tokens.css";
 

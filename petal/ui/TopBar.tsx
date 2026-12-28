@@ -12,6 +12,8 @@ interface Props {
   pages?: readonly { href: string; name: string; current?: boolean }[];
   /** The product's router (see Link). Without one, addresses are loaded. */
   go?: (to: string) => void;
+  /** Where one is, such as a Trail: it stays in the bar at every width, on a line of its own when narrow. */
+  where?: ReactNode;
   /** One or two actions for the whole product. */
   children?: ReactNode;
   /** One line on where one is: tabs, filters or column heads. */
@@ -24,7 +26,7 @@ const load = (to: string): void => location.assign(to);
  * The top of every page, which stays in sight. What it covers when the page is scrolled is told to the page, or to the
  * box it is in: --top-bar-height for what else sticks, and scroll-padding-top so that no target hides under it.
  */
-export function TopBar({ name, home = "/", pages = [], go = load, children, under }: Props) {
+export function TopBar({ name, home = "/", pages = [], go = load, where, children, under }: Props) {
   const bar = useRef<HTMLElement>(null);
   const line = useRef<HTMLDivElement>(null);
   const lined = under !== undefined;
@@ -90,6 +92,7 @@ export function TopBar({ name, home = "/", pages = [], go = load, children, unde
             </div>
           </>
         )}
+        {where && <div className="top-where">{where}</div>}
         {children && <div className="across top-actions">{children}</div>}
       </header>
       {lined && (

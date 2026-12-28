@@ -101,6 +101,10 @@ function App() {
         <ui.Select label="Currency" words={{ eur: "Euro" }} value="eur" onChoose={nothing} />
         <ui.Skeleton rows={2} />
         <ui.Tabs name="tab" words={{ all: "All", mine: "Mine" }}>{(open) => <p>{open}</p>}</ui.Tabs>
+        <ui.SideList label="Pages" find="Find a page" groups={[{ name: "All", items: [{ href: "/a", name: "A" }] }]} go={nothing} />
+        <ui.Trail name="Summer" go={nothing} />
+        <ui.Contents label="Places" items={[{ id: "a", name: "A" }, { id: "b", name: "B" }]} />
+        <ui.Snippet code="1 + 1" />
         <ui.Tooltip text="Opens the help"><ui.Button onPress={nothing}>Help</ui.Button></ui.Tooltip>
       </ui.Entrance>
       <ui.Toasts />
@@ -219,9 +223,11 @@ async function look(page: Page, dist: string): Promise<void> {
   expect(await page.evaluate(() => (window as unknown as { unused(): string[] }).unused())).toEqual([]);
 
   // Every face, also those that no words on this page need.
+  // Not the stand-ins (fonts/stand-in.css): they are the computer's own, and it need not have each of them.
   const fonts = await page.evaluate(async () => {
-    await Promise.all([...document.fonts].map((face) => face.load()));
-    return [...document.fonts].map((face) => face.status);
+    const own = [...document.fonts].filter((face) => !face.family.includes("stand-in"));
+    await Promise.all(own.map((face) => face.load()));
+    return own.map((face) => face.status);
   });
   const files = readdirSync(join(petal, "fonts")).filter((name) => name.endsWith(".woff2"));
   expect(fonts).toEqual(files.map(() => "loaded"));

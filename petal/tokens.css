@@ -22,8 +22,8 @@
   --light-rule: 1px solid var(--rule);
   --heavy-rule: 1.5px solid var(--ink);
   --quick: 120ms ease;
-  --serif: "Averia Serif Libre", Georgia, serif;
-  --sans: "Averia Sans Libre", "Segoe UI", sans-serif;
+  --serif: "Averia Serif Libre", "Averia Serif stand-in Georgia", "Averia Serif stand-in Times", Georgia, serif;
+  --sans: "Averia Sans Libre", "Averia Sans stand-in", "Segoe UI", sans-serif;
   --mono: "Courier Prime", "Courier New", monospace;
   /* The fonts of numbers that change, in text and in headings. Their digits have one width. */
   --figures-sans: "Even Sans", var(--sans);

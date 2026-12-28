@@ -15,6 +15,9 @@ for (const name of ["colors", "type", "size"]) {
   if (value) document.documentElement.dataset[name] = value;
 }
 
+// Ask for the font of code, which a later page is first to use, so that moving there swaps none.
+void document.fonts.load("400 1rem 'Courier Prime'");
+
 const root = document.getElementById("root");
 if (root) {
   createRoot(root).render(

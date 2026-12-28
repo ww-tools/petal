@@ -4,7 +4,8 @@ Notes, not orders that outrank a brief.
 
 ## Where things are
 - `petal/`: what other products receive (as vendor/petal): parts in `ui/`, tokens, base styles, fonts, design checks.
-- `src/`: Petal's own app, the catalogue. `catalogue.ts` lists the pages; add their addresses to `tests/design-pages.json`.
+- `src/`: Petal's own app, the catalogue. `catalogue.ts` lists the pages; add their addresses to `tests/design-pages.json`,
+  and give each a demo (`App.tsx`), a small one for "/" (`demos/previews.tsx`) and its code (`about.ts`).
 - `server.js`: serves the built pages; saved data belongs in `DATA_DIR`.
 - `petal/DESIGN.md`: how it looks and behaves.
 - `tests/`: browser tests. `unit/` and `design/`: the rest.
@@ -20,6 +21,10 @@ Notes, not orders that outrank a brief.
 - A change in petal/ reaches every product. Keep names and props working.
 - When one has to change, keep the old way for as long as a product may use it, and say in the summary what to do.
 - Nothing in petal/ imports from outside it except react and react-dom, fetches anything, or knows a product.
+
+### Fonts
+- No stand-in font breaks lines as the real one does (it matches the average width, and differs by computer). So Averia is
+  `font-display: optional`; do not make it `swap`.
 
 ### Tests
 - What must stay in sight is tried by scrolling the page as well as the box: past the end of a list the wheel moves the
