@@ -29,6 +29,14 @@ Notes, not orders that outrank a brief.
   style up to the next quote, in silence. Ask `read` in check.mjs. After changing it, compare it with `parseSync` of
   `rolldown/utils` over src, petal and node_modules; cases made up by hand missed this twice.
 
+### Button
+- `.button.main:hover` and `.button.bare:hover` outrank a plain state rule and bring a ground made for other words. Try
+  a new state hovered, on every kind, by day and by lamplight.
+
+### Hiding
+- `hidden` does nothing on an element whose class sets `display` (.stack, .across, .button): put it on a plain element
+  around it. Test that the text is out of sight, on the page itself: aria-expanded is right all the same.
+
 ### Dialog
 - A closed dialog stays in sight while it leaves, so `toBeVisible` passes on one that Escape just closed. Tests of
   staying open look for `dialog[open]`.
@@ -48,3 +56,5 @@ Notes, not orders that outrank a brief.
 - What a test must prove goes in no file named like a test (`*.spec.ts`, `*.test.ts`): mandalia keeps those when it
   takes a change out to see the new test fail. So designTests is in `petal/design/screens.ts`.
 - Only the browser knows `product.localhost`: Playwright's `request` fails there with EAI_AGAIN, so fetch from the page.
+- tests/parts.spec.ts compares where buttons of /parts/button are on screen: a state added above theirs makes the click
+  scroll and fails it. Add new states after them.

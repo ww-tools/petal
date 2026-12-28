@@ -1,4 +1,16 @@
-import { type Ref, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type FocusEventHandler,
+  type HTMLAttributes,
+  type KeyboardEventHandler,
+  type ReactEventHandler,
+  type Ref,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { move } from "./motion";
 import "./feedback.css";
 
@@ -14,14 +26,44 @@ interface Props {
   error?: string;
   /** Only where there is no <form> to submit: count up on each try. */
   attempt?: number;
-  /** The box itself, such as for Dialog's `first`. */
+  /** The box itself, such as for Dialog's `first`, or to read and set the cursor. */
   ref?: Ref<HTMLInputElement | HTMLTextAreaElement>;
+  /** An example, such as "Such as Anna Berg". It never replaces the label. */
+  placeholder?: string;
+  /** Which keyboard a touch screen shows. */
+  inputMode?: HTMLAttributes<HTMLElement>["inputMode"];
+  dir?: "ltr" | "rtl" | "auto";
+  /** Has no effect inside a Dialog: give it `first`. */
+  autoFocus?: boolean;
+  onKeyDown?: KeyboardEventHandler<HTMLInputElement | HTMLTextAreaElement>;
+  onBlur?: FocusEventHandler<HTMLInputElement | HTMLTextAreaElement>;
+  onSelect?: ReactEventHandler<HTMLInputElement | HTMLTextAreaElement>;
+  /** For text that belongs to a person's document, not for the look of the product. */
+  font?: Pick<CSSProperties, "fontFamily" | "fontSize" | "fontWeight" | "fontStyle" | "lineHeight">;
 }
 
 const shake = ["0", "-4px", "4px", "0"].map((x) => ({ translate: x }));
 
 /** A visible name over a box to type in. */
-export function Field({ label, value, onChange, type = "text", long = false, disabled, error, attempt, ref }: Props) {
+export function Field({
+  label,
+  value,
+  onChange,
+  type = "text",
+  long = false,
+  disabled,
+  error,
+  attempt,
+  ref,
+  placeholder,
+  inputMode,
+  dir,
+  autoFocus,
+  onKeyDown,
+  onBlur,
+  onSelect,
+  font,
+}: Props) {
   const id = useId();
   const input = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   /** How many wrong tries were told. A new number shakes the box and reads the reason out again. */
@@ -75,6 +117,21 @@ export function Field({ label, value, onChange, type = "text", long = false, dis
     className: "field",
     "aria-invalid": Boolean(error),
     "aria-describedby": error ? `${id}-error` : undefined,
+    placeholder,
+    inputMode,
+    dir,
+    autoFocus,
+    onKeyDown,
+    onBlur,
+    onSelect,
+    // Named one by one, so that nothing else gets through.
+    style: font && {
+      fontFamily: font.fontFamily,
+      fontSize: font.fontSize,
+      fontWeight: font.fontWeight,
+      fontStyle: font.fontStyle,
+      lineHeight: font.lineHeight,
+    },
     onChange: (e: { target: { value: string } }) => {
       typing.current = true;
       onChange(e.target.value);

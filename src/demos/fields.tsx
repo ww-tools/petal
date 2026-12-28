@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type SyntheticEvent, useId, useRef, useState } from "react";
 import { Button, Check, Confirm, Field, Hold, Select, toast, useSaved } from "../../petal";
 import { failing, State, slowly } from "./State";
 
@@ -32,6 +32,92 @@ function SendsForm() {
     </form>
   );
 }
+
+/** A small page, drawn. */
+function SmallPage({ lines }: { lines: number }) {
+  return (
+    <svg className="small-page" width="48" height="64" viewBox="0 0 48 64" aria-hidden="true">
+      <rect x="0.5" y="0.5" width="47" height="63" />
+      {Array.from({ length: lines }, (_, line) => 12 + line * 9).map((y) => (
+        <path key={y} d={`M8 ${y}h32`} />
+      ))}
+    </svg>
+  );
+}
+
+const pages = [
+  { words: "Page 1", lines: 5 },
+  { words: "Page 2", lines: 3 },
+  { words: "Page 3", lines: 4 },
+];
+
+const boxes = ["Name", "Everyone who shared the house by the lake with us during the whole of last summer"];
+
+function CurrentOnes() {
+  const [page, setPage] = useState(0);
+  const [box, setBox] = useState(0);
+  return (
+    <div className="stack">
+      <div className="across">
+        {pages.map(({ words, lines }, index) => (
+          <Button
+            key={words}
+            current={page === index && "page"}
+            picture={<SmallPage lines={lines} />}
+            onPress={() => setPage(index)}
+          >
+            {words}
+          </Button>
+        ))}
+      </div>
+      <div className="stack narrow">
+        {boxes.map((words, index) => (
+          <Button key={words} current={box === index && "step"} onPress={() => setBox(index)}>
+            {words}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Unfolds({ words, children }: { words: string; children: string }) {
+  const [open, setOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const close = () => {
+    setOpen(false);
+    opener.current?.focus();
+  };
+  return (
+    <div className="stack narrow">
+      <div>
+        <Button ref={opener} expanded={open} controls={id} onPress={() => setOpen(!open)}>
+          {words}
+        </Button>
+      </div>
+      {/* `hidden` on a box of its own: the display of .stack would keep it in sight. */}
+      <div id={id} hidden={!open}>
+        <div className="stack">
+          <p>{children}</p>
+          <div>
+            <Button kind="bare" onPress={close}>
+              Close
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A made-up signature. */
+const signature = (
+  <svg className="signature" width="160" height="48" viewBox="0 0 160 48" aria-hidden="true">
+    <path d="M8 36C14 14 24 4 27 10s-8 28-13 28 2-16 16-18 8 8 2 9 10 3 16-6-2 14 5 13 9-13 14-13-1 12 5 12 10-22 16-26-6 27 0 27 9-14 15-13 2 12 9 11 14-8 30-12" />
+    <path d="M30 43c34-4 74-5 116-3" />
+  </svg>
+);
 
 export function Buttons() {
   return (
@@ -67,12 +153,95 @@ export function Buttons() {
           Send again
         </Button>
       </State>
+      <State name="The current one" note="It has the mark of a pressed button and keeps its width.">
+        <CurrentOnes />
+      </State>
+      <State name="Unfolds something" note="“Close” gives the focus back to the button that opened.">
+        <div className="stack">
+          <Unfolds words="Show who paid">Anna paid for the firewood, Bo for the boat.</Unfolds>
+          <Unfolds words="Show everything that was agreed about the house, the boat and the firewood">
+            We share the firewood equally.
+          </Unfolds>
+        </div>
+      </State>
+      <State name="A picture above its name" note="The words name the button; the picture is only to look at.">
+        <div className="across">
+          <Button picture={signature} onPress={() => slowly(2500).then(() => toast("Signed"))}>
+            Sign as Anna Berg
+          </Button>
+          <Button picture={signature} onPress={() => toast("Signed")}>
+            Sign for the whole association of neighbours around the lake
+          </Button>
+        </div>
+      </State>
       <State name="Long words">
         <Button onPress={() => toast("Added")}>
           Add the electricity, water and heating bill for the whole of last winter
         </Button>
       </State>
     </>
+  );
+}
+
+function Examples() {
+  const [who, setWho] = useState("");
+  const [what, setWhat] = useState("");
+  return (
+    <div className="stack narrow">
+      <Field label="Who paid" placeholder="Such as Anna Berg" value={who} onChange={setWho} />
+      <Field
+        label="What was agreed"
+        long
+        placeholder="Such as: we share the firewood equally, and whoever uses the boat last brings it ashore."
+        value={what}
+        onChange={setWhat}
+      />
+    </div>
+  );
+}
+
+function NumberKeys() {
+  const [sum, setSum] = useState("");
+  const [readings, setReadings] = useState("");
+  return (
+    <div className="stack narrow">
+      <Field label="Sum" inputMode="decimal" placeholder="Such as 24.50" value={sum} onChange={setSum} />
+      <Field
+        label="Meter readings, one on each line, the oldest at the top"
+        long
+        inputMode="numeric"
+        placeholder="Such as 10482"
+        value={readings}
+        onChange={setReadings}
+      />
+    </div>
+  );
+}
+
+/** A person's document has a font of its own. */
+const theirs = { fontFamily: "Georgia, serif", fontSize: "var(--head)" }; // design: the font of a document, not ours
+
+function DocumentText() {
+  const [title, setTitle] = useState("שלום לכולם");
+  const [text, setText] = useState("אנחנו מחלקים את עצי ההסקה שווה בשווה.");
+  const [cursor, setCursor] = useState("Click in a box to see where the cursor is.");
+  const where = ({ currentTarget }: SyntheticEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { selectionStart: from, selectionEnd: to, value } = currentTarget;
+    if (from === null || to === null) return;
+    setCursor(
+      from === to
+        ? `The cursor is after ${from} of ${value.length} characters.`
+        : `Characters ${from + 1} to ${to} of ${value.length} are selected.`,
+    );
+  };
+  return (
+    <div className="stack narrow">
+      <Field label="Heading in the letter" dir="rtl" font={theirs} value={title} onChange={setTitle} onSelect={where} />
+      <Field label="Text in the letter" long dir="rtl" font={theirs} value={text} onChange={setText} onSelect={where} />
+      <p className="soft figures" role="status">
+        {cursor}
+      </p>
+    </div>
   );
 }
 
@@ -104,6 +273,15 @@ export function Fields() {
         <div className="narrow">
           <Field label="Note" long value={note} onChange={setNote} />
         </div>
+      </State>
+      <State name="With an example" note="The example goes once something is typed; the name stays.">
+        <Examples />
+      </State>
+      <State name="Number keyboard" note="On a phone, the keys are numbers.">
+        <NumberKeys />
+      </State>
+      <State name="Text of a document" note="Its own font and size, written from right to left.">
+        <DocumentText />
       </State>
       <State name="Error" note="It says what is wrong and how to put it right, and shakes on each new try.">
         <form className="stack narrow" noValidate onSubmit={send}>

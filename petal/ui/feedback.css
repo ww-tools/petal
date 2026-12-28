@@ -60,14 +60,17 @@
   }
 }
 
-/* Marked without bold words, which are wider: a line tells it from one that is only pointed at, which has the same
-   ground. A border, so that forced colors keep it. */
-.button[aria-pressed="true"] {
+/* The pressed one, and the current one of a set. Marked without bold words, which are wider: a line tells it from one
+   that is only pointed at, which has the same ground. A border, so that forced colors keep it. */
+.button:is([aria-pressed="true"], [aria-current]),
+/* Also while pointed at: a main or bare button has a hover ground of its own, made for other words. */
+.button:is([aria-pressed="true"], [aria-current]):is(.main, .bare):hover {
   position: relative;
   background: var(--tab);
+  color: var(--ink);
 }
 /* Not under the moving line of a busy button. */
-.button[aria-pressed="true"]:not(:has(.busy-line))::after {
+.button:is([aria-pressed="true"], [aria-current]):not(:has(.busy-line))::after {
   content: "";
   position: absolute;
   right: var(--s2);
@@ -75,6 +78,34 @@
   left: var(--s2);
   border-bottom: 2px solid var(--line);
   pointer-events: none;
+}
+
+/* A picture above the words, the button no wider than what holds it. */
+.button.pictured {
+  min-width: 0;
+  padding: var(--s2);
+}
+.button.pictured .busy-words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--s1);
+}
+.button-picture {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+}
+.button-picture > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.button-picture > :is(img, svg, canvas, video) {
+  height: auto;
+}
+.button-words {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .field[aria-invalid="true"] {

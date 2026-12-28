@@ -296,9 +296,9 @@ export function App() {
       >
         <Switches short={!roomy} onChange={redraw} />
         {narrow && (
-          <button type="button" className="button" aria-expanded={listed} onClick={() => setListed(!listed)}>
+          <Button expanded={listed} onPress={() => setListed(!listed)}>
             All parts
-          </button>
+          </Button>
         )}
       </TopBar>
       <div className="catalogue">

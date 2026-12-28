@@ -185,7 +185,7 @@ describe("drift: each rule, with a look-alike and an exception", () => {
     expect(found(bad, 3).map((f) => f.split(" ")[0])).toEqual([3, 4, 5, 6, 7, 8, 9, 10].map((n) => `src/a.tsx:${n}`));
     const good = app({
       "src/a.tsx":
-        'export const a = (\n  <form>\n    <button type="reset">Clear</button>\n    <button aria-expanded={open}>More</button>\n    <input type="file" />\n    <input readOnly />\n    <ul role="listbox" />\n    <Button onPress={go}>Go</Button>\n  </form>\n);',
+        'export const a = (\n  <form>\n    <button type="reset">Clear</button>\n    <button aria-haspopup="menu">More</button>\n    <input type="file" />\n    <input readOnly />\n    <ul role="listbox" />\n    <Button onPress={go}>Go</Button>\n  </form>\n);',
       "src/b.js": 'export const selector = "<button>";',
     });
     expect(found(good, 3)).toEqual([]);
@@ -215,12 +215,9 @@ describe("drift: each rule, with a look-alike and an exception", () => {
       '<button type="submit" form="other">Save</button>',
       '<button type="submit" formAction={remove}>Remove</button>',
       '<button type="submit" formNoValidate>Save anyway</button>',
-      '<button type="submit" ref={send}>Save</button>',
-      '<button type="submit" aria-expanded={open}>Save</button>',
       '<button type="submit" onPointerDown={hold}>Save</button>',
       '<input type="submit" name="how" value="Save" />',
       '<input type="submit" formaction="/draft" />',
-      '<input type="submit" onKeyDown={key} />',
     );
     expect(found(good, 3)).toEqual([]);
   });
@@ -492,4 +489,53 @@ test("drift: pages behind a typed import.meta.glob are in use", () => {
     "src/skipped/x.tsx:1 no page reaches this file",
     "src/unused/x.tsx:1 no page reaches this file",
   ]);
+});
+
+test("drift: a plain button or text box that Petal can now replace is found", () => {
+  const file = (lines) => app({ "src/a.tsx": `export const a = (\n  <form>\n${lines.join("\n")}\n  </form>\n);` });
+  const lines = (files) => found(files, 3).map((f) => f.replace("src/a.tsx:", ""));
+  const bad = [
+    "<button aria-expanded={open}>More</button>",
+    '<button aria-controls="list">List</button>',
+    "<button ref={opener}>Open</button>",
+    "<button onKeyDown={key}>Move</button>",
+    '<button type="submit" ref={send}>Save</button>',
+    '<input type="submit" value="Save" onKeyDown={key} />',
+    "<input ref={name} />",
+    '<input type="number" ref={sum} />',
+    "<textarea ref={words} />",
+  ];
+  expect(lines(file(bad))).toEqual([
+    "3 a plain <button>",
+    "4 a plain <button>",
+    "5 a plain <button>",
+    "6 a plain <button>",
+    "7 a plain submit <button>",
+    "8 a plain submit <input>",
+    "9 a plain text <input>",
+    "10 a plain number <input>",
+    "11 a plain <textarea>",
+  ]);
+  // What Petal still has no part for, also beside what it now has.
+  const good = [
+    '<button aria-haspopup="menu" aria-expanded={open}>Menu</button>',
+    '<button popovertarget="tip" ref={opener}>Tip</button>',
+    "<button draggable onKeyDown={key}>Card</button>",
+    "<button onPointerDown={hold}>Hold</button>",
+    "<button onMouseEnter={show}>Show</button>",
+    "<button onTouchStart={show}>Show</button>",
+    "<button onDragOver={drop}>Drop</button>",
+    "<button onKeyUp={release}>Talk</button>",
+    '<button type="reset" ref={clear}>Clear</button>',
+    '<button type="submit" name="how" value="draft" ref={send}>Draft</button>',
+    '<button type="submit" form="other" aria-expanded={open}>Save</button>',
+    "<input readOnly ref={link} />",
+    '<input list="names" ref={name} />',
+    "<input multiple ref={name} />",
+    '<input type="file" ref={picker} />',
+    '<input type="checkbox" ref={tick} />',
+    "<textarea readOnly ref={words} />",
+    "<select ref={pick} />",
+  ];
+  expect(lines(file(good))).toEqual([]);
 });
