@@ -154,6 +154,17 @@ const excuseIn = (file, line) =>
     : /(?:\/\*|\/\/|<!--|^\s*\*)\s*petal:(?=\s|$|\*)[ \t]*(.*?)\s*(?:\*\/\}?|-->|$)/
   ).exec(line)?.[1];
 
+/** The comment that excuses a whole file, { at: its line, reason }: one with nothing beside it on the first line. */
+function wholeExcuse(file, lines) {
+  const at = lines[0]?.startsWith("#!") ? 2 : 1;
+  const line = lines[at - 1] ?? "";
+  const alone = file.endsWith(".py")
+    ? /^\s*#\s*petal:/
+    : /^\s*(\/\/\s*petal:|\/\*\s*petal:((?!\*\/).)*\*\/\s*$|<!--\s*petal:((?!-->).)*-->\s*$)/;
+  const reason = alone.test(line) && excuseIn(file, line);
+  return reason ? { at, reason } : null;
+}
+
 /* ---------- the rules ---------- */
 
 /** A plain element, or a role, that Petal has a part for. */
@@ -382,6 +393,43 @@ function copies(text, kind, petal, report) {
 const IMPORTS =
   /\b(?:from|import)\s*\(?\s*["']([^"'\n]+)["']|@import\s+(?:url\()?\s*["']([^"']+)["']|url\(\s*["']?([^"')]+)|new URL\(\s*["']([^"']+)["']|<(?:script|link|img)\b[^>]*?\b(?:src|href)\s*=\s*["']([^"']+)["']/g;
 
+// Each takes its whole comment, so that backing up never reads what is commented out.
+const COMMENTS = String.raw`\/\/[^\n]*(?![^\n])|\/\*(?:(?!\*\/)[\s\S])*\*\/`;
+const QUOTED = String.raw`"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\x60(?:\\.|[^\x60\\])*\x60`;
+
+/** The patterns of every import.meta.glob call, one or a list, also with a type between: glob<Page>(…). */
+function globbed(text) {
+  const found = [];
+  for (const call of text.matchAll(/import\.meta\.glob(?!\w)/g)) {
+    let at = call.index + call[0].length;
+    const next = (pattern) => {
+      const sticky = new RegExp(`(?:\\s|${COMMENTS})*(?:${pattern})`, "y");
+      sticky.lastIndex = at;
+      const m = sticky.exec(text);
+      if (m) at = sticky.lastIndex;
+      return m;
+    };
+    if (next("<")) {
+      // The type ends at the ">" that closes the first "<"; the one in "=>" closes nothing.
+      const marks = new RegExp(`${COMMENTS}|${QUOTED}|=>|[<>]`, "g");
+      marks.lastIndex = at;
+      for (let depth = 1, m = marks.exec(text); depth && m; m = marks.exec(text)) {
+        if (m[0] === "<") depth++;
+        else if (m[0] === ">") depth--;
+        at = marks.lastIndex;
+      }
+    }
+    if (!next("\\(")) continue;
+    const list = next("\\[");
+    do {
+      const one = next(`(${QUOTED})`);
+      if (!one) break;
+      found.push(one[1].slice(1, -1));
+    } while (list && next(","));
+  }
+  return found;
+}
+
 /** The files in src/ that no page reaches. Nothing is said when the way in cannot be told for sure. */
 function unreached(files, read) {
   const all = new Set(files);
@@ -421,8 +469,14 @@ function unreached(files, read) {
       else if (hit === null && /^[@~]\//.test(spec)) unsure = true;
     }
     // Files named in a way that cannot be followed one by one: everything under that folder counts as used.
-    for (const m of text.matchAll(/(?:import\(\s*`|import\.meta\.glob\(\s*\[?\s*["'`])([^"'`$*{]*)/g)) {
-      const folder = join(m[1].startsWith("/") ? "" : dirname(path), m[1]).replaceAll("\\", "/");
+    const imported = [...text.matchAll(/import\(\s*`([^`]*)/g)].map((m) => m[1]);
+    // A pattern that starts with "!" leaves files out.
+    for (const spec of [...imported, ...globbed(text).filter((pattern) => !pattern.startsWith("!"))]) {
+      const start = /^[^"'$*{]*/.exec(spec)[0];
+      let folder;
+      if (start.startsWith("/")) folder = start.slice(1);
+      else if (/^[@~]\//.test(start)) folder = `src/${start.slice(2)}`;
+      else folder = join(dirname(path), start).replaceAll("\\", "/");
       for (const file of candidates) if (file.startsWith(folder)) reach(file);
     }
   };
@@ -486,12 +540,22 @@ export function drift(root = process.cwd(), folders = []) {
   const findings = new Map();
   const exceptions = new Map();
   const lines = new Map();
+  // What a file's own comment covers: { at, reason, keys of the findings }.
+  const wholes = new Map();
   const add = (file, line, rule, what, use) => {
     if (!within(file)) return;
-    if (!lines.has(file)) lines.set(file, /\.(png|jpe?g|webp|woff2?)$/.test(file) ? [] : read(file).split("\n"));
+    if (!lines.has(file)) {
+      lines.set(file, /\.(png|jpe?g|webp|woff2?)$/.test(file) ? [] : read(file).split("\n"));
+      const whole = wholeExcuse(file, lines.get(file));
+      if (whole) wholes.set(file, { ...whole, keys: new Set() });
+    }
     const excuse = excuseIn(file, lines.get(file)[line - 1] ?? "");
-    if (excuse) exceptions.set(`${file}:${line}`, { file, line, reason: excuse });
-    else findings.set(`${file}:${line}:${rule}:${what}`, { file, line, rule, what, use });
+    const whole = wholes.get(file);
+    const key = `${file}:${line}:${rule}:${what}`;
+    if (excuse && line !== whole?.at) exceptions.set(`${file}:${line}`, { file, line, reason: excuse });
+    // A comment without a reason is put right, not covered.
+    else if (whole && rule !== 0) whole.keys.add(key);
+    else findings.set(key, { file, line, rule, what, use });
   };
   const part = (name) => (name.startsWith("what ") ? name.replace("what ", `what ${lib}/`) : `${name} from ${lib}/ui`);
 
@@ -524,7 +588,8 @@ export function drift(root = process.cwd(), folders = []) {
     if ((kind === "js" || kind === "css") && !whole)
       copies(code, kind, petal, (at, what, use) => {
         const line = lineOf(code, at);
-        if (!findings.has(`${path}:${line}:1:its own ${what.split(" ").pop()}`))
+        const named = `${path}:${line}:1:its own ${what.split(" ").pop()}`;
+        if (!findings.has(named) && !wholes.get(path)?.keys.has(named))
           add(path, line, 2, what, use === "what Petal has" ? `what ${lib} has` : part(use));
       });
 
@@ -659,6 +724,9 @@ export function drift(root = process.cwd(), folders = []) {
       add(where, 1, 8, "the product has Petal and imports nothing from it", `${lib}/base.css and ${lib}/ui`);
   }
 
+  for (const [file, { reason, keys }] of wholes)
+    if (keys.size) exceptions.set(`${file}:1`, { file, line: 1, reason, covers: keys.size });
+
   const order = (a, b) => a.file.localeCompare(b.file) || a.line - b.line;
   return { findings: [...findings.values()].sort(order), exceptions: [...exceptions.values()].sort(order) };
 }
@@ -706,7 +774,10 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   if (args.includes("--json")) console.log(JSON.stringify(result, null, 2));
   else {
     for (const f of result.findings) console.log(`${f.file}:${f.line}: ${f.what}. Use: ${f.use}.`);
-    for (const e of result.exceptions) console.log(`exception ${e.file}:${e.line}: ${e.reason}`);
+    for (const e of result.exceptions) {
+      const covers = e.covers ? ` (covers ${e.covers} ${e.covers === 1 ? "finding" : "findings"})` : "";
+      console.log(`exception ${e.file}:${e.line}: ${e.reason}${covers}`);
+    }
     console.log(`${result.findings.length} findings, ${result.exceptions.length} exceptions`);
   }
   if (result.findings.length) process.exitCode = 1;

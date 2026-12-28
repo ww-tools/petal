@@ -154,7 +154,7 @@ An exception in a file needs a comment on that line that starts with `design:` a
 | 7 A note or test that sends people to a file of the old kit that is gone or doubled | Point to vendor/petal. |
 | 8 Petal is there and nothing is imported from it | Import base.css and the parts. |
 
-An exception is a comment on the line of the finding that says why: `// petal: <reason>`, `/* petal: <reason> */`, `<!-- petal: <reason> -->` or, in Python, `# petal: <reason>`. Without a reason it is a finding itself. Exceptions are counted and listed. For a whole file, write it on line 1; package.json takes no comments, so remove the package. Test files and fixtures are looked at for 1, 2 and 7 only, and in Petal's own repository not at all.
+An exception is a comment on the line of the finding that says why: `// petal: <reason>`, `/* petal: <reason> */`, `<!-- petal: <reason> -->` or, in Python, `# petal: <reason>`. Without a reason it is a finding itself. Exceptions are counted and listed. For a whole file, write it alone on its line, on line 1 (on line 2 after a `#!` line): it covers every rule in that file and is listed once, with the number of findings it covers. Behind code, also on line 1, it excuses only that line. A line further down with a comment of its own is listed for itself, and one without a reason is still a finding. package.json takes no comments, so remove the package. Test files and fixtures are looked at for 1, 2 and 7 only, and in Petal's own repository not at all.
 
 So that it does not raise wrong alarms, some things are deliberately not found:
 
