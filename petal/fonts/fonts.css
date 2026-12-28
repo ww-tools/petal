@@ -1,7 +1,8 @@
 /* The fonts are part of Petal (licences beside them). Nothing is fetched from elsewhere. A browser fetches a font
    only when words are set in it, so those of another data-type are loaded only when it is chosen.
-   Averia, the usual one, is "optional": one that is not there at the first paint is not used until the next load, so
-   that no text moves. The others are "swap", or one just chosen might not show. */
+   The looks' fonts are "optional": one that is not there at the first paint is not used until the next load, so that
+   no text moves. The head asks early for those of the chosen look (DESIGN.md), and setLook (ui/look.ts) loads those of
+   a look just picked before it is shown. Courier Prime is "swap": it has one width per letter and is only code. */
 @font-face {
   font-family: "Averia Serif Libre"; /* design: gives the font its name */
   font-weight: 400;
@@ -35,72 +36,72 @@
 @font-face {
   font-family: "Alegreya"; /* design: gives the font its name */
   font-weight: 400;
-  font-display: swap;
+  font-display: optional;
   src: url("./alegreya-latin-400-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "Alegreya"; /* design: gives the font its name */
   font-weight: 700;
-  font-display: swap;
+  font-display: optional;
   src: url("./alegreya-latin-700-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "Alegreya Sans"; /* design: gives the font its name */
   font-weight: 400;
-  font-display: swap;
+  font-display: optional;
   src: url("./alegreya-sans-latin-400-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "Alegreya Sans"; /* design: gives the font its name */
   font-weight: 700;
-  font-display: swap;
+  font-display: optional;
   src: url("./alegreya-sans-latin-700-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "Literata"; /* design: gives the font its name */
   font-weight: 400;
-  font-display: swap;
+  font-display: optional;
   src: url("./literata-latin-400-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "Literata"; /* design: gives the font its name */
   font-weight: 700;
-  font-display: swap;
+  font-display: optional;
   src: url("./literata-latin-700-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "Atkinson Hyperlegible"; /* design: gives the font its name */
   font-weight: 400;
-  font-display: swap;
+  font-display: optional;
   src: url("./atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "Atkinson Hyperlegible"; /* design: gives the font its name */
   font-weight: 700;
-  font-display: swap;
+  font-display: optional;
   src: url("./atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "Fredoka"; /* design: gives the font its name */
   font-weight: 400;
-  font-display: swap;
+  font-display: optional;
   src: url("./fredoka-latin-400-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "Fredoka"; /* design: gives the font its name */
   font-weight: 700;
-  font-display: swap;
+  font-display: optional;
   src: url("./fredoka-latin-700-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "Nunito"; /* design: gives the font its name */
   font-weight: 400;
-  font-display: swap;
+  font-display: optional;
   src: url("./nunito-latin-400-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "Nunito"; /* design: gives the font its name */
   font-weight: 700;
-  font-display: swap;
+  font-display: optional;
   src: url("./nunito-latin-700-normal.woff2") format("woff2");
 }

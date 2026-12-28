@@ -32,7 +32,7 @@
 - What is there? On "Look": colors, font, text size and "Keep everything still". "Colors" above every page is the same choice of colors.
 - How does the person get to it? "Look" in the list of parts, under "Page".
 - How to try it with Playwright? Open `/parts/look`, check the radio "Largest": `<html>` has `data-size="largest"`, also after a reload.
-- What easily goes wrong? `?colors=`, `?type=` and `?size=` in an address go over what is remembered; choosing on "Look" takes them out. At "Largest" in a phone's width, long words must break and nothing scroll sideways (try /parts/opening and /parts/entrance in each font). With fonts that are late (route `**/*.woff2` with a delay) a page stays in the computer's font until reloaded, also on moving between parts, and nothing moves.
+- What easily goes wrong? `?colors=`, `?type=` and `?size=` in an address go over what is remembered; choosing on "Look" takes them out. At "Largest" in a phone's width, long words must break and nothing scroll sideways (try /parts/opening and /parts/entrance in each font). With fonts that are late (route `**/*.woff2` with a delay) a page stays in a stand-in until reloaded, also on moving between parts, and nothing moves; a font picked on "Look" shows all the same, when its files are there (after two seconds the choice is written anyway, and the font follows). Picking two quickly: the last one stays.
 
 ## Find Petal among the browser's tabs
 - What is there? A pink petal with a light vein on a rounded deep rose ground, as the tab's icon; 180 px for a home screen.
