@@ -46,6 +46,12 @@
 - How to try it with Playwright? Open `/parts/menu`, press "What to do with the album": the focus is on "Rename" ("Print" above it is disabled) and pointing at "Move to" opens nothing. See tests/parts.spec.ts.
 - What easily goes wrong? The arrow keys stuck on a disabled item; a submenu opened by pointing (that is script, which `disabled` does not stop); a hover background on a faded item; a swiped action left enabled.
 
+## Keep a dialog open while it saves
+- What is there? On Dialog, the state "Held while saving": "Add expense" opens "New expense" with "Amount" focused; "Save" takes three seconds, during which Escape does nothing and "Cancel" is disabled.
+- How does the person get to it? "Dialog" in the list, then "Held while saving"; by address `/parts/dialog?open=saving`.
+- How to try it with Playwright? Open that address, type (it lands in "Amount"), press "Save", press Escape twice: the dialog stays, then closes with "Expense saved". See tests/parts.spec.ts.
+- What easily goes wrong? A failed save that never lets go; Escape no longer closing a menu inside a held dialog; the second Escape in Chrome; the focus on a later opening.
+
 ## Send a form with a button
 - What is there? On Button, the state "Sends a form": a field and "Send message", which works for three seconds with the time passed, then says "Message sent". "Send invitation" (Field, "Error") and "Create group" (Dialog) send their forms the same way.
 - How does the person get to it? "Button" in the list, then "Sends a form" in "States".

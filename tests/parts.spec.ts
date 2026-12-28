@@ -299,3 +299,39 @@ test("pressing a button or choosing a tab changes no width", async ({ page }) =>
   // The highlight ends up exactly under its tab.
   await expect.poll(() => box(strip.locator(".tab-mark"))).toEqual(await box(paid));
 });
+
+test("a held dialog stays open on Escape and closes once it is let go", async ({ page }) => {
+  await page.goto("/parts/dialog");
+  const opener = page.getByRole("button", { name: "Add expense" });
+  const dialog = page.getByRole("dialog", { name: "New expense" });
+  await opener.click();
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeDisabled();
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Escape");
+  // Also when the focus has dropped out of the dialog.
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  // Not `toBeVisible`: a dialog that was closed stays in sight while it leaves.
+  await expect(page.locator("dialog[open]")).toHaveCount(1);
+  await expect(page.getByText("Expense saved")).toBeVisible();
+  await expect(dialog).toBeHidden();
+
+  // Let go: the next opening closes on Escape.
+  await opener.click();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("a dialog gives the first focus to the control it is told", async ({ page }) => {
+  await page.goto("/parts/dialog");
+  const opener = page.getByRole("button", { name: "Add expense" });
+  const dialog = page.getByRole("dialog", { name: "New expense" });
+  for (let i = 0; i < 2; i++) {
+    await opener.click();
+    await expect(dialog.getByRole("spinbutton", { name: "Amount" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+  }
+});

@@ -111,12 +111,46 @@ export const about: Record<string, About> = {
     details: ["After the first tooltip, the next ones show at once."],
   },
   dialog: {
-    code: `<Dialog
-  title="Leave this group?"
+    code: `const submit = async (e) => {
+  e.preventDefault();
+  setSaving(true);
+  try {
+    await save();
+    close();
+  } finally {
+    setSaving(false);
+  }
+};
+
+<Dialog
+  title="New expense"
   open={open}
   onClose={close}
+  held={saving}
+  first={amount}
 >
-  <Button onPress={leave}>Leave</Button>
+  <form onSubmit={submit}>
+    <Field
+      label="What for"
+      value={what}
+      onChange={setWhat}
+    />
+    <Field
+      ref={amount}
+      label="Amount"
+      value={sum}
+      onChange={setSum}
+    />
+    <Button submit busy={saving}>
+      Save
+    </Button>
+    <Button
+      disabled={saving}
+      onPress={close}
+    >
+      Cancel
+    </Button>
+  </form>
 </Dialog>`,
     details: ["The rest of the page dims and blurs behind it."],
   },

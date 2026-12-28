@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { Button, Dialog, Field, Menu, Tooltip, toast } from "../../petal";
 import { State } from "./State";
 
@@ -74,13 +74,31 @@ export function Tooltips() {
   );
 }
 
-type Open = "question" | "form" | "long";
+type Open = "question" | "form" | "long" | "saving";
 
 export function Dialogs() {
   // Kept in the address by name only, so that a test can open each one.
   const [open, setOpen] = useState(() => new URLSearchParams(location.search).get("open") as Open | null);
   const [name, setName] = useState("");
   const [tried, setTried] = useState(false);
+  const [what, setWhat] = useState("Firewood");
+  const [amount, setAmount] = useState("");
+  const [saving, setSaving] = useState(false);
+  const amountField = useRef<HTMLInputElement>(null);
+  const save = async (event: FormEvent): Promise<void> => {
+    event.preventDefault();
+    setSaving(true);
+    try {
+      // Stands in for a server.
+      await new Promise((done) => setTimeout(done, 3000));
+      toast("Expense saved");
+      setAmount("");
+      close();
+    } finally {
+      // Also after a failure, so that the dialog lets go again.
+      setSaving(false);
+    }
+  };
   const close = (): void => {
     setOpen(null);
     setTried(false);
@@ -103,6 +121,9 @@ export function Dialogs() {
       </State>
       <State name="Long words">
         <Button onPress={() => setOpen("long")}>Read the rules</Button>
+      </State>
+      <State name="Held while saving" note="While it saves, about three seconds, Escape does not close it.">
+        <Button onPress={() => setOpen("saving")}>Add expense</Button>
       </State>
       <Dialog title="Leave this group?" open={open === "question"} onClose={close}>
         <p>You can join again with a new invitation.</p>
@@ -145,6 +166,20 @@ export function Dialogs() {
         <div className="across">
           <Button onPress={close}>Close the rules</Button>
         </div>
+      </Dialog>
+      <Dialog title="New expense" open={open === "saving"} onClose={close} held={saving} first={amountField}>
+        <form className="stack" onSubmit={save}>
+          <Field label="What for" value={what} onChange={setWhat} />
+          <Field ref={amountField} label="Amount" type="number" value={amount} onChange={setAmount} />
+          <div className="across">
+            <Button submit kind="main" busy={saving}>
+              Save
+            </Button>
+            <Button disabled={saving} onPress={close}>
+              Cancel
+            </Button>
+          </div>
+        </form>
       </Dialog>
     </>
   );
