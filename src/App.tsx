@@ -1,5 +1,18 @@
 import { type ComponentType, useState, useSyncExternalStore } from "react";
-import { Button, type Light, type Look, lookChoices, PageHead, Select, setLook, shine, useLook } from "../petal";
+import {
+  BackToTop,
+  Button,
+  type Light,
+  type Look,
+  lookChoices,
+  PageHead,
+  Select,
+  setLook,
+  shine,
+  TopBar,
+  useLook,
+} from "../petal";
+import { useMatches } from "../petal/ui/scroller";
 import { type Entry, entries, groups } from "./catalogue";
 import { Buttons, Checks, Confirms, Fields, Holds, Selects } from "./demos/fields";
 import { ChoiceSets, EditableTexts, Forms, Helps, Labels, RadioSets } from "./demos/forms";
@@ -8,7 +21,7 @@ import { Looks } from "./demos/look";
 import { Dialogs, Menus, Tooltips } from "./demos/menus";
 import { Empties, Messages, Skeletons } from "./demos/messages";
 import { Counts, IconSwaps, Reveals, Rollings } from "./demos/numbers";
-import { Entrances, PageHeads } from "./demos/page";
+import { BackToTops, Entrances, PageHeads, ScrollColumnsDemo, TopBars } from "./demos/page";
 import { Folds, Links, TipSets, Whens, Workings } from "./demos/waiting";
 
 const demos: Record<string, ComponentType> = {
@@ -46,6 +59,9 @@ const demos: Record<string, ComponentType> = {
   count: Counts,
   reveal: Reveals,
   "icon-swap": IconSwaps,
+  "top-bar": TopBars,
+  "back-to-top": BackToTops,
+  "scroll-columns": ScrollColumnsDemo,
   "page-head": PageHeads,
   entrance: Entrances,
 };
@@ -112,18 +128,9 @@ function Switches({ onChange }: { onChange: () => void }) {
   );
 }
 
-function Parts({ open, query }: { open: Entry | undefined; query: string }) {
-  const [shown, setShown] = useState(false);
+function Parts({ open, query, shown }: { open: Entry | undefined; query: string; shown: boolean }) {
   return (
     <div className="side">
-      <div className="side-head">
-        <a className="home" href={`/${query}`}>
-          Petal
-        </a>
-        <button type="button" className="button choose" aria-expanded={shown} onClick={() => setShown(!shown)}>
-          All parts
-        </button>
-      </div>
       <nav className={shown ? "parts shown" : "parts"} aria-label="Parts">
         {groups.map((group) => (
           <div key={group.name}>
@@ -149,7 +156,7 @@ function Start({ query }: { query: string }) {
     <>
       <p>The shared parts, each shown working. Choose one.</p>
       {groups.map((group) => (
-        <section key={group.name} className="stack">
+        <section key={group.name} id={group.name.toLowerCase().replaceAll(" ", "-")} className="stack">
           <h2>{group.name}</h2>
           <ul className="ruled">
             {group.entries.map((entry) => (
@@ -169,23 +176,39 @@ export function App() {
   // Drawn again when a switch or the look changes, so that the links carry what the address now says.
   const [, setTurn] = useState(0);
   useLook();
+  const narrow = useMatches("(max-width: 700px)");
+  const [listed, setListed] = useState(false);
   const query = chosen();
   const path = location.pathname.replace(/\/$/, "");
   const open = entries.find((entry) => path === `/parts/${entry.slug}`);
   const Demo = open && demos[open.slug];
   const title = open?.title ?? (path ? "No such part" : "All parts");
   document.title = `${title} · Petal`;
+  const switches = <Switches onChange={() => setTurn((turn) => turn + 1)} />;
   return (
-    <div className="catalogue">
-      <Parts open={open} query={query} />
-      <main className="page stack">
-        <Switches onChange={() => setTurn((turn) => turn + 1)} />
-        <PageHead title={title} />
-        {open && <p>{open.use}</p>}
-        {Demo && <Demo />}
-        {!open && !path && <Start query={query} />}
-        {!open && path && <p>There is no part at this address. Choose one from the list.</p>}
-      </main>
-    </div>
+    <>
+      {/* In a narrow window the bar has to stay low, so the switches are in the page there. */}
+      <TopBar name="Petal" home={`/${query}`}>
+        {narrow ? (
+          <button type="button" className="button" aria-expanded={listed} onClick={() => setListed(!listed)}>
+            All parts
+          </button>
+        ) : (
+          switches
+        )}
+      </TopBar>
+      <div className="catalogue">
+        <Parts open={open} query={query} shown={narrow && listed} />
+        <main className="page stack">
+          {narrow && switches}
+          <PageHead title={title} />
+          {open && <p>{open.use}</p>}
+          {Demo && <Demo />}
+          {!open && !path && <Start query={query} />}
+          {!open && path && <p>There is no part at this address. Choose one from the list.</p>}
+          <BackToTop />
+        </main>
+      </div>
+    </>
   );
 }

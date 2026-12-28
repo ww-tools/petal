@@ -1,5 +1,6 @@
 /* Every shared part. A product imports from here, so that the files behind it can change. */
 export { Avatars } from "./Avatars";
+export { BackToTop } from "./BackToTop";
 export { Band } from "./Band";
 export { Button } from "./Button";
 export { Carousel } from "./Carousel";
@@ -30,12 +31,14 @@ export { place } from "./place";
 export { Radios } from "./Radios";
 export { Reveal } from "./Reveal";
 export { Rolling } from "./Rolling";
+export { ScrollColumns } from "./ScrollColumns";
 export { Select } from "./Select";
 export { Skeleton } from "./Skeleton";
 export { Tabs } from "./Tabs";
 export { Tips } from "./Tips";
 export { Toasts, toast } from "./Toast";
 export { Tooltip } from "./Tooltip";
+export { TopBar } from "./TopBar";
 export { useSaved } from "./useSaved";
 export { When } from "./When";
 export { Working } from "./Working";

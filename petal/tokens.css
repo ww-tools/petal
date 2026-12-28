@@ -14,6 +14,8 @@
   --row: 36px;
   --round: 5px;
   --edge: 28px;
+  /* What a TopBar covers at the top; it sets this itself. */
+  --top-bar-height: 0px;
   --small: max(14px, 0.875rem);
   --head: 1.25rem;
   --title: 1.75rem;

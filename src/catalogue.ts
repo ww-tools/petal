@@ -123,6 +123,24 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
     name: "Page",
     entries: [
       {
+        slug: "top-bar",
+        title: "TopBar",
+        parts: ["TopBar"],
+        use: "At the top of every page longer than the window, so that it stays in sight.",
+      },
+      {
+        slug: "back-to-top",
+        title: "BackToTop",
+        parts: ["BackToTop"],
+        use: "At the end of every page or box longer than itself, to get back up.",
+      },
+      {
+        slug: "scroll-columns",
+        title: "ScrollColumns",
+        parts: ["ScrollColumns"],
+        use: "For lists side by side, as on a board, each scrolling by itself.",
+      },
+      {
         slug: "look",
         title: "Look",
         parts: ["applyLook", "setLook", "useLook", "lookChoices"],

@@ -195,6 +195,108 @@ function plainElements(code, report) {
   }
 }
 
+/* ---------- parts known by what they do, under any name ---------- */
+
+/** Petal's classes for these parts. A rule that is only about them is rule 4's, not a second part. */
+const PART_CLASSES = new Set(["top-bar", "top-under", "to-top", "columns", "column", "column-body"]);
+/** A name that says it is the top of a page; not .card-header or .table-header. */
+const TOP_BAR =
+  /^((site|app|page|main|global|primary|mobile|sticky|fixed|top)[-_]?)?(top[-_]?bar|top[-_]?nav|nav[-_]?bar|app[-_]?bar|masthead)$|^(site|app|page|main|global|primary|mobile|sticky|fixed|top)[-_]?header$/i;
+/** What has a top of its own, which is not the page's. */
+const HOLDER = /dialog|modal|card|panel|drawer|popover|sheet|table|thead|menu|sidebar|column|lane/i;
+/** What a page is made of, around its top bar. */
+const PAGE_LEVEL = /^(html|body|main|:root|[#.](root|app|page|layout|shell|wrapper))$/i;
+const BOARD_COLUMN = /^(((kanban|board)[-_])?(column|lane|swimlane)|(kanban|board)[-_]?col)$/i;
+const COLUMN_INSIDE = /^(ul|ol|[.#](cards|tasks|items|list|body|content|scroll))$/i;
+const COLUMN_PART = /(__|[-_])(body|cards|tasks|items|list|scroll|scroller|content)$|(Body|Cards|List|Scroll|Content)$/;
+const BACK_CLASS = /^(back|scroll|go|return|jump)[-_]?(to[-_]?)?top([-_]?(button|btn|link|fab))?$/i;
+const BACK_WORDS = /^(back|scroll|go|return|jump)( back| up)? to (the )?top( of (the )?page)?$/i;
+const ONLY_SCROLLS_UP =
+  /^[{"'\s]*(\(\s*\)\s*=>\s*\{?\s*)?((window|document\.(documentElement|body))\??\.)?scrollTo\(\s*(0\s*,\s*0|\{\s*top\s*:\s*0\s*(,\s*behavior\s*:\s*["']\w+["']\s*)?,?\s*\})\s*\)[;\s}"']*$/;
+
+const namesIn = (compound) => [...compound.matchAll(/[.#](-?[_a-zA-Z][-\w]*)/g)].map((m) => m[1]);
+
+/** Whether a selector, as compounds from the outside in, is about the top of the page. */
+function namesTopBar(chain) {
+  const subject = chain.at(-1);
+  const around = chain.slice(0, -1);
+  const element = /^[a-z]+/.exec(subject)?.[0];
+  // .is-stuck and the like say how it is, not what it is.
+  const names = namesIn(subject).filter((n) => !/^((is|has)-.*|sticky|fixed|scrolled|stuck)$/.test(n));
+  if (names.some((n) => TOP_BAR.test(n.split("--")[0]))) return !around.some((c) => HOLDER.test(c));
+  // header, nav and .header are every card's too, so they count only for the page itself.
+  const plain = names.length ? names.every((n) => n === "header") : element === "header" || element === "nav";
+  return plain && around.every((c) => PAGE_LEVEL.test(c));
+}
+
+/** Whether a selector is about one column of a board, or what is listed in it. */
+function namesColumn(chain) {
+  const column = (name) => BOARD_COLUMN.test(name.split("--")[0]);
+  const names = namesIn(chain.at(-1));
+  if (names.some((n) => column(n) || (COLUMN_PART.test(n) && column(n.replace(COLUMN_PART, ""))))) return true;
+  return COLUMN_INSIDE.test(chain.at(-1)) && chain.slice(0, -1).some((c) => namesIn(c).some(column));
+}
+
+/** Rule 3 in style sheets: a top bar, a way back up or scrolling columns of the product's own. */
+function ownStyledParts(code, report) {
+  const open = [];
+  for (const rule of rulesOf(code).sort((a, b) => a.at - b.at)) {
+    // A nested rule is read with the selectors around it.
+    while (open.length && rule.at >= open.at(-1).end) open.pop();
+    const outer = open.at(-1)?.selectors;
+    const selectors = split(rule.selector, /,/).flatMap(({ text }) =>
+      outer ? outer.map((o) => (text.includes("&") ? text.replaceAll("&", o) : `${o} ${text}`)) : [text],
+    );
+    open.push({ selectors, end: code.indexOf(rule.declarations, rule.at) + rule.declarations.length });
+
+    const own = rule.declarations.replace(/[^;{}]*\{[^{}]*\}/g, "").trim();
+    const has = (pattern) => new RegExp(`(?:^|;)\\s*(?:${pattern})\\s*(!important\\s*)?(?=;|$)`).test(own);
+    const sticks =
+      has("position\\s*:\\s*(-webkit-)?(sticky|fixed)") &&
+      has("(top|inset-block-start)\\s*:\\s*0(px|rem|em)?|inset\\s*:\\s*0(px)?(\\s+0(px)?)?\\s+auto(\\s+0(px)?)?") &&
+      // Held at the bottom too, or as high as the window, it is a rail at the side.
+      !has("bottom\\s*:\\s*0(px)?|height\\s*:\\s*100[sld]?(vh|%)");
+    // In "overflow: a b", b is up and down.
+    const scrolls = has("(overflow-y\\s*:|overflow\\s*:(\\s*[a-z]+(?=\\s+(auto|scroll)))?)\\s*(auto|scroll)");
+
+    for (const selector of selectors) {
+      if (selector.includes("::")) continue;
+      const chain = compounds(selector).map((c) => c.replace(/(?!^):[-\w]+/g, ""));
+      if (!chain.length) continue;
+      const classes = classesIn(chain.at(-1));
+      if (classes.length && classes.every((name) => PART_CLASSES.has(name))) continue;
+      if (sticks && namesTopBar(chain)) report(rule.at, "its own bar that stays at the top", "TopBar");
+      else if (classes.some((name) => BACK_CLASS.test(name)))
+        report(rule.at, "its own way back to the top", "BackToTop");
+      else if (scrolls && namesColumn(chain)) report(rule.at, "its own columns that each scroll", "ScrollColumns");
+      else continue;
+      break;
+    }
+  }
+}
+
+/** Rule 3 in markup: a control that only goes back to the top, or one classed as such. */
+function ownWayUp(code, report) {
+  const say = (at) => report(at, "its own way back to the top", "BackToTop");
+  for (const tag of tags(code, "button|a|Button|Link")) {
+    const text = tag.to < 0 ? "" : code.slice(tag.from, tag.to);
+    const words = [text, ...["aria-label", "title", "label"].map((n) => tag.attributes[n]?.value ?? "")];
+    const named = words.some((word) =>
+      BACK_WORDS.test(
+        word
+          .replace(/<[^<>]*>|&\w+;|[{}"'`\u2190-\u21ff]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .replace(/\.$/, ""),
+      ),
+    );
+    const does = ["onClick", "onPress", "onclick"].some((n) => ONLY_SCROLLS_UP.test(tag.attributes[n]?.value ?? ""));
+    if (named || does) say(tag.at);
+  }
+  for (const m of code.matchAll(/(?<![-\w])class(?:Name)?\s*=\s*(?:\{\s*)?["'`]([^"'`]*)/g))
+    if (m[1].split(/\s+/).some((name) => BACK_CLASS.test(name))) say(m.index);
+}
+
 /** Definitions under a name Petal exports, also wrapped, or exported under one. */
 function ownParts(code, names, report) {
   const fromPetal = new Set();
@@ -430,8 +532,11 @@ export function drift(root = process.cwd(), folders = []) {
         for (const s of strings(code, "js"))
           if (s.text.includes("<"))
             seen = seen.slice(0, s.at) + s.text.replace(/[^\n]/g, " ") + seen.slice(s.at + s.text.length);
-      plainElements(seen, (at, what, name) => say(3, at, what, part(name)));
+      const report = (at, what, name) => say(3, at, what, part(name));
+      plainElements(seen, report);
+      ownWayUp(seen, report);
     }
+    if (kind === "css") ownStyledParts(code, (at, what, name) => say(3, at, what, part(name)));
 
     // 4
     if (kind === "css") styleRules(code, petal, lib, say);

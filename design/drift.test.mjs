@@ -194,6 +194,55 @@ describe("drift: each rule, with a look-alike and an exception", () => {
     expect(excepted(excuse)).toEqual(["src/a.tsx:1"]);
   });
 
+  it("3: a top bar, a way back up and scrolling columns under other names", () => {
+    const stuck = "{\n  position: sticky;\n  top: 0;\n}\n";
+    const scrolls = "{\n  overflow-y: auto;\n}\n";
+    const bad = app({
+      "src/a.css": ["header ", ".site-header ", ".shell .topBar.is-stuck ", ".page > nav "]
+        .map((selector) => selector + stuck)
+        .join(""),
+      "src/b.css": `.lane ${scrolls}.kanban-column__cards ${scrolls}.swimlane ul {\n  overflow: hidden auto;\n}\n`,
+      "src/c.css":
+        ".back-to-top {\n  right: 0;\n}\n.app-header {\n  &:hover {\n    top: 1px;\n  }\n  position: fixed;\n  inset: 0 0 auto;\n}",
+      "src/d.tsx":
+        'export const d = (\n  <>\n    <a href="#start">Back to top</a>\n    <Button aria-label="Scroll to top" onPress={up} />\n    <Button onPress={() => window.scrollTo({ top: 0, behavior: "smooth" })}>Up</Button>\n    <div className="scroll-to-top" />\n  </>\n);',
+    });
+    const top = "its own bar that stays at the top";
+    const up = "its own way back to the top";
+    const columns = "its own columns that each scroll";
+    expect(found(bad, 3)).toEqual([
+      `src/a.css:1 ${top}`,
+      `src/a.css:5 ${top}`,
+      `src/a.css:9 ${top}`,
+      `src/a.css:13 ${top}`,
+      `src/b.css:1 ${columns}`,
+      `src/b.css:4 ${columns}`,
+      `src/b.css:7 ${columns}`,
+      `src/c.css:1 ${up}`,
+      `src/c.css:4 ${top}`,
+      `src/d.tsx:3 ${up}`,
+      `src/d.tsx:4 ${up}`,
+      `src/d.tsx:5 ${up}`,
+      `src/d.tsx:6 ${up}`,
+    ]);
+    const notTheTop = ["thead th", ".card header", ".dialog .header", ".card-header", ".modal .navbar"];
+    const petals = [".table-header", ".top-bar", "header.top-bar"];
+    const good = app({
+      "src/a.css": [...notTheTop, ...petals].map((selector) => `${selector} ${stuck}`).join(""),
+      "src/b.css": `.column ${scrolls}.column-body ${scrolls}.board .columns ${scrolls}.sidebar ${scrolls}.left-column ${scrolls}.lanes {\n  overflow-x: auto;\n}\n.lane {\n  overflow: auto hidden;\n}\n.navbar {\n  position: fixed;\n  top: 0;\n  bottom: 0;\n}\n.header {\n  position: relative;\n  top: 0;\n}\n.card {\n  header ${stuck}}\n`,
+      "src/c.tsx":
+        'export function ScrollToTop() {\n  useEffect(() => window.scrollTo(0, 0), [path]);\n  return null;\n}\nexport const c = (\n  <>\n    <PageHead title="Back to top" />\n    <Button onPress={() => { next(); window.scrollTo(0, 0); }}>Next</Button>\n    <Link to="/">Back to top stories</Link>\n  </>\n);',
+    });
+    expect(found(good, 3)).toEqual([]);
+    const excuse = app({
+      "src/a.css": ".navbar { /* petal: the map lies under it */\n  position: fixed;\n  top: 0;\n}",
+      "src/b.css": ".lane { /* petal: drawn on a canvas */\n  overflow-y: scroll;\n}",
+      "src/c.tsx": 'export const c = <a href="#a">Back to top</a>; // petal: printed help',
+    });
+    expect(found(excuse, 3)).toEqual([]);
+    expect(excepted(excuse)).toEqual(["src/a.css:1", "src/b.css:1", "src/c.tsx:1"]);
+  });
+
   it("4: Petal's style set again", () => {
     const bad = app({
       "src/a.css":

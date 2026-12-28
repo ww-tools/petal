@@ -63,6 +63,9 @@ function App() {
   const { setLook } = ui;
   return (
     <main className="page stack">
+      <ui.TopBar name="Expenses" />
+      <ui.ScrollColumns label="Board" columns={[{ id: "a", name: "To do", children: <p>Shop.</p> }]} />
+      <ui.BackToTop />
       <ui.PageHead title="Expenses">
         <ui.Button kind="main" onPress={() => ui.toast("Expense added")}>Add expense</ui.Button>
       </ui.PageHead>

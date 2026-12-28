@@ -1,0 +1,156 @@
+/* What stays in sight: the top bar, the way back to the top, and lists that scroll side by side. */
+.top-bar,
+.top-under {
+  position: sticky;
+  z-index: 10;
+  padding: var(--s1) var(--edge);
+  border-bottom: 1px solid transparent;
+  background: var(--ground);
+}
+.top-bar {
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+}
+.top-bar[data-moved],
+.top-under[data-moved] {
+  border-bottom-color: var(--rule);
+}
+/* One line under the two, not one between them. */
+.top-bar:has(+ .top-under) {
+  border-bottom-color: transparent;
+}
+/* Focusing something that is always in sight must not scroll. */
+.top-bar *,
+.top-under * {
+  scroll-margin-top: calc(-1 * var(--top-bar-height));
+}
+.top-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+  font-family: var(--serif);
+  font-size: var(--head);
+  font-weight: 700;
+  text-decoration: none;
+}
+.top-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+.top-pages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+  padding: 0 var(--s3);
+  border-radius: 5px;
+  text-decoration: none;
+}
+.top-pages a:hover {
+  background: var(--tab-hover);
+}
+.top-pages a[aria-current="page"] {
+  background: var(--tab);
+  font-weight: 700;
+}
+.top-menu {
+  display: none;
+}
+.top-actions {
+  margin: 0 0 0 auto;
+}
+/* A Select here keeps its name for screen readers only, so that the bar stays low. */
+.top-actions .labeled > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.to-top-room[data-room] {
+  height: 60px;
+}
+.to-top {
+  position: fixed;
+  inset: auto;
+  width: var(--control);
+  height: var(--control);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--rule-2);
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--ink);
+  font-size: var(--head);
+  cursor: pointer;
+}
+.to-top:hover {
+  background: var(--tab);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  align-items: start;
+  gap: var(--s3);
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: max(240px, calc(100dvh - var(--top-bar-height) - var(--s5)));
+  border-radius: 3px;
+  background: var(--aside);
+}
+/* The page can move too, at the end of a list or in a narrow window: the name then stays under the top bar. */
+.column > h3 {
+  position: sticky;
+  top: var(--top-bar-height);
+  z-index: 1;
+  padding: var(--s2) 12px;
+  border-bottom: var(--light-rule);
+  background: var(--aside);
+}
+/* Nor does anything the keyboard goes to hide under the name. */
+.column-body,
+.column-body * {
+  scroll-margin-top: 3.5rem;
+}
+.column-body {
+  position: relative;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 12px;
+}
+.column-body:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (max-width: 700px) {
+  .top-pages {
+    display: none;
+  }
+  .top-menu {
+    display: block;
+  }
+  .column {
+    max-height: none;
+  }
+  .column-body {
+    overflow: visible;
+  }
+}
+/* In a low or narrow window only the bar itself stays. */
+@media (max-width: 700px), (max-height: 500px) {
+  .top-under {
+    position: static;
+  }
+  .top-bar:has(+ .top-under)[data-moved] {
+    border-bottom-color: var(--rule);
+  }
+}
