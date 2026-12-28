@@ -85,12 +85,14 @@ function look(): { problems: string[]; controls: { at: number; what: string }[] 
   });
   const theirs = (e: Element): boolean => documents.some((box) => box.contains(e));
 
-  // No sideways scrolling, of the page or of a part of it. A row of tabs may scroll.
+  // No sideways scrolling, of the page or of a part of it. A row of tabs may scroll, and so may a board of ScrollColumns that asks for it.
   const root = document.documentElement;
   const widest = Math.max(root.scrollWidth, document.body.scrollWidth);
   if (widest > root.clientWidth)
     problems.push(`rule sideways-scroll: the page is ${widest} px wide in a window of ${root.clientWidth}`);
-  for (const e of all('body *:not(input, textarea, select, [role="tablist"], nav.tabs:has(> .tab-mark))')) {
+  for (const e of all(
+    'body *:not(input, textarea, select, [role="tablist"], nav.tabs:has(> .tab-mark), .columns[data-over])',
+  )) {
     if (theirs(e)) continue;
     if (/auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1 && shown(e))
       problems.push(`rule sideways-scroll: ${what(e)} scrolls sideways`);

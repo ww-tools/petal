@@ -60,6 +60,21 @@ function shown(box: HTMLElement | null): DOMRect {
   return new DOMRect(left, high, Math.min(r.right, whole.right) - left, Math.min(r.bottom, whole.bottom) - high);
 }
 
+/** Scrolls a box, or the page (null), to its start and puts the keyboard there. */
+export function toStart(box: HTMLElement | null): void {
+  const bar = [...document.querySelectorAll<HTMLElement>(".top-bar")].find((e) => !scrollerOf(e));
+  // The keyboard first, without scrolling, so that the next Tab is the first thing at the top.
+  const top = box ?? bar ?? document.body;
+  if (!top.hasAttribute("tabindex")) {
+    top.tabIndex = -1;
+    top.addEventListener("blur", () => top.removeAttribute("tabindex"), { once: true });
+  }
+  top.focus({ preventScroll: true });
+  // A box whose start is out of sight comes back into it, below what stays at the top.
+  box?.scrollIntoView({ block: "nearest" });
+  (box ?? window).scrollTo({ top: 0, behavior: still() ? "instant" : "smooth" });
+}
+
 /**
  * A button back to the top, at the lower right once more than one window height has gone by. Put it at the end of what
  * scrolls, the page or a box: it keeps room there, so that it never lies over the last row, and moves aside from
@@ -133,19 +148,7 @@ export function BackToTop() {
 
   const up = (): void => {
     const room = end.current;
-    if (!room) return;
-    const box = scrollerOf(room);
-    const bar = [...document.querySelectorAll<HTMLElement>(".top-bar")].find((e) => !scrollerOf(e));
-    // The keyboard first, without scrolling, so that the next Tab is the first thing at the top.
-    const top = box ?? bar ?? document.body;
-    if (!top.hasAttribute("tabindex")) {
-      top.tabIndex = -1;
-      top.addEventListener("blur", () => top.removeAttribute("tabindex"), { once: true });
-    }
-    top.focus({ preventScroll: true });
-    // A box whose start is out of sight comes back into it, below what stays at the top.
-    box?.scrollIntoView({ block: "nearest" });
-    (box ?? window).scrollTo({ top: 0, behavior: still() ? "instant" : "smooth" });
+    if (room) toStart(scrollerOf(room));
   };
 
   return (

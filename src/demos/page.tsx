@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { BackToTop, Band, Button, Entrance, Menu, PageHead, ScrollColumns, TopBar, toast } from "petal";
+import { useRef, useState } from "react";
 import { State } from "./State";
 
 export function PageHeads() {
@@ -131,30 +131,76 @@ export function BackToTops() {
   );
 }
 
+/** Its name, its width beside the others and how many chores it has at first. */
 const board = [
-  ["todo", "To do", 24],
-  ["doing", "Doing", 3],
-  ["done", "Done", 16],
+  ["To do", 1.2, 40],
+  ["Shopping", 1, 4],
+  ["Doing", 1.5, 3],
+  ["Waiting for an answer", 1, 2],
+  ["Ready to check", 1, 2],
+  ["Done", 1.1, 16],
 ] as const;
 
+const CHORE = "text/x-chore";
+
 export function ScrollColumnsDemo() {
+  const [chores, setChores] = useState(() =>
+    board.flatMap(([column, , count]) =>
+      Array.from({ length: count }, (_, n) => ({ name: `${column}: chore ${n + 1}`, column: column as string })),
+    ),
+  );
+  const dragged = useRef("");
+  const move = (name: string, to: string): void =>
+    setChores((all) => [
+      ...all.filter((chore) => chore.name !== name),
+      ...all.filter((chore) => chore.name === name).map((chore) => ({ ...chore, column: to })),
+    ]);
   return (
-    <State wide name="A board" note="Each list scrolls by itself. In a narrow window they follow one another.">
+    <State
+      wide
+      name="A board"
+      note="Drag a chore to another list, or press it to move it. In a narrow window the lists follow one another."
+    >
       <ScrollColumns
         label="Chores"
-        columns={board.map(([id, name, count]) => ({
-          id,
-          name,
-          children: (
-            <ul className="ruled">
-              {Array.from({ length: count }, (_, n) => `${name}: chore ${n + 1}`).map((chore) => (
-                <li key={chore} className="row">
-                  {chore}
-                </li>
-              ))}
-            </ul>
-          ),
-        }))}
+        className="chore-board"
+        narrowest={8}
+        sideways
+        fill
+        edges
+        columns={board.map(([column, share]) => {
+          const inIt = chores.filter((chore) => chore.column === column);
+          return {
+            id: column.toLowerCase().replaceAll(" ", "-"),
+            name: column,
+            share,
+            count: inIt.length,
+            accepts: (data) => data.types.includes(CHORE) && !inIt.some((chore) => chore.name === dragged.current),
+            onDrop: (event) => move(event.dataTransfer.getData(CHORE), column),
+            children: (
+              <ul>
+                {inIt.map(({ name }) => (
+                  <li
+                    key={name}
+                    draggable
+                    onDragStart={(event) => {
+                      dragged.current = name;
+                      event.dataTransfer.setData(CHORE, name);
+                    }}
+                  >
+                    <Menu
+                      name={name}
+                      label={`Move ${name}`}
+                      items={board
+                        .filter(([to]) => to !== column)
+                        .map(([to]) => ({ name: to, act: () => move(name, to) }))}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ),
+          };
+        })}
       />
     </State>
   );

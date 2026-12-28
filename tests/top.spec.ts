@@ -168,8 +168,8 @@ test("lists side by side scroll each by themselves, with their names in sight", 
     await page.goto("/parts/scroll-columns");
     await page.locator(".column-body").first().hover();
     for (let n = 0; n < 14; n++) await page.mouse.wheel(0, 200);
-    // To the end of the board; on a narrower window the part's code follows below it.
-    await page.locator(".columns").evaluate((e) => e.scrollIntoView({ block: "end" }));
+    // The board fills the window, so the page is moved on by hand: its code follows below it.
+    await page.evaluate(() => scrollTo(0, 300));
     expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
     const top = await box(bar(page));
     for (const heading of await page.locator(".column > h3").all())
@@ -211,4 +211,174 @@ test("in a narrow window the list of all parts opens in sight from the bar", asy
   await expect(toTop(page)).toBeHidden();
   await all.click();
   await expect(toTop(page)).toBeVisible();
+});
+
+const column = (page: Page, name: string) =>
+  page.locator(".column").filter({ has: page.getByRole("region", { name, exact: true }) });
+const names = ["To do", "Shopping", "Doing", "Waiting for an answer", "Ready to check", "Done"];
+
+test("lists side by side take widths, a class and a count", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/parts/scroll-columns");
+  await expect(page.locator("section.columns.chore-board")).toBeVisible();
+  const boxes = [];
+  for (const name of names) boxes.push(await box(column(page, name)));
+  for (const [n, at] of boxes.entries()) {
+    expect(at.y).toBe(boxes[0]?.y);
+    if (n) expect(at.x).toBeGreaterThan((boxes[n - 1]?.x ?? 0) + (boxes[n - 1]?.width ?? 0));
+    expect(at.x + at.width).toBeLessThanOrEqual(1280);
+  }
+  // Doing has a share of 1.5, Shopping of 1.
+  expect((boxes[2]?.width ?? 0) / (boxes[1]?.width ?? 1)).toBeCloseTo(1.5, 1);
+
+  // The count is read with the heading, not as part of the list's name, and keeps the last word company.
+  await expect(page.getByRole("heading", { name: "Ready to check 2", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Ready to check", exact: true })).toBeVisible();
+  for (const name of names) {
+    const together = await column(page, name)
+      .locator("h3")
+      .evaluate((heading) => {
+        const [words, count] = heading.querySelectorAll("span");
+        const last = [...(words?.getClientRects() ?? [])].at(-1);
+        const at = count?.getBoundingClientRect();
+        return !!last && !!at && at.top < last.bottom && at.bottom > last.top;
+      });
+    expect(together, name).toBe(true);
+  }
+
+  // Where they do not fit at their narrowest, the strip scrolls sideways, and the page does not.
+  await page.setViewportSize({ width: 1024, height: 800 });
+  const strip = page.locator(".chore-board");
+  await expect(strip).toHaveAttribute("data-over", "");
+  await strip.evaluate((e) => e.scrollTo(e.scrollWidth, 0));
+  expect(await strip.evaluate((e) => e.scrollLeft)).toBeGreaterThan(0);
+  expect((await box(column(page, "Done"))).y).toBe((await box(column(page, "To do"))).y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1024);
+  const head = await box(column(page, "Done").locator("h3"));
+  expect(head.y).toBeCloseTo((await box(column(page, "Done"))).y, 0);
+});
+
+test("a column is marked while something may be dropped on it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/parts/scroll-columns");
+  const [from, to] = [column(page, "To do"), column(page, "Done")];
+  const marked = page.locator(".column[data-drop]");
+  const over = async (locator: Locator) => {
+    const at = await box(locator);
+    await page.mouse.move(at.x + at.width / 2, at.y + Math.min(at.height / 2, 200), { steps: 4 });
+  };
+  await over(page.getByRole("button", { name: "Move To do: chore 1", exact: true }));
+  await page.mouse.down();
+  // Its own list cannot take it.
+  await over(from);
+  await expect(marked).toHaveCount(0);
+  await over(to.locator("h3"));
+  await expect(to).toHaveAttribute("data-drop", "");
+  expect(await to.evaluate((e) => getComputedStyle(e, "::after").outlineStyle)).toBe("solid");
+  // Passing over the cards inside keeps the mark.
+  for (const n of [1, 2, 3]) {
+    await over(page.getByRole("button", { name: `Move Done: chore ${n}`, exact: true }));
+    await expect(to).toHaveAttribute("data-drop", "");
+  }
+  await over(page.getByRole("heading", { name: "A board" }));
+  await expect(marked).toHaveCount(0);
+  await over(to);
+  await expect(marked).toHaveCount(1);
+  // Let go where nothing takes it: the mark is gone too.
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(marked).toHaveCount(0);
+
+  await over(page.getByRole("button", { name: "Move To do: chore 1", exact: true }));
+  await page.mouse.down();
+  await over(to.locator("h3"));
+  await over(to);
+  await page.mouse.up();
+  await expect(marked).toHaveCount(0);
+  await expect(to.getByRole("button", { name: "Move To do: chore 1", exact: true })).toBeAttached();
+  await expect(page.getByRole("heading", { name: "Done 17", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "To do 39", exact: true })).toBeVisible();
+
+  // The other way: pressing a card names the lists it can go to.
+  await page.getByRole("button", { name: "Move Shopping: chore 1", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Doing" }).click();
+  await expect(page.getByRole("heading", { name: "Doing 4", exact: true })).toBeVisible();
+});
+
+test("among cards that fill a column the way back to the top always has a place", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/parts/scroll-columns");
+  const list = page.getByRole("region", { name: "To do", exact: true });
+  const up = page.getByRole("button", { name: "Back to top of To do" });
+  // A list that is not long has no line, and no list has a button floating in it.
+  await expect(page.locator(".column-top:not([hidden])")).toHaveCount(1);
+  await expect(page.locator(".column-body .to-top")).toHaveCount(0);
+  await expect(up).toBeHidden();
+  const height = await list.evaluate((e) => e.clientHeight);
+  await list.evaluate((e) => e.scrollTo(0, e.clientHeight - 1));
+  await expect(up).toBeHidden();
+  await list.evaluate((e) => e.scrollTo(0, e.clientHeight + 10));
+  await expect(up).toBeVisible();
+  // Its room was there all along, under the list.
+  expect(await list.evaluate((e) => e.clientHeight)).toBe(height);
+  await toEnd(page);
+  await expect(up).toBeInViewport({ ratio: 1 });
+  expect((await box(up)).y).toBeGreaterThanOrEqual((await box(list)).y + height);
+  await up.click();
+  await expect.poll(() => list.evaluate((e) => e.scrollTop)).toBe(0);
+  await expect(list).toBeFocused();
+  await expect(up).toBeHidden();
+
+  await page.setViewportSize({ width: 390, height: 700 });
+  await expect(page.getByRole("button", { name: "All parts" })).toBeVisible();
+  await expect(page.locator(".column-top")).toHaveCount(0);
+  // The lists follow one another, each as wide as the page.
+  for (const name of names) expect((await box(column(page, name))).width, name).toBe(358);
+  const button = page.getByRole("button", { name: "Back to top", exact: true });
+  for (let y = 800; y < 2400; y += 130) {
+    await page.evaluate((to) => scrollTo(0, to), y);
+    await expect(button, `at ${y}`).toBeVisible();
+    const under = await button.evaluate((self) => {
+      const a = self.getBoundingClientRect();
+      return [...document.querySelectorAll("[draggable] button")].filter((card) => {
+        const b = card.getBoundingClientRect();
+        return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      }).length;
+    });
+    expect(under, `at ${y}`).toBe(0);
+  }
+
+  // A product's own sticky line under the bar: the name stays below that too, and so does what the keyboard goes to.
+  await page.locator(".chore-board").evaluate((e) => e.style.setProperty("--columns-under", "3rem"));
+  const card = page.getByRole("button", { name: "Move To do: chore 20", exact: true });
+  await card.evaluate((e) => e.scrollIntoView());
+  const under = await box(bar(page));
+  const name = await box(page.getByRole("heading", { name: "To do 40" }));
+  expect(name.y).toBeCloseTo(under.height + 48, 0);
+  expect((await box(card)).y).toBeGreaterThanOrEqual(name.y + name.height);
+});
+
+test("lists side by side fill the window and show where more is hidden", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/parts/scroll-columns");
+  const ends = () =>
+    page.locator(".column").evaluateAll((all) => all.map((e) => Math.round(e.getBoundingClientRect().bottom)));
+  await expect.poll(ends).toEqual(Array(6).fill(900));
+  const line = (name: string) =>
+    page.getByRole("region", { name, exact: true }).evaluate((e) => {
+      const style = getComputedStyle(e);
+      return [style.borderTopColor, style.borderBottomColor].map((color) => color !== "rgba(0, 0, 0, 0)");
+    });
+  await expect.poll(() => line("To do")).toEqual([false, true]);
+  expect(await line("Shopping")).toEqual([false, false]);
+  const list = page.getByRole("region", { name: "To do", exact: true });
+  await list.evaluate((e) => e.scrollTo(0, 100));
+  await expect.poll(() => line("To do")).toEqual([true, true]);
+  await list.evaluate((e) => e.scrollTo(0, e.scrollHeight));
+  await expect.poll(() => line("To do")).toEqual([true, false]);
+  // Another height of window, and in a low one the floor shows a few rows.
+  await page.setViewportSize({ width: 1440, height: 700 });
+  await expect.poll(ends).toEqual(Array(6).fill(700));
+  await page.setViewportSize({ width: 1440, height: 360 });
+  await expect.poll(async () => (await box(column(page, "Shopping"))).height).toBe(240);
 });
