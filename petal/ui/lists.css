@@ -22,7 +22,12 @@
 }
 .tabs button[aria-selected="true"] {
   background: var(--tab);
-  font-weight: 700;
+}
+/* Forced colors drop every ground, the highlight's too. */
+@media (forced-colors: active) {
+  .tabs button[aria-selected="true"] {
+    text-decoration: underline;
+  }
 }
 /* The highlight that slides. Until script has placed it, the chosen tab is coloured by itself. */
 .tabs.marked button[aria-selected="true"] {

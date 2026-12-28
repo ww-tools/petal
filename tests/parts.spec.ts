@@ -1,5 +1,5 @@
 // What the parts promise that the design rules cannot see.
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 const root = (page: Page, property: string) =>
   page.evaluate((name) => getComputedStyle(document.documentElement).getPropertyValue(name), property);
@@ -260,4 +260,42 @@ test("a disabled row action is disabled in both places", async ({ page }) => {
   const swiped = page.locator('li[data-id="Flour"] .row-actions button');
   await expect(swiped).toHaveCount(2);
   for (const button of await swiped.all()) await expect(button).toBeDisabled();
+});
+
+test("pressing a button or choosing a tab changes no width", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const box = async (locator: Locator) => {
+    const found = await locator.boundingBox();
+    if (!found) throw new Error("not in sight");
+    return found;
+  };
+  // Where the pressed one is and how wide, and where what stands beside it is.
+  const stays = async (pressed: Locator, beside: Locator, state: "aria-pressed" | "aria-selected") => {
+    await expect(pressed).toHaveAttribute(state, "false");
+    const before = [await box(pressed), await box(beside)];
+    await pressed.click();
+    await expect(pressed).toHaveAttribute(state, "true");
+    expect([await box(pressed), await box(beside)]).toEqual(before);
+  };
+  await page.goto("/parts/button");
+  await page.evaluate(() => document.fonts.ready);
+  const like = page.getByRole("button", { name: "Like", exact: true });
+  await like.scrollIntoViewIfNeeded();
+  await stays(like, page.getByRole("button", { name: "Like without a connection" }), "aria-pressed");
+
+  const light = page.getByRole("group", { name: "Light" });
+  const day = light.getByRole("button", { name: "Day" });
+  const lamplight = light.getByRole("button", { name: "Lamplight" });
+  const colors = page.getByRole("combobox", { name: "Colors" }).first();
+  await stays(lamplight, colors, "aria-pressed");
+  await stays(day, lamplight, "aria-pressed");
+
+  await page.goto("/parts/tabs");
+  await page.evaluate(() => document.fonts.ready);
+  const strip = page.getByRole("tablist").first();
+  const paid = strip.getByRole("tab", { name: "Paid" });
+  await paid.scrollIntoViewIfNeeded();
+  await stays(paid, strip.getByRole("tab", { name: "All" }), "aria-selected");
+  // The highlight ends up exactly under its tab.
+  await expect.poll(() => box(strip.locator(".tab-mark"))).toEqual(await box(paid));
 });

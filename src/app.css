@@ -24,10 +24,6 @@ main.page {
 .switches .across {
   gap: var(--s1);
 }
-/* Room for the bold words of the pressed one, so that nothing beside them moves. */
-.switches .across .button {
-  min-width: 6.5rem;
-}
 .switches .labeled {
   width: 11rem;
 }

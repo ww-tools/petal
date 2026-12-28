@@ -60,9 +60,21 @@
   }
 }
 
+/* Marked without bold words, which are wider: a line tells it from one that is only pointed at, which has the same
+   ground. A border, so that forced colors keep it. */
 .button[aria-pressed="true"] {
+  position: relative;
   background: var(--tab);
-  font-weight: 700;
+}
+/* Not under the moving line of a busy button. */
+.button[aria-pressed="true"]:not(:has(.busy-line))::after {
+  content: "";
+  position: absolute;
+  right: var(--s2);
+  bottom: var(--s1);
+  left: var(--s2);
+  border-bottom: 2px solid var(--line);
+  pointer-events: none;
 }
 
 .field[aria-invalid="true"] {
