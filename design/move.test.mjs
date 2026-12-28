@@ -29,6 +29,7 @@ import { Field } from "petal";
 `;
   const root = product({
     "package.json": PACKAGE,
+    "petal-1.2.3.tgz": "",
     "src/a.ts": source,
     "CLAUDE.md": "Parts are in vendor/petal.\n",
     "vendor/charts/index.ts": 'import { Button } from "../petal/ui";\n',
@@ -38,15 +39,14 @@ import { Field } from "petal";
   expect(read(root, "vendor/charts/index.ts")).toBe('import { Button } from "../petal/ui";\n');
   for (const place of ["src/a.ts:1:", "src/a.ts:2:", "CLAUDE.md:1:", "vendor/charts/index.ts:1:", "vitest settings"])
     expect(left.filter((line) => line.startsWith(place))).toHaveLength(1);
-  // Another package has the name on npm's public registry.
-  expect(left.join("\n")).toContain('another package called "petal"');
-  expect(JSON.parse(read(root, "package.json")).dependencies).toEqual({ petal: "1.2.3" });
+  expect(JSON.parse(read(root, "package.json")).dependencies).toEqual({ petal: "file:petal-1.2.3.tgz" });
   expect(existsSync(join(root, "vendor/petal"))).toBe(false);
   expect(move(root, "1.2.3").changed).toEqual([]);
 });
 
 it("keeps the other libraries listed", () => {
-  const root = product({ "package.json": PACKAGE, "mandalia.json": '{ "libraries": ["charts", "petal"] }\n' });
+  const mandalia = '{ "libraries": ["charts", "petal"] }\n';
+  const root = product({ "package.json": PACKAGE, "mandalia.json": mandalia, "petal-1.2.3.tgz": "" });
   move(root, "1.2.3");
   expect(read(root, "mandalia.json")).toBe('{ "libraries": ["charts"] }\n');
 });
@@ -55,6 +55,38 @@ it("changes nothing when there is nothing to move or no such file", () => {
   const root = product({ "package.json": PACKAGE });
   expect(() => move(root, "petal-9.9.9.tgz")).toThrow("no packed file");
   rmSync(join(root, "vendor"), { recursive: true });
-  expect(() => move(root, "1.2.3")).toThrow("nothing to move");
+  expect(() => move(root, "file:petal-1.2.3.tgz")).toThrow("nothing to move");
   expect(read(root, "package.json")).toBe(PACKAGE);
+});
+
+it("petal-move never names a bare version and updates to a newer packed file", () => {
+  const manifest = '{\n  "dependencies": {\n    "petal": "file:petal-0.9.0.tgz"\n  }\n}\n';
+  const root = product({ "package.json": manifest, "petal-0.9.0.tgz": "" });
+  rmSync(join(root, "vendor"), { recursive: true });
+  const has = (name) => existsSync(join(root, name));
+  const petal = () => JSON.parse(read(root, "package.json")).dependencies.petal;
+
+  expect(() => move(root, "0.10.0")).toThrow(/no petal-0\.10\.0\.tgz here.*beside package\.json/);
+  expect(read(root, "package.json")).toBe(manifest);
+  expect(has("petal-0.9.0.tgz")).toBe(true);
+
+  // Names that are not exactly a packed Petal stay.
+  const kept = ["petal-charts-1.0.0.tgz", "petal-old.tgz", "petal-0.1.0.tgz.bak"];
+  for (const name of [...kept, "petal-0.10.0.tgz", "petal-0.10.0-rc.1.tgz"]) writeFileSync(join(root, name), "");
+  const { changed, left } = move(root, "petal-0.10.0.tgz");
+  expect(petal()).toBe("file:petal-0.10.0.tgz");
+  expect(changed).toEqual(["package.json", "petal-0.10.0-rc.1.tgz (removed)", "petal-0.9.0.tgz (removed)"]);
+  expect(left.join("\n")).toContain("run npm install");
+  for (const name of [...kept, "petal-0.10.0.tgz"]) expect(has(name), name).toBe(true);
+  expect(move(root, "petal-0.10.0.tgz").changed).toEqual([]);
+  expect(move(root, "0.10.0").changed).toEqual([]);
+
+  // A file that is not there takes nothing with it, and going back keeps the newer one.
+  move(root, "file:petal-2.0.0.tgz");
+  expect(has("petal-0.10.0.tgz")).toBe(true);
+  writeFileSync(join(root, "petal-0.9.0.tgz"), "");
+  const back = move(root, "0.9.0");
+  expect(petal()).toBe("file:petal-0.9.0.tgz");
+  expect(has("petal-0.10.0.tgz")).toBe(true);
+  expect(back.left.join("\n")).toContain("petal-0.10.0.tgz: newer");
 });

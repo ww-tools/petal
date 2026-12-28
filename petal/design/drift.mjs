@@ -545,6 +545,27 @@ function dependsOnPetal(root) {
   }
 }
 
+/** The name package.json gives petal when it is not a packed file that lies in the product, or null. */
+function unpacked(root, text) {
+  let manifest;
+  try {
+    manifest = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const named = (kinds) => kinds.map((kind) => manifest[kind]?.petal).filter((spec) => spec !== undefined);
+  const own = named(["dependencies", "devDependencies", "optionalDependencies"]);
+  // A peer that the product installs itself takes that one; alone, npm fetches it.
+  const specs = own.length ? own : named(["peerDependencies"]);
+  const packed = (spec) => {
+    const path = /^file:(?!\/)(.+\.tgz)$/.exec(spec)?.[1];
+    if (!path) return false;
+    const file = resolve(root, path);
+    return !relative(root, file).startsWith("..") && (statSync(file, { throwIfNoEntry: false })?.isFile() ?? false);
+  };
+  return specs.find((spec) => !packed(spec)) ?? null;
+}
+
 /** What the product at `root` keeps of its own, within `folders`: { findings, exceptions }. */
 export function drift(root = process.cwd(), folders = []) {
   root = realpathSync(root);
@@ -753,8 +774,29 @@ export function drift(root = process.cwd(), folders = []) {
       add(where, 1, 8, "the product has Petal and imports nothing from it", `${lib}/base.css and ${parts}`);
   }
 
+  // 9: what npm would install, and what is left over.
+  const line = manifest.split("\n").findIndex((l) => /"petal"\s*:/.test(l)) + 1;
+  const spec = unpacked(root, manifest);
+  if (spec !== null)
+    add(
+      "package.json",
+      line || 1,
+      9,
+      `petal is named "${spec}", no packed file that is here: this installs another package from npm's registry`,
+      "file:petal-<version>.tgz, with that file beside package.json (petal-move petal-<version>.tgz)",
+    );
+  // In Petal's own repository `npm run pack` leaves one per version.
+  const packs = own ? [] : files.filter((f) => /^petal-\d+\.\d+\.\d+(-[\w.]+)?\.tgz$/.test(f));
+  if (manifest && packs.length > 1)
+    add(
+      "package.json",
+      line || 1,
+      9,
+      `more than one packed Petal lies here (${packs.join(", ")})`,
+      "the one package.json names, and delete the others",
+    );
+
   if (copy && installed) {
-    const line = manifest.split("\n").findIndex((l) => /"petal"\s*:/.test(l)) + 1;
     add(
       "package.json",
       line,
