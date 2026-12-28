@@ -32,6 +32,84 @@ const SPARKLE_NAME =
 const STRING = /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`/g;
 const BAD_LABEL = /^(submit|ok)$/;
 
+/** A value as a message quotes it: on one line and short. */
+function short(value) {
+  const line = value.trim().replace(/\s+/g, " ");
+  return line.length > 80 ? `${line.slice(0, 80)}...` : line;
+}
+
+/**
+ * Walks code from `from`, noting in `found` every string and template, also those inside ${…}, and every pair of
+ * brackets. With `hole` it stops at the } that closes a ${ and returns its offset.
+ */
+function walk(code, from, found, hole = false) {
+  const open = [];
+  for (let i = from; i < code.length; i++) {
+    const c = code[i];
+    if (c === '"' || c === "'" || c === "`") {
+      const end = readString(code, i, found);
+      if (end > i) i = end - 1;
+    } else if (c === "/") {
+      const comment = code[i - 1] !== ":" && /^(\/\*[\s\S]*?\*\/|\/\/.*)/.exec(code.slice(i));
+      const regex =
+        /(^|[(,=:[!&|?{;]|\breturn)$/.test(code.slice(Math.max(0, i - 30), i).trimEnd()) &&
+        /^\/(?:\\.|\[(?:\\.|[^\]\n])*\]|[^/\\\n])+\//.exec(code.slice(i));
+      const skipped = comment || regex;
+      if (skipped) i += skipped[0].length - 1;
+    } else if ("([{".includes(c)) open.push(i);
+    else if (")]}".includes(c)) {
+      if (open.length) found.pairs.push({ open: open.pop(), close: i });
+      else if (hole && c === "}") return i;
+    }
+  }
+  return -1;
+}
+
+/** The end of the string or template starting at `from`, or -1 when the quote there opens none (it's). */
+function readString(code, from, found = { strings: [], pairs: [] }) {
+  const quote = code[from];
+  if (quote === "'" && /\w/.test(code[from - 1] ?? "")) return -1;
+  const holes = [];
+  for (let i = from + 1; i < code.length; i++) {
+    if (code[i] === "\\") i++;
+    else if (code[i] === quote) {
+      found.strings.push({ from, to: i + 1, holes });
+      return i + 1;
+    } else if (quote !== "`" && code[i] === "\n") return -1;
+    else if (quote === "`" && code[i] === "$" && code[i + 1] === "{") {
+      const end = walk(code, i + 2, found, true);
+      if (end < 0) return -1;
+      holes.push([i, end + 1]);
+      i = end;
+    }
+  }
+  return -1;
+}
+
+/** The strings and bracket pairs of a piece of code, and which offsets are text inside a string. */
+function read(code) {
+  const found = { strings: [], pairs: [] };
+  walk(code, 0, found);
+  found.strings.sort((a, b) => a.from - b.from);
+  const inside = new Uint8Array(code.length);
+  // Outer strings come first, so a string inside ${…} marks its own text again after its hole is cleared.
+  for (const { from, to, holes } of found.strings) {
+    inside.fill(1, from + 1, to - 1);
+    for (const [a, b] of holes) inside.fill(0, a, b);
+  }
+  return { ...found, inside };
+}
+
+/** A template's text with each ${…} and its unit replaced by 0, every other offset kept. */
+function filled(code, { from, to, holes }) {
+  let text = code.slice(from + 1, to - 1);
+  for (const [a, b] of holes) {
+    const end = b + /^[a-z%]*/i.exec(code.slice(b))[0].length;
+    text = text.slice(0, a - from - 1) + "0".padEnd(end - a) + text.slice(end - from - 1);
+  }
+  return text;
+}
+
 /** Blanks comments, keeping every offset, and notes the lines excused by a "design:" comment. */
 export function uncomment(text, kind, excused) {
   const out = text.split("");
@@ -52,10 +130,8 @@ export function uncomment(text, kind, excused) {
         end = text.indexOf("\n", i);
         end = end < 0 ? to : end;
         blank(i, end);
-      } else if (`"'\``.includes(text[i]) && !(text[i] === "'" && /\w/.test(text[i - 1] ?? ""))) {
-        const string = new RegExp(STRING.source, "y");
-        string.lastIndex = i;
-        if (string.test(text)) end = string.lastIndex;
+      } else if (`"'\``.includes(text[i])) {
+        end = readString(text, i);
       } else if (lang === "js" && text[i] === "/" && /(^|[(,=:[!&|?{;]|\breturn)$/.test(before)) {
         const regex = /^\/(?:\\.|\[(?:\\.|[^\]\n])*\]|[^/\\\n])+\//.exec(text.slice(i, to));
         if (regex) end = i + regex[0].length;
@@ -114,7 +190,7 @@ function allowed(part, category, rules) {
 /** Judges one property and its value, however it was written. `report` takes the offset inside the value. */
 function declaration(property, value, rules, report) {
   const clean = value.replace(/\s*!important/i, "");
-  const say = (rule, at, why) => report(rule, at, `${why} (${property}: ${clean.trim().replace(/\s+/g, " ")})`);
+  const say = (rule, at, why) => report(rule, at, `${why} (${property}: ${short(clean)})`);
   const bare = clean.replace(/url\([^)]*\)|"[^"]*"|'[^']*'|var\(\s*--[-\w]+/gi, (m) => " ".repeat(m.length));
   for (const [pattern, why, applies] of [
     [HEX, "literal color", true],
@@ -154,7 +230,7 @@ function declaration(property, value, rules, report) {
           allowed(part.text, "font-size", rules) ||
           allowed(part.text, "font-family", rules)
         : allowed(part.text, category, rules);
-    if (!ok) say(rule === "font" ? "font-family" : rule, part.at, `${part.text} is not an allowed value`);
+    if (!ok) say(rule === "font" ? "font-family" : rule, part.at, `${short(part.text)} is not an allowed value`);
   }
 }
 
@@ -172,14 +248,18 @@ export function css(text, base, rules, report) {
 /** The end of the expression starting at `from`: a comma, semicolon or closing bracket, or the end of its line. */
 function expressionEnd(code, from) {
   let depth = 0;
-  for (const m of code.slice(from).matchAll(new RegExp(`${STRING.source}|[\\s\\S]`, "g"))) {
-    if ("([{".includes(m[0])) depth++;
-    else if (")]}".includes(m[0])) {
-      if (depth-- === 0) return from + m.index;
-    } else if (depth === 0 && (m[0] === "," || m[0] === ";")) return from + m.index;
-    else if (depth === 0 && m[0] === "\n") {
-      const [done, next] = [code.slice(from, from + m.index).trim(), code.slice(from + m.index).trim()];
-      if (done && !/[?:&|+=]$/.test(done) && !/^[?:&|+.]/.test(next)) return from + m.index;
+  for (let i = from; i < code.length; i++) {
+    const c = code[i];
+    if (c === '"' || c === "'" || c === "`") {
+      const end = readString(code, i);
+      if (end > i) i = end - 1;
+    } else if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) {
+      if (depth-- === 0) return i;
+    } else if (depth === 0 && (c === "," || c === ";")) return i;
+    else if (depth === 0 && c === "\n") {
+      const [done, next] = [code.slice(from, i).trim(), code.slice(i).trim()];
+      if (done && !/[?:&|+=]$/.test(done) && !/^[?:&|+.]/.test(next)) return i;
     }
   }
   return code.length;
@@ -187,22 +267,61 @@ function expressionEnd(code, from) {
 
 /** The literals an expression can evaluate to. Comparisons, arithmetic, indexes and call arguments are left out. */
 function literals(expression) {
-  // Strings are matched first, so that "var(--s1)" is not taken for a call.
-  const calls = new RegExp(`${STRING.source}|(?:[\\w$]\\(|[\\w$\\])]\\[)(?:[^()[\\]]|\\([^()]*\\))*[)\\]]`, "g");
-  const masked = expression.replace(calls, (m) => (/^["'`]/.test(m) ? m : m.replace(/[^\n]/g, "_")));
+  const { strings } = read(expression);
+  const outer = strings.filter((s) => !strings.some((o) => o.from < s.from && s.to <= o.to));
+  // What strings hold is hidden first, so that "var(--s1)" is not taken for a call.
+  let masked = expression;
+  for (const { from, to } of outer)
+    masked = masked.slice(0, from + 1) + "_".repeat(to - from - 2) + masked.slice(to - 1);
+  const calls = /(?:[\w$]\(|[\w$\])]\[)(?:[^()[\]]|\([^()]*\))*[)\]]/g;
+  masked = masked.replace(calls, (m) => m.replace(/[^\n]/g, "~"));
+  const numbers = [...masked.matchAll(/(?<![\w$.])\d*\.?\d+(?![\w$.])/g)].map((m) => ({
+    from: m.index,
+    to: m.index + m[0].length,
+  }));
   const found = [];
-  for (const m of masked.matchAll(new RegExp(`${STRING.source}|(?<![\\w$.])\\d*\\.?\\d+(?![\\w$.])`, "g"))) {
-    const before = masked.slice(0, m.index).trimEnd();
-    const after = masked.slice(m.index + m[0].length).trimStart();
-    if (/([=!<>]=|[<>*/%])$/.test(before) || /^([=!<>]=|[<>*/%])/.test(after)) continue;
-    const string = /^["'`]/.test(m[0]);
-    const value = string ? m[0].slice(1, -1).replace(/\$\{[^}]*\}[a-z%]*/gi, "0") : m[0];
-    found.push({ value, string, at: m.index + (string ? 1 : 0) });
+  for (const literal of [...outer, ...numbers].sort((a, b) => a.from - b.from)) {
+    const { from, to, holes } = literal;
+    const before = masked.slice(0, from).trimEnd();
+    const after = masked.slice(to).trimStart();
+    if (masked[from] === "~" || /([=!<>]=|[<>*/%])$/.test(before) || /^([=!<>]=|[<>*/%])/.test(after)) continue;
+    if (!holes) {
+      found.push({ value: expression.slice(from, to), string: false, at: from });
+      continue;
+    }
+    const source = expression.slice(from + 1, to - 1);
+    let value = source;
+    for (const [a, b] of [...holes].reverse()) {
+      const end = b + /^[a-z%]*/i.exec(expression.slice(b))[0].length;
+      value = `${value.slice(0, a - from - 1)}0${value.slice(end - from - 1)}`;
+      // A string chosen inside ${…} is part of the value; a number there may be in any unit.
+      for (const chosen of literals(expression.slice(a + 2, b - 1)))
+        if (chosen.string) found.push({ ...chosen, at: a + 2 + chosen.at });
+    }
+    found.push({ value, source, string: true, at: from + 1 });
   }
   return found;
 }
 
+/** A size followed by a family, as the CSS font shorthand is written. */
+const CSS_FONT =
+  /(^|\s)(\d*\.?\d+(px|pt|pc|r?em|ex|ch|%|v[hw]|vmin|vmax|mm|cm|in)|0|(var|calc|clamp|min|max)\((?:[^()]|\([^()]*\))*\)|(x{1,3}-)?(small|large)|medium|smaller|larger)(\s*\/\s*[^\s,]+)?\s+["'a-z-]|^var\(--[-\w]+\)\s+var\(/i;
+
+/** Whether what these brackets hold is given to the page as a style. */
+function styles(code, { open, close }) {
+  const before = code.slice(Math.max(0, open - 200), open);
+  return (
+    /\bstyle=\s*$/.test(before) ||
+    /\bCSSProperties\b[\w\s<>[\],|&.]*(=[^;{}]*)?[\s(]*$/.test(before) ||
+    /\bCSSProperties\s*>\s*\([^;{}]*$/.test(before) ||
+    /\bObject\.assign\(\s*[\w$.?!]*\.style\s*,[^;()]*$/.test(before) ||
+    /^[\s)]*(as|satisfies)\s+[\w.<>, ]*CSSProperties\b/.test(code.slice(close + 1, close + 100))
+  );
+}
+
 export function script(code, rules, report) {
+  const { strings, pairs, inside } = read(code);
+  const around = (at) => pairs.filter((p) => p.open < at && at < p.close).sort((a, b) => b.open - a.open);
   const judge = (name, from, to) => {
     const property = name.startsWith("--") ? name : name.replace(/[A-Z]/g, "-$&").toLowerCase();
     for (const { value, string, at } of literals(code.slice(from, to))) {
@@ -218,22 +337,35 @@ export function script(code, rules, report) {
     "g",
   );
   for (const m of code.matchAll(written)) {
+    // A name inside a string is text, not a property.
+    if (inside[m.index]) continue;
+    // An object property follows "{" or ",", and directly inside "(" it is a parameter with its type.
+    const enclosing = m[2] ? around(m.index) : [];
+    const before = code.slice(Math.max(0, m.index - 200), m.index).trimEnd();
+    if (m[2] && (!/[{,]$/.test(before) || code[enclosing[0]?.open] === "(")) continue;
     let from = m.index + m[0].length;
     const braced = m[3] && code[from] === "{";
     if (braced) from++;
     const quoted = m[3] && !braced && new RegExp(STRING.source, "y");
     if (quoted) quoted.lastIndex = from;
     const to = quoted instanceof RegExp && quoted.test(code) ? quoted.lastIndex : expressionEnd(code, from);
+    // "font" also names things that are no style, such as the font of a PDF library.
+    if (
+      m[2] === "font" &&
+      !enclosing.some((pair) => styles(code, pair)) &&
+      !literals(code.slice(from, to)).some((l) => l.string && CSS_FONT.test(l.source.replace(/\$\{[^}]*\}/g, "0")))
+    )
+      continue;
     judge(m[2] ?? m[3] ?? m[4] ?? m[5], from, to);
   }
   for (const m of code.matchAll(/\.(?:setProperty|setAttribute)\(\s*["']([-\w]+)["']\s*,/g)) {
     const from = m.index + m[0].length;
-    if (m[1] !== "style") judge(m[1], from, expressionEnd(code, from));
+    if (!inside[m.index] && m[1] !== "style") judge(m[1], from, expressionEnd(code, from));
   }
-  // Colors in any other string: a constant, a theme object, CSS written as text.
-  for (const m of code.matchAll(STRING)) {
-    const text = m[0].slice(1, -1);
-    const before = code.slice(Math.max(0, m.index - 40), m.index);
+  // Colors in any string: a constant, a theme object, CSS written as text.
+  for (const { from, to } of strings) {
+    const text = code.slice(from + 1, to - 1);
+    const before = code.slice(Math.max(0, from - 40), from);
     const link =
       /(\b(href|to|hash|url|action)\s*([:=]|[!=]==)\s*\{?|querySelector(All)?(<\w+>)?\(|closest\(|matches\()\s*$/i;
     if (
@@ -241,9 +373,25 @@ export function script(code, rules, report) {
       GRADIENT.test(text) ||
       (new RegExp(`^${HEX.source}$`, "i").test(text) && !link.test(before))
     )
-      report("color", m.index, `literal color (${m[0]})`);
-    if (/(\bstyle=|cssText\s*\+?=|setAttribute\(\s*["']style["']\s*,)\s*\{?\s*$/.test(before))
-      css(text, m.index + 1, rules, report);
+      report("color", from, `literal color (${short(code.slice(from, to))})`);
+    // Markup written as text carries its CSS with it.
+    for (const m of text.matchAll(/\bstyle=\\?(["'])([\s\S]*?)\\?\1|<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+      const sheet = m[2] ?? m[3];
+      css(sheet, from + 1 + m.index + m[0].indexOf(sheet), rules, report);
+    }
+  }
+  // CSS written as text, where it is known to be CSS.
+  const known = /(\bstyle=|cssText\s*\+?=(?!=)|setAttribute\(\s*["']style["']\s*,|<style\b[^<>]*>(?=\s*\{))\s*/g;
+  for (const m of code.matchAll(known)) {
+    if (inside[m.index]) continue;
+    let start = m.index + m[0].length;
+    const braced = /^(style=|<style)/.test(m[1]) && code[start] === "{";
+    if (braced) start++;
+    // An object is read by its property names.
+    if (code.slice(start).trimStart().startsWith("{")) continue;
+    const end = !braced && m[1] === "style=" ? readString(code, start) : expressionEnd(code, start);
+    for (const string of strings)
+      if (string.from >= start && string.to <= end) css(filled(code, string), string.from + 1, rules, report);
   }
 }
 
@@ -296,7 +444,7 @@ export function tags(code, name) {
 function labels(code, report) {
   const check = (text, at) => {
     const word = text.toLowerCase().replace(/&\w+;|[^\p{L}\p{N}]/gu, "");
-    if (BAD_LABEL.test(word)) report("button-label", at, `"${text.trim()}" does not say what the button does`);
+    if (BAD_LABEL.test(word)) report("button-label", at, `"${short(text)}" does not say what the button does`);
   };
   const strings = (expression, base, pattern = /()/) => {
     for (const found of literals(expression))
@@ -422,7 +570,7 @@ export function check(root = process.cwd(), folders = FOLDERS) {
     }
     let at = 0;
     for (const line of code.split("\n")) {
-      if (SPARKLE.test(line) || SPARKLE_NAME.test(line)) report("sparkle", at, `no sparkle icons (${line.trim()})`);
+      if (SPARKLE.test(line) || SPARKLE_NAME.test(line)) report("sparkle", at, `no sparkle icons (${short(line)})`);
       at += line.length + 1;
     }
   }

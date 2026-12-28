@@ -137,6 +137,67 @@ describe("what passes", () => {
   });
 });
 
+describe("font", () => {
+  it("words like font: inside a message or PDF code are not taken for a style", () => {
+    const message = "throw new Error(`signature font: ${status}`);\n";
+    const rest = 'const a = "one";\nconst b = `two ${a}`;\n'.repeat(30);
+    expect(found("src/a.ts", message + rest)).toEqual([]);
+    const pdf = 'page.use({ font: "F1", size: 12 });\nconst o = { font: "Helvetica" };\ndraw(t, { font: bold });';
+    expect(found("src/pdf.ts", pdf)).toEqual([]);
+  });
+
+  it("a wrong font in a real style is still found, in a short message", () => {
+    for (const text of [
+      'const a = <p style={{ font: "700 13px Arial" }} />;',
+      'const a = <p style={{ font: "Arial" }} />;',
+      'const a = <p style={on ? { font: "Arial" } : undefined} />;',
+      'const s: CSSProperties = { font: "Arial" };',
+      'const s: Record<string, React.CSSProperties> = { head: { font: "Arial" } };',
+      'const s = { font: "Arial" } as CSSProperties;',
+      'const s = { font: "Arial" } satisfies CSSProperties;',
+      'const s = useMemo<CSSProperties>(() => ({ font: "Arial" }), []);',
+      'Object.assign(el.style, { font: "Arial" });',
+      'el.style.font = "Arial";',
+      "const t = { font: `${size}px Arial` };",
+    ])
+      expect(found("src/a.tsx", text), text).toContain("src/a.tsx:1 font-family");
+    const long = `el.style.fontFamily = "${"Arial ".repeat(500)}";\nexport const c = "rgb(0 0 0) ${"y".repeat(2000)}";`;
+    const findings = check(product({ "src/a.ts": long }));
+    expect(findings.length).toBeGreaterThan(1);
+    for (const { text } of findings) expect(text.length).toBeLessThan(250);
+  });
+});
+
+describe("strings", () => {
+  it.each([
+    "const f = (font: string) => font;",
+    'function f(a: number, padding: number = 7, color: "red" | "blue" = "red") {}',
+    'function f(font = "Helvetica") {}',
+    'const a = "the padding: 7px is text";',
+    "const a = <p>the padding: 7px is text</p>;",
+    "const a = `${`font: ${x}`} // margin: 3px`;",
+    'log("el.style.color = red");',
+    'const a = `<p style="padding: ${n}px">`;',
+  ])("is no style: %j", (text) => {
+    expect(found("src/a.tsx", text)).toEqual([]);
+  });
+
+  it.each([
+    "const a = `${render({ padding: 7 })}`;",
+    'const a = `a ${`b ${el.style.setProperty("padding", "7px")}`}`;',
+    'const s = { padding: `${on ? "7px" : 0} 0` };',
+    'const s = { "padding": 7 };',
+    "const a = '<p style=\"padding: 7px\">';",
+    'el.style.cssText = "top: 0;" + "padding: 7px";',
+    'const a = <p style={on ? "padding: 7px" : ""} />;',
+    "const a = <style>{`a { padding: 7px }`}</style>;",
+    'el.setAttribute("style", `padding: 7px; margin: ${n}px`);',
+    "const q = /`/;\nconst s = { padding: 7 };",
+  ])("still found: %j", (text) => {
+    expect(found("src/a.tsx", text).map((f) => f.split(" ")[1])).toEqual(["spacing"]);
+  });
+});
+
 describe("exceptions", () => {
   it.each([
     ["src/a.css", "a { padding: 26px; /* design: room for the arrow */ }"],
