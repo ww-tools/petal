@@ -158,6 +158,30 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
         parts: ["Entrance"],
         use: "Around the content of a first view, seen once.",
       },
+      {
+        slug: "side-list",
+        title: "SideList",
+        parts: ["SideList"],
+        use: "Beside every page of many, to find one and stay in place.",
+      },
+      {
+        slug: "trail",
+        title: "Trail",
+        parts: ["Trail"],
+        use: "In the top bar, to say where one is and step to the next.",
+      },
+      {
+        slug: "contents",
+        title: "Contents",
+        parts: ["Contents"],
+        use: "On a long page, to see which place is on screen and go to another.",
+      },
+      {
+        slug: "snippet",
+        title: "Snippet",
+        parts: ["Snippet"],
+        use: "For a short piece of code that someone will copy.",
+      },
     ],
   },
 ];

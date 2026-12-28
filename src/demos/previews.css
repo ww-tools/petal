@@ -1,0 +1,55 @@
+/* What keeps a part inside its tile on the start page. */
+
+/* A box of its own for what stays in sight; isolated, so that nothing in it lies over the page's own bar. */
+.preview-window {
+  position: relative;
+  isolation: isolate;
+  height: 10rem;
+  overflow-y: auto;
+  border: var(--light-rule);
+  border-radius: 3px;
+}
+.preview-window > ul {
+  padding: 0 12px;
+}
+.preview-window li {
+  display: flex;
+  align-items: center;
+  min-height: var(--row);
+}
+
+/* The list beside a page, lower in the tile. */
+.preview-side {
+  --side-list-height: 11rem;
+}
+
+.preview-columns .columns /* petal: made small for a tile on the start page */ {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+}
+.preview-columns .column /* petal: made small for a tile on the start page */ {
+  max-height: 11rem;
+}
+.preview-columns .column > h3 /* petal: made small for a tile on the start page */ {
+  position: static;
+}
+.preview-columns .column-body /* petal: made small for a tile on the start page */ {
+  overflow-y: auto;
+}
+
+.preview-band .band /* petal: made small for a tile on the start page */ {
+  max-height: 9rem;
+}
+
+.preview-carousel .carousel-controls /* petal: made small for a tile on the start page */ {
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.preview-rooms {
+  height: 6rem;
+}
+.preview-rooms p {
+  height: 4rem;
+  padding: var(--s2) 12px;
+}

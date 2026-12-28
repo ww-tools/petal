@@ -1,9 +1,19 @@
 import type { ReactNode } from "react";
 
+interface Props {
+  name: string;
+  note?: string;
+  /** For what needs the whole width, such as a board. */
+  wide?: boolean;
+  children: ReactNode;
+}
+
 /** One state of a part, under its name. */
-export function State({ name, note, children }: { name: string; note?: string; children: ReactNode }) {
+export function State({ name, note, wide, children }: Props) {
+  // An address can lead to it (Contents).
+  const id = `state-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   return (
-    <section className="state stack">
+    <section id={id} data-name={name} className={wide ? "state stack wide" : "state stack"}>
       <h2>{name}</h2>
       {note && <p className="soft">{note}</p>}
       <div>{children}</div>

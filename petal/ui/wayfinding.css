@@ -1,0 +1,164 @@
+/* What tells a person where they are: SideList, Trail, Contents, and Snippet beside them. */
+
+/* The column beside the page: it stays under the top bar, and its rows scroll under the field. */
+.side-list {
+  position: sticky;
+  top: var(--top-bar-height);
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: calc(100dvh - var(--top-bar-height));
+  background: var(--aside);
+}
+/* In a box, at every width. */
+.side-list.held {
+  display: flex;
+  position: static;
+  height: var(--side-list-height, 280px);
+}
+.side-find {
+  padding: var(--s3) var(--s3) var(--s2);
+}
+.side-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--s3);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s1) var(--s3) var(--s3);
+}
+.side-rows h2 {
+  padding: 0 var(--s2);
+  font-size: 1.0625rem;
+}
+.side-rows a {
+  display: flex;
+  align-items: center;
+  min-height: var(--row);
+  padding: 0 var(--s2);
+  border-radius: 5px;
+  text-decoration: none;
+  /* A long name breaks and does not push the list sideways. */
+  overflow-wrap: anywhere;
+}
+.side-rows a:hover {
+  background: var(--tab-hover);
+}
+/* Marked by its ground alone: bold words are wider, and would move. */
+.side-rows a[aria-current="page"] {
+  background: var(--tab);
+}
+
+.trail {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+}
+.trail-steps {
+  display: flex;
+  gap: var(--s1);
+}
+.trail-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control);
+  height: var(--control);
+  border-radius: 5px;
+  font-size: var(--head);
+  text-decoration: none;
+}
+span.trail-step {
+  color: var(--soft);
+}
+a.trail-step {
+  background: var(--btn-2);
+}
+a.trail-step:hover {
+  background: var(--tab);
+}
+.trail-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s3);
+  min-width: 0;
+}
+
+/* Whole pixels, so that the top bar is no fraction of one high and what sticks under it meets it. */
+.trail-where h1 {
+  line-height: 2rem;
+}
+.trail-where p {
+  line-height: 1.25rem;
+}
+
+.contents ul {
+  display: grid;
+}
+.contents a {
+  display: flex;
+  align-items: center;
+  min-height: var(--row);
+  padding: 0 var(--s2);
+  border-radius: 5px;
+  text-decoration: none;
+}
+.contents a:hover {
+  background: var(--tab-hover);
+}
+.contents a[aria-current="location"] {
+  background: var(--tab);
+}
+.contents-short .button {
+  min-width: 0;
+  font-size: var(--small);
+  line-height: 1.2;
+}
+
+.snippet {
+  display: grid;
+  justify-items: start;
+  gap: var(--s2);
+  min-width: 0;
+}
+.snippet pre {
+  justify-self: stretch;
+  padding: var(--s2) 12px;
+  border-radius: 3px;
+  background: var(--aside);
+}
+
+@media (max-width: 700px) {
+  /* Over the page, under the bar, so that it is in sight however far the page has moved. */
+  .side-list {
+    display: none;
+  }
+  .side-list.open {
+    display: flex;
+    position: fixed;
+    inset: var(--top-bar-height) 0 0;
+    z-index: 5;
+    /* As high as what is left of the window, not as long as the list. */
+    align-self: stretch;
+    height: auto;
+  }
+  .side-find,
+  .side-rows {
+    padding-inline: var(--edge);
+  }
+  .trail {
+    gap: var(--s2);
+  }
+  .trail-where {
+    flex-direction: column;
+  }
+  .trail-where h1 {
+    font-size: var(--head);
+    line-height: 1.5rem;
+  }
+}

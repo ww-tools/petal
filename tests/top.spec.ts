@@ -168,7 +168,8 @@ test("lists side by side scroll each by themselves, with their names in sight", 
     await page.goto("/parts/scroll-columns");
     await page.locator(".column-body").first().hover();
     for (let n = 0; n < 14; n++) await page.mouse.wheel(0, 200);
-    await toEnd(page);
+    // To the end of the board; on a narrower window the part's code follows below it.
+    await page.locator(".columns").evaluate((e) => e.scrollIntoView({ block: "end" }));
     expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
     const top = await box(bar(page));
     for (const heading of await page.locator(".column > h3").all())

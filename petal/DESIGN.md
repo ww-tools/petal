@@ -30,6 +30,7 @@ A product keeps a copy of the folder in vendor/petal and changes nothing in it. 
 
 ## Layout
 - One main thing on each screen, near the top left. One filled (main) button per view.
+- Moving between the pages of a product does not load it again (`Link`), and what is marked as chosen in a list does not change its width.
 - Every page longer than the window has `TopBar` at its top and `BackToTop` at its end; a box that scrolls a long list by itself has a `BackToTop` at its end too. Lists side by side that scroll each by themselves are `ScrollColumns`. A product keeps no sticky header or way back to the top of its own.
 - Whatever else sticks to the top of the page sits at `top: var(--top-bar-height)`, under the bar.
 - Related things close together, unrelated things further apart. Align labels, controls and columns.
@@ -62,7 +63,11 @@ What a person can choose for every page, set on <html> and remembered in this br
 ## Shared parts (ui/)
 Use these before writing new ones. They work by pointer, touch and keyboard, and move nothing under prefers-reduced-motion or `data-still`.
 
-- **TopBar**: the top of every page: the product's `name`, its `pages` (under one button in a narrow window), one or two actions as children, and in `under` one line on where one is (tabs, filters, column heads). It stays at the top with a thin line once the page has moved; in a low or narrow window only the bar itself stays. It sets `--top-bar-height` and `scroll-padding-top`, so that no target of a link or of the keyboard hides under it. It stays only as far as its parent reaches, so put it straight into what holds the whole page. One per page or box; `PageHead` still names the page.
+- **TopBar**: the top of every page: the product's `name`, its `pages` (under one button in a narrow window), `where` one is (such as a Trail, on a line of its own when narrow), one or two actions as children, and in `under` one line on where one is (tabs, filters, column heads). It stays at the top with a thin line once the page has moved; in a low or narrow window only the bar itself stays. It sets `--top-bar-height` and `scroll-padding-top`, so that no target of a link or of the keyboard hides under it. It stays only as far as its parent reaches, so put it straight into what holds the whole page. One per page or box; `PageHead` still names the page.
+- **SideList**: the list of many pages in groups, in a column beside the page: it stays under the top bar, scrolls by itself, keeps the current page in sight and marks it without bold words. The field on top finds by name or use; "/" goes there. In a narrow window it is over the page while `open`; give a button for that. It follows links with `go`.
+- **Trail**: where one is, for the top bar (`where`): the page's name as its title, its group, and the pages before and after. Then give no PageHead for the same name.
+- **Contents**: a short list of the places on a long page that marks the one on screen and leads to each; `short` is one button for the top bar of a small window.
+- **Snippet**: a short piece of code with a button that copies it.
 - **BackToTop**: put it at the end of the page, or of a box that scrolls. After more than one window height (or box height) a button comes at the lower right, moves aside from controls, goes away while a dialog or a layer over the page (such as a list of pages on a phone) is open, leaves room under the last row, goes up smoothly (at once for less movement) and puts the keyboard at the top.
 - **ScrollColumns**: lists side by side, as on a board, each scrolling by itself with its name in sight and its own `BackToTop`. With more than fit beside each other they wrap; in a narrow window they follow one another and the page scrolls.
 - **Button**: `main`, `second` or `bare`; `pressed` for one that stays on. `onPress` may return a promise: until it settles the button cannot be pressed again, and after one second its words give way to the time passed and a moving line, in the same space. A failure is shown as a message.

@@ -59,6 +59,10 @@
 .top-menu {
   display: none;
 }
+.top-where {
+  flex: 1;
+  min-width: 0;
+}
 .top-actions {
   margin: 0 0 0 auto;
 }
@@ -137,6 +141,10 @@
   }
   .top-menu {
     display: block;
+  }
+  .top-where {
+    order: 1;
+    flex-basis: 100%;
   }
   .column {
     max-height: none;

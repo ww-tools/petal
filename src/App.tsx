@@ -1,18 +1,26 @@
-import { type ComponentType, useState, useSyncExternalStore } from "react";
+import { type ComponentType, useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import {
   BackToTop,
   Button,
+  Contents,
   type Light,
+  Link,
   type Look,
   lookChoices,
-  PageHead,
+  Menu,
   Select,
+  SideList,
+  Snippet,
   setLook,
   shine,
+  Tips,
   TopBar,
+  Trail,
   useLook,
 } from "../petal";
 import { useMatches } from "../petal/ui/scroller";
+import { about } from "./about";
 import { type Entry, entries, groups } from "./catalogue";
 import { Buttons, Checks, Confirms, Fields, Holds, Selects } from "./demos/fields";
 import { ChoiceSets, EditableTexts, Forms, Helps, Labels, RadioSets } from "./demos/forms";
@@ -22,7 +30,9 @@ import { Dialogs, Menus, Tooltips } from "./demos/menus";
 import { Empties, Messages, Skeletons } from "./demos/messages";
 import { Counts, IconSwaps, Reveals, Rollings } from "./demos/numbers";
 import { BackToTops, Entrances, PageHeads, ScrollColumnsDemo, TopBars } from "./demos/page";
+import { previews } from "./demos/previews";
 import { Folds, Links, TipSets, Whens, Workings } from "./demos/waiting";
+import { ContentsDemo, SideLists, Snippets, Trails } from "./demos/wayfinding";
 
 const demos: Record<string, ComponentType> = {
   button: Buttons,
@@ -64,6 +74,10 @@ const demos: Record<string, ComponentType> = {
   "scroll-columns": ScrollColumnsDemo,
   "page-head": PageHeads,
   entrance: Entrances,
+  "side-list": SideLists,
+  trail: Trails,
+  contents: ContentsDemo,
+  snippet: Snippets,
 };
 
 /** The light and look chosen with the switches, kept in the address so that links and reloading keep them. */
@@ -79,8 +93,7 @@ function chosen(): string {
 
 function keep(name: "light" | "colors", value: string): void {
   const url = new URL(location.href);
-  if (value) url.searchParams.set(name, value);
-  else url.searchParams.delete(name);
+  url.searchParams.set(name, value);
   history.replaceState(history.state, "", url);
 }
 
@@ -96,7 +109,8 @@ function useRoot(name: "light" | "colors"): string | undefined {
   );
 }
 
-function Switches({ onChange }: { onChange: () => void }) {
+/** Day or lamplight and the colors: in sight where there is room, under one button where there is not. */
+function Switches({ short, onChange }: { short: boolean; onChange: () => void }) {
   const light = useRoot("light") as Light;
   const colors = (useRoot("colors") ?? "pink-and-cream") as Look["colors"];
   const choose = (next: Light): void => {
@@ -104,6 +118,29 @@ function Switches({ onChange }: { onChange: () => void }) {
     shine(next);
     onChange();
   };
+  const paint = (next: Look["colors"]): void => {
+    setLook({ colors: next });
+    keep("colors", next);
+    onChange();
+  };
+  if (short)
+    return (
+      <Menu
+        name="Light ▾"
+        label="Light and colors"
+        items={[
+          { name: "Day", act: () => choose("day") },
+          { name: "Lamplight", act: () => choose("lamplight") },
+          {
+            name: "Colors",
+            items: (Object.keys(lookChoices.colors) as Look["colors"][]).map((value) => ({
+              name: lookChoices.colors[value],
+              act: () => paint(value),
+            })),
+          },
+        ]}
+      />
+    );
   return (
     <div className="switches">
       <fieldset className="across" aria-label="Light">
@@ -114,57 +151,33 @@ function Switches({ onChange }: { onChange: () => void }) {
           Lamplight
         </Button>
       </fieldset>
-      <Select
-        label="Colors"
-        words={lookChoices.colors}
-        value={colors}
-        onChoose={(next) => {
-          setLook({ colors: next });
-          keep("colors", next);
-          onChange();
-        }}
-      />
+      <Select label="Colors" words={lookChoices.colors} value={colors} onChoose={paint} />
     </div>
   );
 }
 
-function Parts({ open, query, shown }: { open: Entry | undefined; query: string; shown: boolean }) {
-  return (
-    <div className="side">
-      <nav className={shown ? "parts shown" : "parts"} aria-label="Parts">
-        {groups.map((group) => (
-          <div key={group.name}>
-            <h2>{group.name}</h2>
-            <ul>
-              {group.entries.map((entry) => (
-                <li key={entry.slug}>
-                  <a href={`/parts/${entry.slug}${query}`} aria-current={entry === open ? "page" : undefined}>
-                    {entry.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </nav>
-    </div>
-  );
-}
+const anchor = (name: string): string => name.toLowerCase().replaceAll(" ", "-");
 
-function Start({ query }: { query: string }) {
+/** Every part, small and working, by group. */
+function Start({ query, go }: { query: string; go: (to: string) => void }) {
   return (
     <>
-      <p>The shared parts, each shown working. Choose one.</p>
+      <Tips />
       {groups.map((group) => (
-        <section key={group.name} id={group.name.toLowerCase().replaceAll(" ", "-")} className="stack">
+        <section key={group.name} id={anchor(group.name)} className="stack">
           <h2>{group.name}</h2>
-          <ul className="ruled">
-            {group.entries.map((entry) => (
-              <li key={entry.slug} className="about">
-                <a href={`/parts/${entry.slug}${query}`}>{entry.title}</a>
-                <span className="soft">{entry.use}</span>
-              </li>
-            ))}
+          <ul className="previews">
+            {group.entries.map((entry) => {
+              const Preview = previews[entry.slug];
+              return (
+                <li key={entry.slug}>
+                  <Link className="preview-name" href={`/parts/${entry.slug}${query}`} go={go}>
+                    {entry.title}
+                  </Link>
+                  {Preview && <Preview go={go} />}
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}
@@ -172,43 +185,146 @@ function Start({ query }: { query: string }) {
   );
 }
 
+/** The states of the part on screen, read from what the demo drew. */
+function useStates(path: string): readonly { id: string; name: string }[] {
+  const [states, setStates] = useState<readonly { id: string; name: string }[]>([]);
+  useLayoutEffect(() => {
+    const drawn = [...document.querySelectorAll<HTMLElement>("main .state")];
+    setStates(path ? drawn.map((state) => ({ id: state.id, name: state.dataset.name ?? "" })) : []);
+    // The browser looked for it before the part was drawn.
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, [path]);
+  return states;
+}
+
+/** A part's page: its states, and beside them what it is for, how to write it and what to notice. */
+interface PartProps {
+  entry: Entry;
+  states: readonly { id: string; name: string }[];
+  /** Whether there is room for the list of states beside them. */
+  roomy: boolean;
+}
+
+function Part({ entry, states, roomy }: PartProps) {
+  const Demo = demos[entry.slug];
+  const { code, details } = about[entry.slug] ?? { code: "", details: [] };
+  return (
+    <>
+      <div className="part">
+        <aside className="about-part" aria-label={`About ${entry.title}`}>
+          <p className="use">{entry.use}</p>
+          {roomy && <Contents label="States" items={states} />}
+          <div className="code">
+            <Snippet code={code} />
+          </div>
+          {details.length > 0 && (
+            <ul className="details soft" aria-label="Details to notice">
+              {details.map((detail) => (
+                <li key={detail}>{detail}</li>
+              ))}
+            </ul>
+          )}
+        </aside>
+        <div className="states">{Demo && <Demo />}</div>
+      </div>
+      <BackToTop />
+    </>
+  );
+}
+
 export function App() {
-  // Drawn again when a switch or the look changes, so that the links carry what the address now says.
+  // Drawn again when the address or the look changes, so that the page and its links follow.
   const [, setTurn] = useState(0);
   useLook();
   const narrow = useMatches("(max-width: 700px)");
+  const roomy = useMatches("(min-width: 1100px)");
   const [listed, setListed] = useState(false);
+  const redraw = (): void => setTurn((turn) => turn + 1);
+
+  // Back and forward. Drawn at once, so that the browser can put the page back where it was.
+  useEffect(() => {
+    const back = (): void =>
+      flushSync(() => {
+        setListed(false);
+        setTurn((turn) => turn + 1);
+      });
+    addEventListener("popstate", back);
+    return () => removeEventListener("popstate", back);
+  }, []);
+  const go = (to: string): void => {
+    const next = new URL(to, location.href);
+    const same = next.href === location.href;
+    history[same ? "replaceState" : "pushState"](null, "", next);
+    flushSync(() => {
+      setListed(false);
+      redraw();
+    });
+    scrollTo(0, 0);
+  };
+
   const query = chosen();
   const path = location.pathname.replace(/\/$/, "");
-  const open = entries.find((entry) => path === `/parts/${entry.slug}`);
-  const Demo = open && demos[open.slug];
+  const at = entries.findIndex((entry) => path === `/parts/${entry.slug}`);
+  const open = entries[at];
+  const states = useStates(open ? path : "");
   const title = open?.title ?? (path ? "No such part" : "All parts");
   document.title = `${title} · Petal`;
-  const switches = <Switches onChange={() => setTurn((turn) => turn + 1)} />;
+  const step = (entry: Entry | undefined) => entry && { href: `/parts/${entry.slug}${query}`, name: entry.title };
+
   return (
-    <>
-      {/* In a narrow window the bar has to stay low, so the switches are in the page there. */}
-      <TopBar name="Petal" home={`/${query}`}>
-        {narrow ? (
+    <div className="app">
+      <TopBar
+        name="Petal"
+        home={`/${query}`}
+        go={go}
+        where={
+          <div className="where">
+            <Trail
+              name={title}
+              group={open && groups.find((group) => group.entries.includes(open))?.name}
+              before={step(open && entries[at - 1])}
+              after={step(open && entries[at + 1])}
+              go={go}
+            />
+            {!roomy && states.length > 1 && (
+              <div className="where-states">
+                <Contents key={path} label="States" items={states} short />
+              </div>
+            )}
+          </div>
+        }
+      >
+        <Switches short={!roomy} onChange={redraw} />
+        {narrow && (
           <button type="button" className="button" aria-expanded={listed} onClick={() => setListed(!listed)}>
             All parts
           </button>
-        ) : (
-          switches
         )}
       </TopBar>
       <div className="catalogue">
-        <Parts open={open} query={query} shown={narrow && listed} />
+        <SideList
+          label="Parts"
+          find="Find a part"
+          go={go}
+          open={listed}
+          onOpen={setListed}
+          groups={groups.map((group) => ({
+            name: group.name,
+            items: group.entries.map((entry) => ({
+              href: `/parts/${entry.slug}${query}`,
+              name: entry.title,
+              use: entry.use,
+              current: entry === open,
+            })),
+          }))}
+        />
         <main className="page stack">
-          {narrow && switches}
-          <PageHead title={title} />
-          {open && <p>{open.use}</p>}
-          {Demo && <Demo />}
-          {!open && !path && <Start query={query} />}
+          {open && <Part key={open.slug} entry={open} states={states} roomy={roomy} />}
+          {!open && !path && <Start query={query} go={go} />}
           {!open && path && <p>There is no part at this address. Choose one from the list.</p>}
-          <BackToTop />
+          {!open && <BackToTop />}
         </main>
       </div>
-    </>
+    </div>
   );
 }

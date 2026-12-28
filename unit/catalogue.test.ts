@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
 import * as petal from "../petal";
+import { about } from "../src/about";
 import { entries, helpers } from "../src/catalogue";
 
 const root = join(import.meta.dirname, "..");
@@ -18,6 +19,9 @@ test("every shared part is in the catalogue", () => {
   // Each has an address of its own, which the design rules are held to.
   const pages: string[] = JSON.parse(readFileSync(join(root, "tests/design-pages.json"), "utf8"));
   for (const entry of entries) expect(pages).toContain(`/parts/${entry.slug}`);
+  // Each says beside its states how it is written.
+  expect(Object.keys(about).sort()).toEqual(entries.map((entry) => entry.slug).sort());
+
   const app = readFileSync(join(root, "src/App.tsx"), "utf8");
   for (const entry of entries) expect(app).toMatch(new RegExp(`^  "?${entry.slug}"?: \\w+,$`, "m"));
 });

@@ -1,71 +1,104 @@
 /* The catalogue's own layout: the list of parts beside the part that is open. */
 .catalogue {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: 15rem minmax(0, 1fr);
   min-height: calc(100dvh - var(--top-bar-height));
 }
-/* The list of parts stays beside the page and scrolls by itself. */
-.side {
-  position: sticky;
-  top: var(--top-bar-height);
-  align-self: start;
-  height: calc(100dvh - var(--top-bar-height));
-  overflow-y: auto;
-  padding: var(--s3);
-  background: var(--aside);
-}
-.parts {
-  display: grid;
-  gap: var(--s3);
-}
-.parts h2 {
-  padding: 0 var(--s2);
-  font-size: 1.0625rem;
-}
-.parts a {
-  display: flex;
-  align-items: center;
-  min-height: var(--row);
-  padding: 0 var(--s2);
-  border-radius: 5px;
-  text-decoration: none;
-}
-.parts a:hover {
-  background: var(--tab-hover);
-}
-.parts a[aria-current="page"] {
-  background: var(--tab);
-  font-weight: 700;
-}
 main.page {
-  width: 100%;
-  max-width: 800px;
-  gap: var(--s4);
+  gap: var(--s5);
+}
+.where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1) var(--s3);
 }
 .switches {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: center;
   justify-content: flex-end;
   gap: var(--s2) var(--s3);
 }
 .switches .across {
   gap: var(--s1);
 }
+/* Room for the bold words of the pressed one, so that nothing beside them moves. */
+.switches .across .button {
+  min-width: 6.5rem;
+}
 .switches .labeled {
   width: 11rem;
+}
+
+/* A part's states, side by side where they fit, each at its natural size. */
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.states {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
+  align-content: start;
+  gap: var(--s4) var(--s5);
+  min-width: 0;
 }
 .state {
   gap: var(--s2);
   padding-bottom: var(--s4);
   border-bottom: var(--light-rule);
 }
-.state:last-of-type {
-  border-bottom: 0;
+.state.wide {
+  grid-column: 1 / -1;
 }
 .state > div {
   min-width: 0;
 }
+/* With little room, what the part is for comes first and the rest after the states. */
+.about-part {
+  display: contents;
+}
+.about-part .use {
+  order: -1;
+}
+.about-part .code,
+.about-part .details {
+  order: 1;
+  max-width: 30rem;
+}
+.details li {
+  padding: var(--s2) 0;
+}
+
+/* Every part, small and working: rows divided by lines, no cards. */
+.previews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: var(--s4) var(--s5);
+}
+.previews > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+  padding-top: var(--s2);
+  border-top: var(--light-rule);
+}
+/* Nothing is stretched to fill its tile. */
+.previews > li > .button {
+  align-self: start;
+}
+.preview-name {
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-width: 96px;
+  min-height: var(--row);
+  font-weight: 700;
+}
+
 /* A window in the page, to show what stays in sight while it scrolls. */
 .window {
   height: 360px;
@@ -85,20 +118,12 @@ main.page {
 .start > .wide {
   justify-self: stretch;
 }
-.row,
-.about {
+.row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 var(--s3);
   min-height: var(--control);
-}
-.about a {
-  display: inline-flex;
-  align-items: center;
-  min-width: 96px;
-  min-height: var(--row);
-  font-weight: 700;
 }
 .big {
   --figures: var(--figures-serif);
@@ -108,30 +133,46 @@ main.page {
   text-align: center;
 }
 
+@media (min-width: 1100px) {
+  /* So that where one is starts where the page does. With less room the bar needs the space. */
+  .app > .top-bar > .top-name {
+    width: calc(15rem - var(--s3));
+  }
+  .part {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: start;
+    gap: var(--s5);
+  }
+  .about-part {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-area: 1 / 2;
+    position: sticky;
+    top: calc(var(--top-bar-height) + var(--s4));
+    align-content: start;
+    gap: var(--s4);
+    /* Less the room BackToTop keeps under it, so that the end of the page does not push this up. */
+    max-height: calc(100dvh - var(--top-bar-height) - var(--s4) - var(--s5) - 6rem);
+    overflow-y: auto;
+  }
+  .about-part > * {
+    order: 0;
+  }
+  .states {
+    grid-area: 1 / 1;
+  }
+}
 @media (max-width: 700px) {
+  /* One row whatever the words are set in, so that the page under it does not move when the fonts arrive. */
+  .where {
+    flex-wrap: nowrap;
+  }
+  .where-states {
+    flex: 0 1 7.5rem;
+    min-width: 0;
+  }
   .catalogue {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .side {
-    display: contents;
-  }
-  /* Over the page, under the bar, so that it is in sight however far the page has moved. */
-  .parts {
-    display: none;
-  }
-  .parts.shown {
-    display: grid;
-    position: fixed;
-    inset: var(--top-bar-height) 0 0;
-    z-index: 5;
-    align-content: start;
-    overflow-y: auto;
-    padding: var(--s2) var(--edge);
-    background: var(--aside);
-  }
-  .about {
-    display: grid;
-    justify-items: start;
-    padding-bottom: var(--s2);
   }
 }

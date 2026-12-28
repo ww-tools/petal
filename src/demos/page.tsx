@@ -70,6 +70,7 @@ export function TopBars() {
   const [month, setMonth] = useState("June");
   return (
     <State
+      wide
       name="Working"
       note="Scroll inside: the bar stays. In a low or narrow window the line under it scrolls away."
     >
@@ -118,7 +119,7 @@ const board = [
 
 export function ScrollColumnsDemo() {
   return (
-    <State name="A board" note="Each list scrolls by itself. In a narrow window they follow one another.">
+    <State wide name="A board" note="Each list scrolls by itself. In a narrow window they follow one another.">
       <ScrollColumns
         label="Chores"
         columns={board.map(([id, name, count]) => ({
