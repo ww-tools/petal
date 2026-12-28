@@ -27,6 +27,7 @@ Notes, not orders that outrank a brief.
   `font-display: optional`; do not make it `swap`.
 
 ### Tests
+- The browser tests are served from `dist/`: `npm run build` before `npx playwright test`, or they try the old code.
 - What must stay in sight is tried by scrolling the page as well as the box: past the end of a list the wheel moves the
   page, which a test that only sets the box's scrollTop never does.
 - After `setViewportSize`, wait for something the new width shows before measuring: what asks `matchMedia` in script is

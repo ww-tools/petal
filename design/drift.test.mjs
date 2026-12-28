@@ -111,9 +111,9 @@ export function App() {
       <form className="across">
         <Field label="Name" value="" onChange={() => {}} />
         <input type="file" />
-        <button type="submit" className="button main">
+        <Button submit kind="main">
           Save card
-        </button>
+        </Button>
       </form>
     </main>
   );
@@ -180,18 +180,49 @@ describe("drift: each rule, with a look-alike and an exception", () => {
   it("3: plain elements where Petal has a part", () => {
     const bad = app({
       "src/a.tsx":
-        'export const a = (\n  <div>\n    <button onClick={go}>Go</button>\n    <select />\n    <textarea />\n    <input placeholder="Name" />\n    <input type="checkbox" />\n    <dialog />\n    <ul role="menu" />\n  </div>\n);',
+        'export const a = (\n  <div>\n    <button onClick={go}>Go</button>\n    <select />\n    <textarea />\n    <input placeholder="Name" />\n    <input type="checkbox" />\n    <dialog />\n    <ul role="menu" />\n    <button type="submit">Save</button>\n  </div>\n);',
     });
-    expect(found(bad, 3).map((f) => f.split(" ")[0])).toEqual([3, 4, 5, 6, 7, 8, 9].map((n) => `src/a.tsx:${n}`));
+    expect(found(bad, 3).map((f) => f.split(" ")[0])).toEqual([3, 4, 5, 6, 7, 8, 9, 10].map((n) => `src/a.tsx:${n}`));
     const good = app({
       "src/a.tsx":
-        'export const a = (\n  <form>\n    <button type="submit">Save</button>\n    <button aria-expanded={open}>More</button>\n    <input type="file" />\n    <input readOnly />\n    <ul role="listbox" />\n    <Button onPress={go}>Go</Button>\n  </form>\n);',
+        'export const a = (\n  <form>\n    <button type="reset">Clear</button>\n    <button aria-expanded={open}>More</button>\n    <input type="file" />\n    <input readOnly />\n    <ul role="listbox" />\n    <Button onPress={go}>Go</Button>\n  </form>\n);',
       "src/b.js": 'export const selector = "<button>";',
     });
     expect(found(good, 3)).toEqual([]);
     const excuse = app({ "src/a.tsx": "export const a = <dialog />; // petal: a full-screen viewer" });
     expect(found(excuse, 3)).toEqual([]);
     expect(excepted(excuse)).toEqual(["src/a.tsx:1"]);
+  });
+
+  it("3: plain submit buttons are found", () => {
+    const form = (...lines) => app({ "src/a.tsx": `export const a = (\n  <form>\n${lines.join("\n")}\n  </form>\n);` });
+    const bad = form(
+      '<button type="submit" className="button">Save</button>',
+      '<input type="submit" value="Save" />',
+      "<button type={'submit'} disabled={busy}>Save</button>",
+    );
+    const { findings } = drift(product(bad));
+    expect(findings.map((f) => `${f.line} ${f.what}. ${f.use}`)).toEqual([
+      "3 a plain submit <button>. Button with submit, or Form from petal/ui",
+      "4 a plain submit <input>. Button with submit, or Form from petal/ui",
+      "5 a plain submit <button>. Button with submit, or Form from petal/ui",
+    ]);
+    const good = form(
+      '<button type="reset">Clear</button>',
+      '<input type="reset" />',
+      '<button type="submit" name="how" value="draft">Keep as draft</button>',
+      '<button type="submit" value="draft">Keep as draft</button>',
+      '<button type="submit" form="other">Save</button>',
+      '<button type="submit" formAction={remove}>Remove</button>',
+      '<button type="submit" formNoValidate>Save anyway</button>',
+      '<button type="submit" ref={send}>Save</button>',
+      '<button type="submit" aria-expanded={open}>Save</button>',
+      '<button type="submit" onPointerDown={hold}>Save</button>',
+      '<input type="submit" name="how" value="Save" />',
+      '<input type="submit" formaction="/draft" />',
+      '<input type="submit" onKeyDown={key} />',
+    );
+    expect(found(good, 3)).toEqual([]);
   });
 
   it("3: plain disabled fields are found, read-only ones are not", () => {

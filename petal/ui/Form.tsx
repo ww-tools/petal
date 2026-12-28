@@ -1,6 +1,5 @@
 import { type FormEvent, type KeyboardEvent, type ReactNode, useRef, useState } from "react";
-import { Busy } from "./busyWords";
-import "./feedback.css";
+import { Button } from "./Button";
 import "./forms.css";
 
 interface Props {
@@ -57,9 +56,9 @@ export function Form({ label, send, onSend, kind = "main", children }: Props) {
         {refusal}
       </p>
       <div>
-        <button type="submit" className={`button ${kind}`} aria-busy={busy} aria-disabled={busy || undefined}>
-          <Busy busy={busy}>{send}</Busy>
-        </button>
+        <Button submit kind={kind} busy={busy}>
+          {send}
+        </Button>
       </div>
     </form>
   );
