@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Petal</title>
+  <!-- One petal from the side. The colors are accent-text, btn and ground of petal/tokens.css, by day.
+       apple-touch-icon.png is this at 180 by 180. The corners are rounder than a phone cuts them, so none shows. -->
+  <rect width="64" height="64" rx="12" fill="#9e2c55"/>
+  <path fill="#f3a3ba" d="M10 55C13 49 12 44 13 36C16 19 30 8 46 9C51 9 55 11 57 15C50 14 46 17 46 21C55 32 49 48 34 53C25 56 17 53 10 55Z"/>
+  <path fill="#fffaf4" d="M12.500 52.500C17 39 26 29 39 22C30 33 23 42 17 54Z"/>
+</svg>
