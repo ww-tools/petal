@@ -92,6 +92,7 @@ function App() {
         <ui.Skeleton rows={2} />
         <ui.Table label="Sums" rows={rows} id={id} columns={[{ id: "name", name: "Name", cell: name }]} />
         <ui.Tabs name="tab" words={{ all: "All", mine: "Mine" }}>{(open) => <p>{open}</p>}</ui.Tabs>
+        <ui.LinkTabs label="Views" tabs={[{ href: "/a", name: "A", current: true }]} go={nothing} />
         <ui.SideList label="Pages" find="Find a page" groups={[{ name: "All", items: [{ href: "/a", name: "A" }] }]} go={nothing} />
         <ui.Trail name="Summer" go={nothing} />
         <ui.Contents label="Places" items={[{ id: "a", name: "A" }, { id: "b", name: "B" }]} />

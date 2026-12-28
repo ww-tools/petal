@@ -1,14 +1,5 @@
-import {
-  type KeyboardEvent,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import { move } from "./motion";
+import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
+import { useTabMark } from "./useTabMark";
 import "./lists.css";
 
 interface Props<K extends string> {
@@ -37,36 +28,7 @@ export function Tabs<K extends string>({ name, words, initial, above, keep, chil
   });
   // The tabs that were opened and then left.
   const [left, setLeft] = useState<ReadonlySet<K>>(() => new Set());
-  const strip = useRef<HTMLDivElement>(null);
-  const mark = useRef<HTMLSpanElement>(null);
-  const last = useRef<{ key: string; left: number; width: number }>(undefined);
-
-  // Puts the highlight under the chosen tab. It slides only when another tab was chosen.
-  const follow = useCallback((): void => {
-    const tabs = strip.current;
-    const tab = tabs?.querySelector<HTMLElement>('[aria-selected="true"]');
-    if (!tabs || !tab?.offsetWidth || !mark.current) return;
-    const from = last.current;
-    const to = { key: tab.dataset.key ?? "", left: tab.offsetLeft, width: tab.offsetWidth };
-    last.current = to;
-    const frame = (at: typeof to) => ({ transform: `translateX(${at.left}px)`, width: `${at.width}px` });
-    Object.assign(mark.current.style, frame(to), { height: `${tab.offsetHeight}px` });
-    tabs.classList.add("marked");
-    if (from?.key === to.key) return;
-    // A tab out of sight is brought into the strip, without scrolling the page.
-    const over = to.left + to.width - tabs.clientWidth;
-    tabs.scrollLeft = Math.min(to.left, Math.max(tabs.scrollLeft, over));
-    if (from) void move(mark.current, [frame(from), frame(to)]);
-  }, []);
-  useLayoutEffect(follow);
-  // Widths change with the window, when the fonts arrive, and when a hidden strip is shown.
-  const all = keys.join();
-  // biome-ignore lint/correctness/useExhaustiveDependencies: other tabs have to be watched anew
-  useEffect(() => {
-    const watch = new ResizeObserver(follow);
-    for (const tab of strip.current?.querySelectorAll("button") ?? []) watch.observe(tab);
-    return () => watch.disconnect();
-  }, [all, follow]);
+  const { strip, mark } = useTabMark<HTMLDivElement>(keys.join());
   if (open === undefined) return null;
 
   const choose = (key: K): void => {
@@ -78,13 +40,12 @@ export function Tabs<K extends string>({ name, words, initial, above, keep, chil
     history.replaceState(history.state, "", url);
   };
   const walk = (event: KeyboardEvent<HTMLDivElement>): void => {
+    // With another key held, the arrows, Home and End are the browser's: Alt or Cmd with an arrow goes back.
+    if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return;
     const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
     let next = step === 0 ? undefined : keys[(keys.indexOf(open) + step + keys.length) % keys.length];
-    // With another key held, Home and End are the browser's.
-    if (!(event.ctrlKey || event.altKey || event.shiftKey || event.metaKey)) {
-      if (event.key === "Home") next = keys[0];
-      if (event.key === "End") next = keys.at(-1);
-    }
+    if (event.key === "Home") next = keys[0];
+    if (event.key === "End") next = keys.at(-1);
     if (next === undefined) return;
     event.preventDefault();
     choose(next);

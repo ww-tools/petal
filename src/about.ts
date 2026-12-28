@@ -268,8 +268,21 @@ export const about: Record<string, About> = {
   keep
 >
   {(size) => <Order size={size} />}
-</Tabs>`,
-    details: ["The highlight slides to the chosen tab.", "Home and End go to the first and the last tab."],
+</Tabs>
+
+<LinkTabs
+  label="Settings"
+  go={go}
+  tabs={[
+    { href: "/settings", name: "General", current: true },
+    { href: "/settings/people", name: "People" },
+  ]}
+/>`,
+    details: [
+      "The highlight slides to the chosen tab.",
+      "Home and End go to the first and the last tab.",
+      "Link tabs are ordinary links: the back button returns, and each opens in a new tab.",
+    ],
   },
   opening: {
     code: `<Opening

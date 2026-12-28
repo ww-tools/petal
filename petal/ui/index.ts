@@ -22,6 +22,7 @@ export { Hold } from "./Hold";
 export { IconSwap } from "./IconSwap";
 export { Labeled } from "./Labeled";
 export { Link } from "./Link";
+export { LinkTabs } from "./LinkTabs";
 export { type Action, List } from "./List";
 export { followLight, type Light, shine } from "./light";
 export { applyLook, type Look, lookChoices, setLook, useLook } from "./look";

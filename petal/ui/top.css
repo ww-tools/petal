@@ -22,6 +22,10 @@
 .top-bar:has(+ .top-under) {
   border-bottom-color: transparent;
 }
+/* LinkTabs draw a line of their own there. */
+.top-under[data-moved]:has(> .tabs) {
+  border-bottom-color: transparent;
+}
 /* Focusing something that is always in sight must not scroll. */
 .top-bar *,
 .top-under * {
