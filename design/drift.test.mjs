@@ -185,13 +185,30 @@ describe("drift: each rule, with a look-alike and an exception", () => {
     expect(found(bad, 3).map((f) => f.split(" ")[0])).toEqual([3, 4, 5, 6, 7, 8, 9].map((n) => `src/a.tsx:${n}`));
     const good = app({
       "src/a.tsx":
-        'export const a = (\n  <form>\n    <button type="submit">Save</button>\n    <button aria-expanded={open}>More</button>\n    <input type="file" />\n    <input disabled />\n    <ul role="listbox" />\n    <Button onPress={go}>Go</Button>\n  </form>\n);',
+        'export const a = (\n  <form>\n    <button type="submit">Save</button>\n    <button aria-expanded={open}>More</button>\n    <input type="file" />\n    <input readOnly />\n    <ul role="listbox" />\n    <Button onPress={go}>Go</Button>\n  </form>\n);',
       "src/b.js": 'export const selector = "<button>";',
     });
     expect(found(good, 3)).toEqual([]);
     const excuse = app({ "src/a.tsx": "export const a = <dialog />; // petal: a full-screen viewer" });
     expect(found(excuse, 3)).toEqual([]);
     expect(excepted(excuse)).toEqual(["src/a.tsx:1"]);
+  });
+
+  it("3: plain disabled fields are found, read-only ones are not", () => {
+    const bad = app({
+      "src/a.tsx":
+        'export const a = (\n  <form>\n    <input disabled />\n    <select disabled={busy} />\n    <textarea disabled />\n    <input type="checkbox" disabled />\n  </form>\n);',
+    });
+    expect(found(bad, 3)).toEqual([
+      "src/a.tsx:3 a plain text <input>",
+      "src/a.tsx:4 a plain <select>",
+      "src/a.tsx:5 a plain <textarea>",
+      "src/a.tsx:6 a plain tick box",
+    ]);
+    const good = app({
+      "src/a.tsx": "export const a = (\n  <form>\n    <input readOnly />\n    <textarea readOnly />\n  </form>\n);",
+    });
+    expect(found(good, 3)).toEqual([]);
   });
 
   it("3: a top bar, a way back up and scrolling columns under other names", () => {

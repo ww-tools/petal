@@ -62,6 +62,20 @@ export function Lists() {
           {name}
         </List>
       </State>
+      <State name="Disabled" note="What cannot be done with a row now is faded.">
+        <List
+          label="Already bought"
+          items={things("Flour")}
+          id={id}
+          name={name}
+          actions={() => [
+            { name: "Mark as bought", disabled: true, act: () => toast("Bought again") },
+            { name: "Delete", forever: true, disabled: true, act: () => toast("Deleted") },
+          ]}
+        >
+          {name}
+        </List>
+      </State>
       <State name="Loading">
         <Skeleton rows={3} />
       </State>

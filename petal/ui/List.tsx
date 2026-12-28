@@ -12,6 +12,7 @@ export interface Action {
   act: () => void;
   /** It cannot be restored (deleting for good): the button has to be held. */
   forever?: boolean;
+  disabled?: boolean;
 }
 
 interface Props<T> {
@@ -142,11 +143,17 @@ export function List<T>({ label, items, id, name, children, onReorder, actions, 
                         action.act();
                       };
                       return action.forever ? (
-                        <Hold key={action.name} onHeld={act}>
+                        <Hold key={action.name} disabled={action.disabled} onHeld={act}>
                           {action.name}
                         </Hold>
                       ) : (
-                        <button key={action.name} type="button" className="button" onClick={act}>
+                        <button
+                          key={action.name}
+                          type="button"
+                          className="button"
+                          disabled={action.disabled}
+                          onClick={act}
+                        >
                           {action.name}
                         </button>
                       );

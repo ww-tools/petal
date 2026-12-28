@@ -6,10 +6,12 @@ export function Check({
   label,
   checked,
   onChange,
+  disabled,
 }: {
   label: string;
   checked: boolean;
   onChange: (on: boolean) => void;
+  disabled?: boolean;
 }) {
   const [ticked, setTicked] = useState(false);
   return (
@@ -19,6 +21,7 @@ export function Check({
           type="checkbox"
           className="check"
           checked={checked}
+          disabled={disabled}
           onChange={(e) => {
             setTicked(e.target.checked);
             onChange(e.target.checked);

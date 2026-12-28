@@ -14,8 +14,8 @@ import "./overlays.css";
 
 /** Something to do, or a name that opens more things to do. What is done `forever` has to be held. */
 export type MenuItem =
-  | { name: string; act: () => void; forever?: boolean; items?: never }
-  | { name: string; items: readonly MenuItem[]; act?: never };
+  | { name: string; act: () => void; forever?: boolean; disabled?: boolean; items?: never }
+  | { name: string; items: readonly MenuItem[]; disabled?: boolean; act?: never };
 
 /** A button that opens a short list of things to do. Works by pointer, by touch and by keyboard. */
 export function Menu({ name, label, items }: { name: string; label: string; items: readonly MenuItem[] }) {
@@ -64,14 +64,15 @@ interface Point {
 /** How long a pointer may rest on another item, on its way to a submenu, before that item takes over. */
 const REST = 300;
 
-/** The items of one menu, not of its submenus. */
-const ITEMS = ":scope > button, :scope > .hold-box > button";
+/** The items of one menu that can take the focus, not those of its submenus. */
+const ITEMS = ":scope > button:not(:disabled), :scope > .hold-box > button:not(:disabled)";
 const first = (list: Element): HTMLElement | null => list.querySelector<HTMLElement>(ITEMS);
 const openedIn = (list: Element): HTMLElement | null => list.querySelector<HTMLElement>(":scope > .menu:popover-open");
 
 function openSub(item: HTMLButtonElement): HTMLElement | null {
   const sub = item.popoverTargetElement as HTMLElement | null;
-  if (sub === null || item.parentElement === null) return null;
+  // The browser opens nothing for a disabled button, but this is also asked for by pointing.
+  if (sub === null || item.parentElement === null || item.disabled) return null;
   if (!sub.matches(":popover-open")) {
     sub.showPopover();
     placeBeside(item, item.parentElement, sub);
@@ -83,7 +84,9 @@ function openSub(item: HTMLButtonElement): HTMLElement | null {
 function settle(list: HTMLElement, item: HTMLButtonElement): void {
   const open = openedIn(list);
   if (open !== null && open !== item.popoverTargetElement) {
-    if (open.contains(document.activeElement)) item.focus();
+    // A disabled item takes no focus: it goes back to the one that opened the submenu, just before it.
+    const to = item.disabled ? (open.previousElementSibling as HTMLElement) : item;
+    if (open.contains(document.activeElement)) to.focus();
     open.hidePopover();
   }
   openSub(item);
@@ -142,6 +145,11 @@ function List({ id, label, items, done, onOpen, onShown, back }: ListProps) {
     } else settle(list, item);
   };
 
+  // A press on a disabled button would drop the focus to the page, and the arrow keys with it.
+  const keep = (event: PointerEvent): void => {
+    if ((event.target as Element).closest("button:disabled")) event.preventDefault();
+  };
+
   const walk = (event: KeyboardEvent<HTMLDivElement>): void => {
     const list = event.currentTarget;
     const target = event.target as HTMLButtonElement;
@@ -172,16 +180,18 @@ function List({ id, label, items, done, onOpen, onShown, back }: ListProps) {
       aria-label={label}
       className="menu"
       onKeyDown={walk}
+      onPointerDown={keep}
       onPointerMove={hover}
       onToggle={toggled}
     >
       {items.map((item) =>
         item.items ? (
-          <Sub key={item.name} name={item.name} items={item.items} done={done} />
+          <Sub key={item.name} name={item.name} items={item.items} disabled={item.disabled} done={done} />
         ) : item.forever ? (
           <Hold
             key={item.name}
             role="menuitem"
+            disabled={item.disabled}
             onHeld={() => {
               done();
               item.act();
@@ -194,6 +204,7 @@ function List({ id, label, items, done, onOpen, onShown, back }: ListProps) {
             key={item.name}
             type="button"
             role="menuitem"
+            disabled={item.disabled}
             onClick={() => {
               done();
               item.act();
@@ -207,7 +218,14 @@ function List({ id, label, items, done, onOpen, onShown, back }: ListProps) {
   );
 }
 
-function Sub({ name, items, done }: { name: string; items: readonly MenuItem[]; done: () => void }) {
+interface SubProps {
+  name: string;
+  items: readonly MenuItem[];
+  disabled: boolean | undefined;
+  done: () => void;
+}
+
+function Sub({ name, items, disabled, done }: SubProps) {
   const id = useId();
   const item = useRef<HTMLButtonElement>(null);
   const [shown, setShown] = useState(false);
@@ -238,6 +256,7 @@ function Sub({ name, items, done }: { name: string; items: readonly MenuItem[]; 
         popoverTargetAction="show"
         aria-haspopup="menu"
         aria-expanded={shown}
+        disabled={disabled}
         onClick={press}
       >
         {name}

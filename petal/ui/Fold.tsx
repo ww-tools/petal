@@ -16,7 +16,8 @@ interface Props {
   children: (remove: () => void) => ReactNode;
 }
 
-const controls = "button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea, [tabindex]";
+const controls =
+  "button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]";
 
 /** Where the focus goes from a leaving row: the next row that stays, else the one before, else the list. */
 function beside(row: HTMLElement): HTMLElement | null {

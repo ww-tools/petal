@@ -182,12 +182,12 @@ function plainElements(code, report) {
       if (has(tag, /^on(Pointer|Key|Mouse|Touch|Drag|pointer|key|mouse|touch|drag)/)) continue;
       say("a plain <button>", "Button (or Confirm, to delete for good)");
     } else if (name === "select") {
-      if (!has(tag, /^(multiple|disabled|ref)$/)) say("a plain <select>", "Select");
+      if (!has(tag, /^(multiple|ref)$/)) say("a plain <select>", "Select");
     } else if (name === "textarea") {
-      if (!has(tag, /^(disabled|readonly|readOnly|ref)$/)) say("a plain <textarea>", "Field with long");
+      if (!has(tag, /^(readonly|readOnly|ref)$/)) say("a plain <textarea>", "Field with long");
     } else if (name === "input") {
       const type = tag.attributes.type ? value(tag, "type") : "text";
-      if (has(tag, /^(disabled|readonly|readOnly|ref|list|multiple)$/)) continue;
+      if (has(tag, /^(readonly|readOnly|ref|list|multiple)$/)) continue;
       if (type === "checkbox") say("a plain tick box", "Check");
       else if (/^(text|number|date|email|password|search)$/.test(type)) say(`a plain ${type} <input>`, "Field");
       else if (type === "button") say("a plain <input> button", "Button");

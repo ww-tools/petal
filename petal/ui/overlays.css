@@ -73,6 +73,12 @@
   background: var(--tab);
   outline: none;
 }
+/* Also over .button:hover, for one that has to be held. */
+.menu button:disabled {
+  background: none;
+  opacity: 0.55;
+  cursor: default;
+}
 @media (pointer: coarse) {
   .menu button {
     min-height: var(--control);

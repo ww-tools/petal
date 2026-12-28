@@ -125,3 +125,88 @@ test("words that were not saved stay", async ({ page }) => {
   await expect(page.getByText("Your words are still here.")).toBeVisible();
   await expect(offline).toHaveValue("Winter walk");
 });
+
+test("disabled fields cannot be changed", async ({ page }) => {
+  const stays = async (path: string, names: string[]) => {
+    await page.goto(path);
+    const state = page.locator("#state-disabled");
+    for (const name of names) {
+      const control = state.getByLabel(name, { exact: true });
+      await expect(control).toBeDisabled();
+      const read = () =>
+        control.evaluate((e) => {
+          const c = e as HTMLInputElement;
+          return `${c.value} ${c.checked}`;
+        });
+      const before = await read();
+      await control.click({ force: true });
+      await control.focus();
+      await expect(control).not.toBeFocused();
+      for (const key of ["x", "ArrowDown", "Space"]) await page.keyboard.press(key);
+      expect(await read()).toBe(before);
+    }
+    // From the last control before the state, Tab goes past everything in it.
+    await page.evaluate(() => {
+      const state = document.querySelector("#state-disabled") as HTMLElement;
+      const before = [...document.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea")].filter(
+        (e) => e.compareDocumentPosition(state) === Node.DOCUMENT_POSITION_FOLLOWING && e.checkVisibility(),
+      );
+      before.at(-1)?.focus();
+    });
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest("#state-disabled")))).toBe(false);
+  };
+  await stays("/parts/field", ["Paid by", "What was agreed"]);
+  await stays("/parts/select", ["Currency", "Language"]);
+  await stays("/parts/check", ["Settled", "Ask for a receipt"]);
+});
+
+test("disabled menu items are skipped and do nothing", async ({ page }) => {
+  await page.goto("/parts/menu");
+  const trigger = page.getByRole("button", { name: "What to do with the album" });
+  await trigger.click();
+  const menu = page.getByRole("menu", { name: "What to do with the album" });
+  const item = (name: string) => menu.getByRole("menuitem", { name, exact: true });
+  // "Print" is first and disabled: the focus starts after it.
+  await expect(item("Rename")).toBeFocused();
+  for (const name of ["Share", "Leave", "Rename"]) {
+    await page.keyboard.press("ArrowDown");
+    await expect(item(name)).toBeFocused();
+  }
+  await page.keyboard.press("ArrowUp");
+  await expect(item("Leave")).toBeFocused();
+
+  for (const name of ["Print", "Move to", "Delete"]) {
+    await expect(item(name)).toBeDisabled();
+    await item(name).hover({ force: true });
+    await item(name).click({ force: true, delay: 1200 });
+    await expect(item(name)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  }
+  await expect(menu).toBeVisible();
+  await expect(page.getByRole("menu", { name: "Move to" })).toBeHidden();
+  await expect(page.locator(".toast")).toHaveCount(0);
+  // Pressing there has not taken the focus away: the arrow keys still work.
+  await expect(item("Leave")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(item("Rename")).toBeFocused();
+
+  // From inside an open submenu, pointing at a disabled item closes it and keeps the keyboard in the menu.
+  await item("Share").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("menuitem", { name: "Copy link" }).last()).toBeFocused();
+  await item("Move to").hover({ force: true });
+  await expect(page.getByRole("menu", { name: "Share" }).last()).toBeHidden();
+  await expect(item("Share")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+});
+
+test("a disabled row action is disabled in both places", async ({ page }) => {
+  await page.goto("/parts/list");
+  await page.getByRole("button", { name: "More for Flour" }).click();
+  for (const name of ["Mark as bought", "Delete"]) await expect(page.getByRole("menuitem", { name })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  const swiped = page.locator('li[data-id="Flour"] .row-actions button');
+  await expect(swiped).toHaveCount(2);
+  for (const button of await swiped.all()) await expect(button).toBeDisabled();
+});

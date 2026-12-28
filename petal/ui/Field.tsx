@@ -9,6 +9,7 @@ interface Props {
   type?: "text" | "number" | "date" | "email" | "password" | "search";
   /** Several lines. */
   long?: boolean;
+  disabled?: boolean;
   /** What is wrong and how to put it right. It shakes once when it appears and on each new try while still wrong. */
   error?: string;
   /** Only where there is no <form> to submit: count up on each try. */
@@ -18,7 +19,7 @@ interface Props {
 const shake = ["0", "-4px", "4px", "0"].map((x) => ({ translate: x }));
 
 /** A visible name over a box to type in. */
-export function Field({ label, value, onChange, type = "text", long = false, error, attempt }: Props) {
+export function Field({ label, value, onChange, type = "text", long = false, disabled, error, attempt }: Props) {
   const id = useId();
   const input = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   /** How many wrong tries were told. A new number shakes the box and reads the reason out again. */
@@ -67,6 +68,7 @@ export function Field({ label, value, onChange, type = "text", long = false, err
     id,
     ref: input,
     value,
+    disabled,
     className: "field",
     "aria-invalid": Boolean(error),
     "aria-describedby": error ? `${id}-error` : undefined,

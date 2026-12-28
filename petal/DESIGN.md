@@ -79,24 +79,24 @@ Use these before writing new ones. They work by pointer, touch and keyboard, and
 - **Help**: a round "?" that opens an explanation, named "About …". For what some people need and most do not.
 - **Labeled**: a small name over any control. Over several, such as a row of buttons, give `set`.
 - **Radios**: one of a few values, all in sight; `draw` shows each in its own way. For many values use Select.
-- **Select**: one of a set of values, from `words` or from `items` with id and name; `empty` names the choice of none (value ""); `quiet` has no border until pointed at or focused.
+- **Select**: one of a set of values, from `words` or from `items` with id and name; `empty` names the choice of none (value ""); `quiet` has no border until pointed at or focused; `disabled` when it cannot be changed now.
 - **Link**: an ordinary address that the product's router, handed in as `go`, follows without loading the page; new tabs, downloads and other sites are left to the browser.
 - **Working**: something that runs: what it is, for how long, "of about" the usual time, a line that fills or moves, and a `detail`. With only a usual time, the line stops just short of the end.
 - **Skeleton**: ruled rows of the number and height to come; after one second the first says "Fetching it, 3 s", in the same space.
 - **When**: the skeleton, the error with "Try again", or the data; data already there stays under the error.
 - **Tips**: `<Tips />` once per page gives anything with `data-tip` a tooltip that follows the pointer and comes with a tap or keyboard focus. For charts. Give such a thing `tabIndex={0}` and a name. A chart to be swiped across by finger needs `touch-action: pan-y`. For a few words about a control use Tooltip.
 - **Fold**: a row of a `ul.ruled` that folds away while its removal is saved and comes back, with a message, when that is refused. Take it out of the data when saved, and keep the `ul` in place when it is empty. In a List, take the item out of `items` and put it back instead.
-- **Menu**: a few things to do, under one button; it grows from that button. An item with its own `items` opens a submenu (keep to one level where possible). An item marked `forever` has to be held.
+- **Menu**: a few things to do, under one button; it grows from that button. An item with its own `items` opens a submenu (keep to one level where possible). An item marked `forever` has to be held; a `disabled` one, also a submenu, is faded and passed over.
 - **place** (place.ts): use it for anything else that pops up from a control, so that it grows from that control.
 - **Tooltip**: a few extra words about a control, never anything needed to finish the task. Touch: long press.
 - **Dialog**: a question or a short form over the dimmed, blurred page. Never for confirming a delete.
 - **IconSwap**: one control that changes between two states, such as play and pause. It names the control, so give the control no label of its own.
 - **Confirm** (and **Hold** beneath it): deleting what cannot be restored. Held for one second by mouse, finger, Enter or Space; no popup. What can be restored gets a plain button.
 - **Toast**: `toast(text)` for news, `toast(text, "problem")` for what went wrong. Messages pile up and spread out on pointing, focus or tap. A problem stays until closed. Say what is wrong with a dialog's form inside the dialog.
-- **Check**: a tick box; the mark draws itself when the person ticks it.
+- **Check**: a tick box; the mark draws itself when the person ticks it. `disabled` when it cannot be changed now.
 - **useSaved**: a like or tick that shows at once, is saved after, and is undone with a message if saving fails. Give the part that uses it a `key` per record. A button that stays on takes `pressed`.
-- **Field**: put what is wrong and how to fix it in `error`. It shakes once and reads the reason, and again on each new try: use `<form noValidate>`, or count `attempt` up.
-- **List**: rows of like things. Give `onReorder` only when the person's own order matters, and hand the new order back as `items` at once; rows can be dragged by the grip or moved under "More". `actions` are under "More" and, on touch, behind a swipe; mark deleting for good `forever`. To delete, take the item out of `items`; keep `List` in place when it is empty and pass `empty`.
+- **Field**: put what is wrong and how to fix it in `error`. It shakes once and reads the reason, and again on each new try: use `<form noValidate>`, or count `attempt` up. `disabled` when it cannot be changed now; its name is not faded.
+- **List**: rows of like things. Give `onReorder` only when the person's own order matters, and hand the new order back as `items` at once; rows can be dragged by the grip or moved under "More". `actions` are under "More" and, on touch, behind a swipe; mark deleting for good `forever`, and what cannot be done with this row now `disabled`. To delete, take the item out of `items`; keep `List` in place when it is empty and pass `empty`.
 - **Tabs**: parts of one page shown one at a time; the highlight slides to the chosen one.
 - **Rolling**: a number that changes; the changed digits roll up when it grew, down when it shrank. `format` writes it, such as with a currency.
 - **Count**: how many there are of something, with what it counts in `label`; it pulses once when it goes up.
@@ -160,7 +160,7 @@ So that it does not raise wrong alarms, some things are deliberately not found:
 
 - 1: types; a helper with an everyday name (move, morph, still, place, shine, toast) unless it also does that kind of work; a component that shows nothing and wraps nothing.
 - 2: code under about 60 words and signs, and long lists of one shape; styles with under five declarations or that only arrange. A copy that was much rewritten passes.
-- 3: what Petal has no part for: a button that sends a form, opens something (`aria-expanded`, `ref`) or follows the pointer; disabled or read-only fields; file, radio, range and color inputs; a select for several. A top bar is known by its selector (header, nav, or a name such as topbar, navbar, site-header) with sticky or fixed and top 0, so the header of a card, dialog or table is not one. A way back to the top is known by its words on a button or link ("Back to top"), its class, or a handler that only scrolls the window up, so scrolling up on a change of page is left alone. Columns are known by a name such as lane or board-column with scrolling up and down.
+- 3: what Petal has no part for: a button that sends a form, opens something (`aria-expanded`, `ref`) or follows the pointer; read-only fields; file, radio, range and color inputs; a select for several. A top bar is known by its selector (header, nav, or a name such as topbar, navbar, site-header) with sticky or fixed and top 0, so the header of a card, dialog or table is not one. A way back to the top is known by its words on a button or link ("Back to top"), its class, or a handler that only scrolls the window up, so scrolling up on a change of page is left alone. Columns are known by a name such as lane or board-column with scrolling up and down.
 - 4: placing Petal's parts inside something of the product's own; `--figures`; colors in pictures (.svg) and in tools and settings outside src/ and public/.
 - 5: only text in .html, .js, .ts, .rs and .py. A string that is only searched for is left alone.
 - 6: nothing about files when no .html page leads into src/; a class put together from parts (`tag-${kind}`) counts as used.

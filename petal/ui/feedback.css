@@ -7,6 +7,10 @@
   cursor: pointer;
 }
 
+.check-row:has(.check:disabled) {
+  cursor: default;
+}
+
 .check-box {
   display: grid;
   flex: none;
@@ -38,6 +42,9 @@
 .tick.drawn path {
   stroke-dasharray: 1 2;
   animation: draw 200ms ease;
+}
+.check:disabled + .tick {
+  opacity: 0.55;
 }
 @keyframes draw {
   from {
