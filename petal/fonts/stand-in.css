@@ -1,5 +1,5 @@
-/* Stand-ins for Averia until it has arrived: a font of the computer, sized to Averia's measures, so that nothing
-   moves when the real one takes over. size-adjust is the width of English text in Averia against the same text in
+/* Stand-ins for Averia on a load where it was not there in time (fonts.css): a font of the computer, sized to Averia's
+   measures, so that the page is much the same. size-adjust is the width of English text in Averia against the same text in
    the font named; the other three are Averia's own ascent, descent and line gap, divided by size-adjust because that
    scales them too. Arial and Liberation Sans have the same widths, as have Times New Roman and Liberation Serif.
    Georgia's widths were measured in Gelasio, which is made to the same widths. */

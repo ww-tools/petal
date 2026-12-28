@@ -15,9 +15,8 @@ for (const name of ["colors", "type", "size"]) {
   if (value) document.documentElement.dataset[name] = value;
 }
 
-// Ask for the fonts that a later page is first to use, so that moving there swaps none. index.html asks for the others.
-for (const font of ["700 1rem 'Averia Sans Libre'", "400 1rem 'Averia Serif Libre'", "400 1rem 'Courier Prime'"])
-  void document.fonts.load(font);
+// Ask for the font of code, which a later page is first to use, so that moving there swaps none.
+void document.fonts.load("400 1rem 'Courier Prime'");
 
 const root = document.getElementById("root");
 if (root) {

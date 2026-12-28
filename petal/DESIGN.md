@@ -18,6 +18,8 @@ A product keeps a copy of the folder in vendor/petal and changes nothing in it. 
 </script>
 ```
 
+Averia is `font-display: optional`: when it is not there at the first paint, that load stays in a font of the computer, so that no text moves. So that it is there, the `<head>` also asks for its four files (`fonts/averia-*.woff2`), each with `<link rel="preload" as="font" type="font/woff2" crossorigin href="…">`, at the address the build knows them by.
+
 ## Tokens (the only values allowed)
 - Color: only the names in tokens.css (--ground, --aside, --field, --ink, --soft, --rule, --rule-2, --btn, --on-btn, --btn-hover, --btn-2, --need, --accent-text, --tab, --tab-hover, --line, --cold, --leaf-text). Default set pink-and-cream; day or lamplight follows the computer (`data-light` on <html>, never a `prefers-color-scheme` rule of your own). No literal colors, gradients, glows or shadows.
 - Type: Averia Serif Libre for headings, Averia Sans Libre for text, Courier Prime only for code and identifiers, or the fonts the person chose (Look, below): write `var(--serif)` and `var(--sans)`, never a font's name. Sizes: --small, 1rem, --head, --title, and h3 1.0625rem. Weights 400 and 700.

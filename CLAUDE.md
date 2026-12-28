@@ -23,8 +23,8 @@ Notes, not orders that outrank a brief.
 - Nothing in petal/ imports from outside it except react and react-dom, fetches anything, or knows a product.
 
 ### Fonts
-- A stand-in (petal/fonts/stand-in.css) matches the average width only: a nearly full line can still break otherwise
-  when the real font arrives. What must not move, such as the top bar, may not wrap depending on its words.
+- No stand-in font breaks lines as the real one does (it matches the average width, and differs by computer). So Averia is
+  `font-display: optional`; do not make it `swap`.
 
 ### Tests
 - What must stay in sight is tried by scrolling the page as well as the box: past the end of a list the wheel moves the
