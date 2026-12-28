@@ -111,6 +111,7 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
     entries: [
       { slug: "rolling", title: "Rolling", parts: ["Rolling"], use: "For a number that changes while it is watched." },
       { slug: "count", title: "Count", parts: ["Count"], use: "To say how many there are of something." },
+      { slug: "meter", title: "Meter", parts: ["Meter"], use: "For a share that is a result, beside its number." },
       { slug: "reveal", title: "Reveal", parts: ["Reveal"], use: "For the result of a check that takes a moment." },
       {
         slug: "icon-swap",

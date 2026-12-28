@@ -21,6 +21,7 @@
   "/parts/skeleton",
   "/parts/rolling",
   "/parts/count",
+  "/parts/meter",
   "/parts/reveal",
   "/parts/icon-swap",
   "/parts/top-bar",

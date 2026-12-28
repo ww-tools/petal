@@ -27,6 +27,7 @@ import {
   type Look,
   lookChoices,
   Menu,
+  Meter,
   Opening,
   PageHead,
   Radios,
@@ -485,6 +486,10 @@ function Bills() {
   );
 }
 
+function Share() {
+  return <Meter label="Games won" value={0.54} named />;
+}
+
 function Sums() {
   const [result, setResult] = useState<string>();
   const [checking, setChecking] = useState(false);
@@ -726,6 +731,7 @@ export const previews: Record<string, ComponentType<PreviewProps>> = {
   working: Running,
   rolling: Sum,
   count: Bills,
+  meter: Share,
   reveal: Sums,
   "icon-swap": Player,
   "top-bar": Bar,

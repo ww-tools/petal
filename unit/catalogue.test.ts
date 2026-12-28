@@ -14,6 +14,7 @@ test("every shared part is in the catalogue", () => {
   for (const file of files) expect(index, `${file} is not in petal/ui/index.ts`).toContain(`"./${file.slice(0, -4)}"`);
 
   const shown = entries.flatMap((entry) => entry.parts);
+  expect(shown).toContain("Meter");
   expect([...shown, ...helpers].sort()).toEqual(Object.keys(petal).sort());
 
   // Each has an address of its own, which the design rules are held to.

@@ -48,6 +48,31 @@
   }
 }
 
+/* A share: Working's line with its number beside it. The number's space is the same whatever it says, so that lines
+   under each other begin and end at the same place. It holds "100 %", "under 1 %" and "unknown"; more wraps. */
+.meter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.75rem;
+  align-items: center;
+  column-gap: var(--s2);
+  width: 100%;
+  min-width: 6rem;
+  overflow-wrap: anywhere;
+}
+.meter-name {
+  grid-column: 1 / -1;
+}
+/* A table gives a column what its content asks for, and a line asks for nothing: this asks for it, and gives way. */
+.meter::after {
+  content: "";
+  grid-column: 1;
+  width: 8rem;
+  max-width: 100%;
+}
+.meter-words {
+  text-align: end;
+}
+
 /* Over everything, and never in the pointer's way. */
 .tip {
   position: fixed;

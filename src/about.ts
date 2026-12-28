@@ -345,6 +345,20 @@ toast("That was not sent.", "problem");`,
     code: `<Count value={open} label="open bills" />`,
     details: ["A count that went up pulses once.", "The number rolls up or down as it changes.", digits],
   },
+  meter: {
+    code: `<Meter
+  label="Games won"
+  value={0.54}
+  named
+/>
+
+<Meter
+  label="Decks played"
+  value={12 / 40}
+  words={() => "12 of 40"}
+/>`,
+    details: ["The line moves to a new value, and stays still with less movement.", digits],
+  },
   reveal: {
     code: `<Reveal
   checking="Adding up"
