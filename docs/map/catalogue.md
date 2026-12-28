@@ -51,3 +51,9 @@
 - How does the person get to it? "Button" in the list, then "Sends a form" in "States".
 - How to try it with Playwright? Open `/parts/button`, press "Send message": it is busy, "1 s" shows, then "Message sent". Enter in "Message to the group" does the same. See tests/parts.spec.ts.
 - What easily goes wrong? A second send by pressing or Enter while busy (`aria-disabled` does not stop a submit button); the focus or size changing while busy.
+
+## Press a button that stays on
+- What is there? "Like" (Button, "Stays pressed"), the days (Labeled), the months (TopBar), "Day" and "Lamplight": a pressed one has the ground --tab and a short line inside its lower edge. Its words and width do not change; neither do a chosen tab's or the current page's in a top bar.
+- How does the person get to it? Those parts' pages; "Day" and "Lamplight" from 1100 px up on every page.
+- How to try it with Playwright? Open `/parts/button`, press "Like": "Like without a connection" stays where it is. See tests/parts.spec.ts.
+- What easily goes wrong? Pressed looking like pointed at (same ground); the line over a busy button's moving line; forced colors, which drop the grounds, so tabs and top-bar pages are underlined there.

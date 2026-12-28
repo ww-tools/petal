@@ -54,7 +54,12 @@
 }
 .top-pages a[aria-current="page"] {
   background: var(--tab);
-  font-weight: 700;
+}
+/* Forced colors drop the ground. */
+@media (forced-colors: active) {
+  .top-pages a[aria-current="page"] {
+    text-decoration: underline;
+  }
 }
 .top-menu {
   display: none;
