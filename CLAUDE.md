@@ -29,6 +29,10 @@ Notes, not orders that outrank a brief.
   style up to the next quote, in silence. Ask `read` in check.mjs. After changing it, compare it with `parseSync` of
   `rolldown/utils` over src, petal and node_modules; cases made up by hand missed this twice.
 
+### Dialog
+- A closed dialog stays in sight while it leaves, so `toBeVisible` passes on one that Escape just closed. Tests of
+  staying open look for `dialog[open]`.
+
 ### Fonts
 - No stand-in font breaks lines as the real one does (it matches the average width, and differs by computer). So the
   looks' fonts are `font-display: optional`; do not make them `swap`.

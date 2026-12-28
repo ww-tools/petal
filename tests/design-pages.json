@@ -46,6 +46,7 @@
   "/parts/dialog?open=question",
   "/parts/dialog?open=form",
   "/parts/dialog?open=long",
+  "/parts/dialog?open=saving",
   "/parts/opening?trip=long",
   "/parts/button?colors=linen",
   "/parts/button?colors=sage",

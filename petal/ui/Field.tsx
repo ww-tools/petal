@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { type Ref, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 import { move } from "./motion";
 import "./feedback.css";
 
@@ -14,12 +14,14 @@ interface Props {
   error?: string;
   /** Only where there is no <form> to submit: count up on each try. */
   attempt?: number;
+  /** The box itself, such as for Dialog's `first`. */
+  ref?: Ref<HTMLInputElement | HTMLTextAreaElement>;
 }
 
 const shake = ["0", "-4px", "4px", "0"].map((x) => ({ translate: x }));
 
 /** A visible name over a box to type in. */
-export function Field({ label, value, onChange, type = "text", long = false, disabled, error, attempt }: Props) {
+export function Field({ label, value, onChange, type = "text", long = false, disabled, error, attempt, ref }: Props) {
   const id = useId();
   const input = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   /** How many wrong tries were told. A new number shakes the box and reads the reason out again. */
@@ -28,6 +30,7 @@ export function Field({ label, value, onChange, type = "text", long = false, dis
   const typing = useRef(false);
   const submitting = useRef(false);
   const before = useRef({ error, attempt, submits });
+  useImperativeHandle(ref, () => input.current as HTMLInputElement | HTMLTextAreaElement, []);
 
   useEffect(() => {
     const form = input.current?.form;
