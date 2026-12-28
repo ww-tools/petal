@@ -41,66 +41,210 @@ function short(value) {
 /** The last `length` characters before `to`, not counting blanks: a long comment leaves any number of them. */
 const behind = (code, to, length) => code.slice(0, to).trimEnd().slice(-length);
 
+/** Words after which a value starts, so that a "/" there opens a regex and a "<" an element. */
+const BEFORE_VALUE =
+  /^(return|case|default|typeof|instanceof|in|of|new|delete|void|throw|await|yield|else|do|extends)$/;
+const BEFORE_BLOCK = /^(|=>|[;{})]|else|do|try|finally)$/;
+const WORD = /[\w$#\u0080-\uffff]+/y;
+const REGEX = /\/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\[\n])+\/\w*/y;
+const COMMENT = /\/\*[\s\S]*?(?:\*\/|$)|\/\/.*/y;
+
 /**
- * Walks code from `from`, noting in `found` every string and template, also those inside ${…}, and every pair of
- * brackets. With `hole` it stops at the } that closes a ${ and returns its offset.
+ * Reads code as the language does: strings and templates (with their ${…}), regexes, comments, the text between JSX
+ * tags, and pairs of brackets. What a quote or slash means depends on all before it, so it is never guessed from the
+ * character beside it. `sure` is false when the code does not come out even, and then no style may be left out.
  */
-function walk(code, from, found, hole = false) {
-  const open = [];
-  for (let i = from; i < code.length; i++) {
-    const c = code[i];
-    if (c === '"' || c === "'" || c === "`") {
-      const end = readString(code, i, found);
-      if (end > i) i = end - 1;
-    } else if (c === "/") {
-      const comment = code[i - 1] !== ":" && /^(\/\*[\s\S]*?\*\/|\/\/.*)/.exec(code.slice(i));
-      const regex =
-        /(^|[(,=:[!&|?{;]|\breturn)$/.test(behind(code, i, 30)) &&
-        /^\/(?:\\.|\[(?:\\.|[^\]\n])*\]|[^/\\\n])+\//.exec(code.slice(i));
-      const skipped = comment || regex;
-      if (skipped) i += skipped[0].length - 1;
-    } else if ("([{".includes(c)) open.push(i);
-    else if (")]}".includes(c)) {
-      if (open.length) found.pairs.push({ open: open.pop(), close: i });
-      else if (hole && c === "}") return i;
-    }
-  }
-  return -1;
-}
-
-/** The end of the string or template starting at `from`, or -1 when the quote there opens none (it's). */
-function readString(code, from, found = { strings: [], pairs: [] }) {
-  const quote = code[from];
-  if (quote === "'" && /\w/.test(code[from - 1] ?? "")) return -1;
-  const holes = [];
-  for (let i = from + 1; i < code.length; i++) {
-    if (code[i] === "\\") i++;
-    else if (code[i] === quote) {
-      found.strings.push({ from, to: i + 1, holes });
-      return i + 1;
-    } else if (quote !== "`" && code[i] === "\n") return -1;
-    else if (quote === "`" && code[i] === "$" && code[i + 1] === "{") {
-      const end = walk(code, i + 2, found, true);
-      if (end < 0) return -1;
-      holes.push([i, end + 1]);
-      i = end;
-    }
-  }
-  return -1;
-}
-
-/** The strings and bracket pairs of a piece of code, and which offsets are text inside a string. */
 function read(code) {
-  const found = { strings: [], pairs: [] };
-  walk(code, 0, found);
+  const found = { strings: [], pairs: [], comments: [], texts: [], regexes: [] };
+  let sure = true;
+  const notElements = new Set();
+  const match = (pattern, at) => {
+    pattern.lastIndex = at;
+    return pattern.exec(code)?.[0] ?? "";
+  };
+
+  /** Runs `part`, which returns an end or -1. After -1 nothing it noted is kept. */
+  const attempt = (part) => {
+    const lengths = Object.values(found).map((list) => list.length);
+    const before = sure;
+    const end = part();
+    if (end < 0) {
+      Object.values(found).forEach((list, i) => {
+        list.length = lengths[i];
+      });
+      sure = before;
+    }
+    return end;
+  };
+
+  /** The end of the string or template at `from`, or -1 when it has none. */
+  const string = (from) => {
+    const quote = code[from];
+    const holes = [];
+    for (let i = from + 1; i < code.length; i++) {
+      if (code[i] === "\\") i++;
+      else if (code[i] === quote) {
+        found.strings.push({ from, to: i + 1, holes });
+        return i + 1;
+      } else if (quote !== "`" && code[i] === "\n") return -1;
+      else if (quote === "`" && code[i] === "$" && code[i + 1] === "{") {
+        const end = walk(i + 2, true);
+        if (end < 0) return -1;
+        holes.push([i, end + 1]);
+        i = end;
+      }
+    }
+    return -1;
+  };
+
+  /** The end of the {…} at `from`, or -1. */
+  const braces = (from) => {
+    const end = walk(from + 1, true);
+    if (end < 0) return -1;
+    found.pairs.push({ open: from, close: end });
+    return end + 1;
+  };
+
+  /** The end of the JSX element at `from`, or -1 when the "<" there starts none, as in <T>(a: T) => a. */
+  const element = (from) => {
+    const name = match(/[\w$.:-]*/y, from + 1);
+    let i = from + 1 + name.length;
+    // The types a component is given: <List<string> items={…}>.
+    if (name && code[i] === "<") {
+      for (let depth = 0; i < code.length; i++) {
+        if (code[i] === "<") depth++;
+        else if (code[i] === ">" && code[i - 1] !== "=" && --depth === 0) break;
+      }
+      i++;
+    }
+    for (;;) {
+      i += match(/\s*/y, i).length;
+      const comment = match(COMMENT, i);
+      if (comment) {
+        found.comments.push({ from: i, to: i + comment.length });
+        i += comment.length;
+      } else if (code.startsWith("/>", i)) return i + 2;
+      else if (code[i] === ">") break;
+      else if (code[i] === "{") i = braces(i);
+      else if (code[i] === "<") i = element(i);
+      else if (code[i] === '"' || code[i] === "'") {
+        // No backslash escapes here, and the value may run over lines.
+        const end = code.indexOf(code[i], i + 1);
+        if (end < 0) return -1;
+        found.strings.push({ from: i, to: end + 1, holes: [] });
+        i = end + 1;
+      } else {
+        const attribute = match(/[\w$:-]+\s*=?/y, i);
+        if (!attribute) return -1;
+        i += attribute.length;
+      }
+      if (i < 0) return -1;
+    }
+    for (i++; i < code.length; ) {
+      const text = match(/[^<{]*/y, i);
+      if (text) found.texts.push({ from: i, to: i + text.length });
+      i += text.length;
+      const closing = match(/<\/\s*[\w$.:-]*\s*>/y, i);
+      if (closing) return closing.replace(/[<>/\s]/g, "") === name ? i + closing.length : -1;
+      i = code[i] === "{" ? braces(i) : code[i] === "<" ? element(i) : -1;
+      if (i < 0) return -1;
+    }
+    return -1;
+  };
+
+  /** Walks code from `from`. In a `hole` it returns the offset of the } that closes it, or -1. */
+  const walk = (from, hole) => {
+    const open = [];
+    // The last token, and whether a value ended with it: then "/" divides and "<" compares.
+    let last = "";
+    let ended = false;
+    let i = from;
+    const past = (end, token) => {
+      i = end;
+      last = token;
+      ended = true;
+    };
+    while (i < code.length) {
+      const c = code[i];
+      if (/\s/.test(c)) {
+        i++;
+        continue;
+      }
+      const comment = c === "/" && match(COMMENT, i);
+      if (comment) {
+        found.comments.push({ from: i, to: i + comment.length });
+        i += comment.length;
+        continue;
+      }
+      const word = match(WORD, i);
+      if (word) {
+        const plain = last === "." || !BEFORE_VALUE.test(word);
+        past(i + word.length, last === "." ? "name" : word);
+        ended = plain;
+      } else if (c === '"' || c === "'" || c === "`") {
+        const start = i;
+        const end = attempt(() => string(start));
+        if (end < 0) sure = false;
+        past(end < 0 ? i + 1 : end, "string");
+      } else if (c === "/" && !ended && last !== "<" && match(REGEX, i)) {
+        const end = i + match(REGEX, i).length;
+        found.regexes.push({ from: i, to: end });
+        past(end, "regex");
+      } else if (c === "<" && !ended && /[\w$>]/.test(code[i + 1] ?? "") && !notElements.has(i)) {
+        const start = i;
+        const end = attempt(() => element(start));
+        if (end < 0) notElements.add(i);
+        else past(end, "element");
+      } else if ("([{".includes(c)) {
+        const block = c === "{" ? ended || BEFORE_BLOCK.test(last) : /^(if|while|for|with)$/.test(last);
+        open.push({ at: i, c, block });
+        i++;
+        last = c;
+        ended = false;
+      } else if (")]}".includes(c)) {
+        const pair = open.pop();
+        if (!pair && hole) return c === "}" ? i : -1;
+        if (!pair || "([{".indexOf(pair.c) !== ")]}".indexOf(c)) {
+          if (hole) return -1;
+          sure = false;
+        }
+        if (pair) found.pairs.push({ open: pair.at, close: i });
+        past(i + 1, c);
+        ended = !pair?.block;
+      } else {
+        const sign = match(/=>|\+\+|--|\.{3}/y, i) || c;
+        // a++ and a! are still values.
+        if (!(ended && (/^(\+\+|--)$/.test(sign) || (c === "!" && code[i + 1] !== "=")))) ended = false;
+        i += sign.length;
+        last = sign;
+      }
+    }
+    if (hole) return -1;
+    if (open.length) sure = false;
+    return i;
+  };
+  walk(code.startsWith("#!") ? match(/.*/y, 0).length : 0, false);
+
   found.strings.sort((a, b) => a.from - b.from);
-  const inside = new Uint8Array(code.length);
-  // Outer strings come first, so a string inside ${…} marks its own text again after its hole is cleared.
-  for (const { from, to, holes } of found.strings) {
-    inside.fill(1, from + 1, to - 1);
-    for (const [a, b] of holes) inside.fill(0, a, b);
+  return { ...found, sure };
+}
+
+let lastRead = { code: "", parts: read("") };
+/** `read` for a whole file, which is asked for many times in a row. */
+function readFile(code) {
+  if (lastRead.code !== code) {
+    const parts = read(code);
+    const inside = new Uint8Array(code.length);
+    // Outer parts come first, so a string inside ${…} marks its own text again after its hole is cleared.
+    const text = parts.strings.map((s) => ({ from: s.from + 1, to: s.to - 1, holes: s.holes }));
+    for (const { from, to, holes = [] } of [...text, ...parts.texts].sort((a, b) => a.from - b.from)) {
+      inside.fill(1, from, to);
+      for (const [a, b] of holes) inside.fill(0, a, b);
+    }
+    const closed = [...parts.strings, ...parts.texts, ...parts.regexes, ...parts.comments];
+    lastRead = { code, parts: { ...parts, inside, ends: new Map(closed.map((p) => [p.from, p.to])) } };
   }
-  return { ...found, inside };
+  return lastRead.parts;
 }
 
 /** A template's text with each ${…} and its unit replaced by 0, every other offset kept. */
@@ -121,26 +265,11 @@ export function uncomment(text, kind, excused) {
     for (let i = from; i < to; i++) if (out[i] !== "\n") out[i] = " ";
   };
   const scan = (from, to, lang) => {
-    for (let i = from; i < to; i++) {
-      const two = text.slice(i, i + 2);
-      const before = text.slice(Math.max(from, i - 30), i).trimEnd();
-      let end = -1;
-      if (two === "/*") {
-        end = text.indexOf("*/", i + 2);
-        end = end < 0 ? to : end + 2;
-        blank(i, end);
-      } else if (lang === "js" && two === "//" && text[i - 1] !== ":") {
-        end = text.indexOf("\n", i);
-        end = end < 0 ? to : end;
-        blank(i, end);
-      } else if (`"'\``.includes(text[i])) {
-        end = readString(text, i);
-      } else if (lang === "js" && text[i] === "/" && /(^|[(,=:[!&|?{;]|\breturn)$/.test(before)) {
-        const regex = /^\/(?:\\.|\[(?:\\.|[^\]\n])*\]|[^/\\\n])+\//.exec(text.slice(i, to));
-        if (regex) end = i + regex[0].length;
-      }
-      if (end > i) i = end - 1;
-    }
+    const part = text.slice(from, to);
+    if (lang === "js") for (const c of read(part).comments) blank(from + c.from, from + c.to);
+    else
+      for (const m of part.matchAll(new RegExp(`${STRING.source}|/\\*[\\s\\S]*?(?:\\*/|$)`, "g")))
+        if (m[0].startsWith("/*")) blank(from + m.index, from + m.index + m[0].length);
   };
   if (kind === "css" || kind === "js") scan(0, text.length, kind);
   else {
@@ -250,13 +379,12 @@ export function css(text, base, rules, report) {
 
 /** The end of the expression starting at `from`: a comma, semicolon or closing bracket, or the end of its line. */
 function expressionEnd(code, from) {
+  const { ends } = readFile(code);
   let depth = 0;
   for (let i = from; i < code.length; i++) {
     const c = code[i];
-    if (c === '"' || c === "'" || c === "`") {
-      const end = readString(code, i);
-      if (end > i) i = end - 1;
-    } else if ("([{".includes(c)) depth++;
+    if (ends.has(i)) i = ends.get(i) - 1;
+    else if ("([{".includes(c)) depth++;
     else if (")]}".includes(c)) {
       if (depth-- === 0) return i;
     } else if (depth === 0 && (c === "," || c === ";")) return i;
@@ -327,8 +455,12 @@ function styles(code, { open, close }) {
   );
 }
 
+/** A style given as an attribute of a tag, in markup written as text. */
+const MARKUP_STYLE =
+  /(?<=<[a-z][^<>]*\s)(fill|stroke|color|bgcolor|stop-color|flood-color|font-size|font-family)=\\?(["'])([^"'\\]*)\\?\2/gi;
+
 export function script(code, rules, report) {
-  const { strings, pairs, inside } = read(code);
+  const { strings, pairs, inside, ends, sure } = readFile(code);
   const around = (at) => pairs.filter((p) => p.open < at && at < p.close).sort((a, b) => b.open - a.open);
   const judge = (name, from, to) => {
     const property = name.startsWith("--") ? name : name.replace(/[A-Z]/g, "-$&").toLowerCase();
@@ -345,19 +477,18 @@ export function script(code, rules, report) {
     "g",
   );
   for (const m of code.matchAll(written)) {
-    // A name inside a string is text, not a property.
-    if (inside[m.index]) continue;
+    // A name inside a string or between tags is text, not a property.
+    if (sure && inside[m.index]) continue;
     // An object property follows "{" or ",", and directly inside "(" it is a parameter with its type.
     const enclosing = m[2] ? around(m.index) : [];
-    if (m[2] && (!/[{,]/.test(behind(code, m.index, 1)) || code[enclosing[0]?.open] === "(")) continue;
+    if (sure && m[2] && (!/[{,]/.test(behind(code, m.index, 1)) || code[enclosing[0]?.open] === "(")) continue;
     let from = m.index + m[0].length;
     const braced = m[3] && code[from] === "{";
     if (braced) from++;
-    const quoted = m[3] && !braced && new RegExp(STRING.source, "y");
-    if (quoted) quoted.lastIndex = from;
-    const to = quoted instanceof RegExp && quoted.test(code) ? quoted.lastIndex : expressionEnd(code, from);
+    const to = (m[3] && !braced && ends.get(from)) || expressionEnd(code, from);
     // "font" also names things that are no style, such as the font of a PDF library.
     if (
+      sure &&
       m[2] === "font" &&
       !enclosing.some((pair) => styles(code, pair)) &&
       !literals(code.slice(from, to)).some((l) => l.string && CSS_FONT.test(l.source.replace(/\$\{[^}]*\}/g, "0")))
@@ -367,10 +498,10 @@ export function script(code, rules, report) {
   }
   for (const m of code.matchAll(/\.(?:setProperty|setAttribute)\(\s*["']([-\w]+)["']\s*,/g)) {
     const from = m.index + m[0].length;
-    if (!inside[m.index] && m[1] !== "style") judge(m[1], from, expressionEnd(code, from));
+    if (!(sure && inside[m.index]) && m[1] !== "style") judge(m[1], from, expressionEnd(code, from));
   }
   // Colors in any string: a constant, a theme object, CSS written as text.
-  for (const { from, to } of strings) {
+  for (const { from, to, holes } of strings) {
     const text = code.slice(from + 1, to - 1);
     const before = code.slice(Math.max(0, from - 40), from);
     const link =
@@ -381,11 +512,14 @@ export function script(code, rules, report) {
       (new RegExp(`^${HEX.source}$`, "i").test(text) && !link.test(before))
     )
       report("color", from, `literal color (${short(code.slice(from, to))})`);
-    // Markup written as text carries its CSS with it.
-    for (const m of text.matchAll(/\bstyle=\\?(["'])([\s\S]*?)\\?\1|<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+    // Markup written as text carries its styles with it.
+    const written = filled(code, { from, to, holes });
+    for (const m of written.matchAll(/\bstyle=\\?(["'])([\s\S]*?)\\?\1|<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
       const sheet = m[2] ?? m[3];
       css(sheet, from + 1 + m.index + m[0].indexOf(sheet), rules, report);
     }
+    for (const m of written.matchAll(MARKUP_STYLE))
+      declaration(m[1], m[3], rules, (rule, _, why) => report(rule, from + 1 + m.index, why));
   }
   // CSS written as text, where it is known to be CSS.
   const known = /(\bstyle=|cssText\s*\+?=(?!=)|setAttribute\(\s*["']style["']\s*,|<style\b[^<>]*>(?=\s*\{))\s*/g;
@@ -396,7 +530,7 @@ export function script(code, rules, report) {
     if (braced) start++;
     // An object is read by its property names.
     if (code.slice(start).trimStart().startsWith("{")) continue;
-    const end = !braced && m[1] === "style=" ? readString(code, start) : expressionEnd(code, start);
+    const end = (!braced && m[1] === "style=" && ends.get(start)) || expressionEnd(code, start);
     for (const string of strings)
       if (string.from >= start && string.to <= end) css(filled(code, string), string.from + 1, rules, report);
   }

@@ -190,6 +190,9 @@ describe("strings", () => {
     "const a = `${`font: ${x}`} // margin: 3px`;",
     'log("el.style.color = red");',
     'const a = `<p style="padding: ${n}px">`;',
+    "const a = <p>Three sizes, padding: 7px and more</p>;",
+    "const a = <T,>(padding: number = 7, b: T) => b;",
+    'log(`set <b> fill="red"`);',
   ])("is no style: %j", (text) => {
     expect(found("src/a.tsx", text)).toEqual([]);
   });
@@ -205,9 +208,31 @@ describe("strings", () => {
     "const a = <style>{`a { padding: 7px }`}</style>;",
     'el.setAttribute("style", `padding: 7px; margin: ${n}px`);',
     "const q = /`/;\nconst s = { padding: 7 };",
+    // A quote in a regex, wherever a regex may stand, opens no string.
+    "const q = (l) => /^[\"'`]/.test(l);\nconst s = { padding: 7 };\nconst t = `a`;",
+    "if (a) /`/.test(b);\nconst s = { padding: 7 };\nconst t = `a`;",
+    "function f() {}\n/`/.test(b);\nconst s = { padding: 7 };\nconst t = `a`;",
+    "const q = a || typeof /'/, s = { padding: 7, b: '' };",
+    "const q = [a / 2, `b`, c++ / 2, d! / 2, { padding: 7 }, `/`];",
+    "const s = { a: x.some((s) => /\\(/.test(s)), padding: 7 };",
+    "const s = { a: x.some((s) => /[)`]/.test(s)), padding: 7 };\nconst t = `a`;",
+    // Nor does one in the text between tags.
+    "const a = <p>{a}'s list, <b style={{ padding: 7 }}>shared</b> with {b}'s family</p>;",
+    "const a = <p>{a}'s <b style={{ padding: 7 }}>{on ? 'x' : 'y'}</b></p>;",
+    "const a = <p>` // it's (<b style={{ padding: 7 }} /> `</p>;",
+    "const a = <List<string> of={b}>'<b style={{ padding: 7 }} />'</List>;",
+    "const f = <T,>(a: T) => a;\nconst a = <>{b}'s <b style={{ padding: 7 }} />'</>;",
+    'const a = <p title="a \\" style={{ padding: 7 }} id="b" />;',
+    // Code that does not come out even is read in full.
+    "const a = `;\nconst s = { padding: 7 };",
+    "const a = (;\nconst s = { padding: 7 };",
   ])("still found: %j", (text) => {
     expect(found("src/a.tsx", text).map((f) => f.split(" ")[1])).toEqual(["spacing"]);
   });
+});
+
+it("a style in markup written as text is still found", () => {
+  expect(found("src/a.ts", "const a = '<rect fill=\"red\"/>';")).toEqual(["src/a.ts:1 color"]);
 });
 
 describe("exceptions", () => {
