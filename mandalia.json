@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "shares": "petal",
   "checks": [
     { "name": "format", "run": "biome format ." },
     { "name": "lint and types", "run": "biome lint . && tsc --noEmit" },
