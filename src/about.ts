@@ -234,8 +234,17 @@ export const about: Record<string, About> = {
   words={{ open: "Open", paid: "Paid" }}
 >
   {(tab) => <Bills show={tab} />}
+</Tabs>
+
+<Tabs
+  words={{ small: "Small", large: "Large" }}
+  initial="large"
+  above={(size) => <Picture size={size} />}
+  keep
+>
+  {(size) => <Order size={size} />}
 </Tabs>`,
-    details: ["The highlight slides to the chosen tab."],
+    details: ["The highlight slides to the chosen tab.", "Home and End go to the first and the last tab."],
   },
   opening: {
     code: `<Opening
