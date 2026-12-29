@@ -17,10 +17,10 @@
 - What easily goes wrong? Nothing found says so; Escape empties, and on a phone then closes; "/" typed in any other field stays a letter.
 
 ## Keep the top in sight and get back to it
-- What is there? The bar "Petal" stays at the top of every page (with Day, Lamplight and Colors in it from 1100 px up, else under "Light and colors"). After more than one window height a round button "Back to top" comes at the lower right.
+- What is there? The bar "Petal" stays at the top of every page with Petal's picture as a mark before the name (with Day, Lamplight and Colors in it from 1100 px up, else under "Light and colors"); "With a mark" on "TopBar" shows a long name beside one. After more than one window height a round button "Back to top" comes at the lower right.
 - How does the person get to it? Scroll down any long page. "TopBar", "BackToTop" and "ScrollColumns" in the list show each in a box.
 - How to try it with Playwright? Open `/` at 1024 by 500, scroll to the end, press "Back to top": `scrollY` is 0, the button is gone and Tab goes to "Petal". See tests/top.spec.ts.
-- What easily goes wrong? The button lying over a control or the last row (it moves aside and `BackToTop` keeps room at the end); a target of a link or of Shift+Tab under the bar; on a phone "All parts" must open in sight however far the page has moved, with no "Back to top" over it; the names of the lists on "ScrollColumns" going under the bar when the page itself moves (turn the wheel past the end of "To do").
+- What easily goes wrong? The button lying over a control or the last row (it moves aside and `BackToTop` keeps room at the end); a target of a link or of Shift+Tab under the bar; on a phone "All parts" must open in sight however far the page has moved, with no "Back to top" over it; the names of the lists on "ScrollColumns" going under the bar when the page itself moves (turn the wheel past the end of "To do"); a line of scrolled text between a bar that is no whole number of pixels high and what sticks under it; a mark making the bar higher.
 
 ## See it by day or lamplight, in another color set
 - What is there? From 1100 px up the buttons "Day" and "Lamplight" and the list "Colors" in the top bar; below that the menu "Light and colors" there.

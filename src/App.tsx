@@ -278,6 +278,7 @@ export function App() {
     <div className="app">
       <TopBar
         name="Petal"
+        mark={<img src="/icon.svg" alt="" width="64" height="64" />}
         home={`/${query}`}
         go={go}
         where={

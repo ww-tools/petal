@@ -86,37 +86,59 @@ const pages = [
   { href: "#people", name: "People" },
 ];
 
+const flower = (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <circle cx="12" cy="5" r="4.5" />
+    <circle cx="19" cy="10" r="4.5" />
+    <circle cx="16" cy="18" r="4.5" />
+    <circle cx="8" cy="18" r="4.5" />
+    <circle cx="5" cy="10" r="4.5" />
+  </svg>
+);
+
 export function TopBars() {
   const [month, setMonth] = useState("June");
   return (
-    <State
-      wide
-      name="Working"
-      note="Scroll inside: the bar stays. In a low or narrow window the line under it scrolls away."
-    >
-      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard has to reach what scrolls */}
-      <section className="window" aria-label="A page with a top bar" tabIndex={0}>
-        <TopBar
-          name="Home"
-          home="#home"
-          pages={pages}
-          under={
-            <fieldset className="across" aria-label="Month">
-              {["June", "July"].map((name) => (
-                <Button key={name} pressed={month === name} onPress={() => setMonth(name)}>
-                  {name}
-                </Button>
-              ))}
-            </fieldset>
-          }
-        >
-          <Button onPress={() => toast("Expense added")}>Add expense</Button>
-        </TopBar>
-        <div className="stack">
-          <Days />
-        </div>
-      </section>
-    </State>
+    <>
+      <State
+        wide
+        name="Working"
+        note="Scroll inside: the bar stays. In a low or narrow window the line under it scrolls away."
+      >
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard has to reach what scrolls */}
+        <section className="window" aria-label="A page with a top bar" tabIndex={0}>
+          <TopBar
+            name="Home"
+            home="#home"
+            pages={pages}
+            under={
+              <fieldset className="across" aria-label="Month">
+                {["June", "July"].map((name) => (
+                  <Button key={name} pressed={month === name} onPress={() => setMonth(name)}>
+                    {name}
+                  </Button>
+                ))}
+              </fieldset>
+            }
+          >
+            <Button onPress={() => toast("Expense added")}>Add expense</Button>
+          </TopBar>
+          <div className="stack">
+            <Days />
+          </div>
+        </section>
+      </State>
+      <State name="With a mark" note="It stays one line high, beside the first line of a long name.">
+        {/* A box that scrolls, so that this bar tells its height to the box and not to the page. */}
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard has to reach what scrolls */}
+        <section className="window narrow" aria-label="A top bar with a mark" tabIndex={0}>
+          <TopBar name="The house by the lake and everything in it" home="#home" mark={flower} />
+          <div className="stack">
+            <Days />
+          </div>
+        </section>
+      </State>
+    </>
   );
 }
 

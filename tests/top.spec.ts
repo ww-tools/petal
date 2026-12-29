@@ -382,3 +382,106 @@ test("lists side by side fill the window and show where more is hidden", async (
   await page.setViewportSize({ width: 1440, height: 360 });
   await expect.poll(async () => (await box(column(page, "Shopping"))).height).toBe(240);
 });
+
+/** How far what sticks starts below the bar's lower edge, and whether something else shows in between. */
+const under = (stuck: Locator) =>
+  stuck.evaluate((part) => {
+    const bar = (part.closest(".window") ?? document).querySelector(".top-bar") as HTMLElement;
+    const edge = bar.getBoundingClientRect().bottom;
+    const at = part.getBoundingClientRect();
+    const x = at.left + at.width / 2;
+    const between = [0.05, 0.5, 0.95].filter((below) => {
+      const found = document.elementFromPoint(x, edge + below);
+      return !(bar.contains(found) || part.contains(found));
+    });
+    return { gap: at.top - edge, between };
+  });
+/** Makes the bar wrap, onto a line that leaves it no whole number of pixels high. */
+const wrap = (top: Locator, high: number) =>
+  top.evaluate((bar, height) => {
+    bar.querySelector("[data-filler]")?.remove();
+    const filler = document.createElement("div");
+    filler.dataset.filler = "";
+    filler.style.cssText = `flex-basis: 100%; order: 2; height: ${height}px`;
+    bar.append(filler);
+  }, high);
+const drawn = (page: Page) =>
+  page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+
+test("nothing shows between the bar and what sticks under it", async ({ page }) => {
+  test.setTimeout(120_000);
+  const check = async (stuck: Locator, what: string) => {
+    // It is in its place a moment after the bar or the page has changed.
+    await expect.poll(async () => Math.abs((await under(stuck)).gap), { message: what }).toBeLessThan(1);
+    const { gap, between } = await under(stuck);
+    // It may go under the bar by a fraction, no more.
+    expect(gap, what).toBeLessThanOrEqual(0);
+    expect(between, what).toEqual([]);
+  };
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const type of ["averia", "alegreya", "clear", "round", "system"]) {
+      await page.goto(`/parts/scroll-columns?type=${type}`);
+      await expect(page.locator("html")).toHaveAttribute("data-type", type);
+      for (const size of ["small", "regular", "large", "largest"]) {
+        const what = `${width} ${type} ${size}`;
+        await page.evaluate((to) => {
+          scrollTo(0, 0);
+          document.documentElement.dataset.size = to;
+        }, size);
+        for (const high of [0, 20.2, 20.7]) {
+          await wrap(bar(page), high);
+          await drawn(page);
+          // The page is scrolled until the first list's name has to stick.
+          await page.evaluate(() => {
+            const first = document.querySelector(".column") as HTMLElement;
+            scrollTo(0, first.getBoundingClientRect().top + scrollY - 20);
+          });
+          await check(page.locator(".column > h3").first(), `${what} ${high}: a list's name`);
+          if (width > 700) await check(page.locator(".side-list"), `${what} ${high}: the side list`);
+        }
+      }
+    }
+  }
+  // The line under the bar, and what sticks under both.
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto("/parts/top-bar");
+  const box = page.getByRole("region", { name: "A page with a top bar" });
+  for (const high of [20.2, 20.5, 20.7]) {
+    await wrap(box.locator(".top-bar"), high);
+    await drawn(page);
+    await box.evaluate((e) => e.scrollTo(0, 200));
+    await check(box.locator(".top-under"), `${high}: the line under the bar`);
+  }
+});
+
+test("the bar takes a mark beside the product's name", async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/parts/top-bar");
+    const link = bar(page).getByRole("link", { name: "Petal", exact: true });
+    const mark = link.locator(".top-mark img");
+    await expect(mark).toBeVisible();
+    await expect(link.locator(".top-mark")).toHaveAttribute("aria-hidden", "true");
+    for (const size of ["small", "largest"]) {
+      await page.evaluate((to) => {
+        document.documentElement.dataset.size = to;
+      }, size);
+      await drawn(page);
+      const line = await link.evaluate((e) => Number.parseFloat(getComputedStyle(e).lineHeight));
+      expect((await box(mark)).height).toBeCloseTo(line, 0);
+      const high = (await box(bar(page))).height;
+      await link.locator(".top-mark").evaluate((e) => e.style.setProperty("display", "none"));
+      expect((await box(bar(page))).height, `${width} ${size}`).toBe(high);
+      await link.locator(".top-mark").evaluate((e) => e.style.removeProperty("display"));
+    }
+  }
+  // An <svg> in the words' color, beside the first line of a long name.
+  const own = page.getByRole("region", { name: "A top bar with a mark" });
+  const name = own.getByRole("link", { name: "The house by the lake and everything in it", exact: true });
+  const [drawing, words] = [await box(name.locator("svg")), name.locator(".top-lockup > span").last()];
+  const text = await box(words);
+  expect(text.height).toBeGreaterThan(drawing.height * 1.5);
+  expect(drawing.y).toBeCloseTo(text.y, 0);
+  expect(drawing.x + drawing.width).toBeLessThanOrEqual(text.x);
+});
