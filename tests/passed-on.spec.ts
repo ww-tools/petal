@@ -253,6 +253,8 @@ test("on the page of Button, what a button unfolds is out of sight until it is p
     const opener = button(page, name);
     const unfolded = page.locator(`[id="${await opener.getAttribute("aria-controls")}"]`);
     const text = page.getByText(words, { exact: true });
+    // `hidden` is on the .stack itself, with no plain box around it.
+    await expect(unfolded).toHaveClass("stack");
     const closed = async () => {
       await expect(opener).toHaveAttribute("aria-expanded", "false");
       await expect(unfolded).toBeHidden();

@@ -89,8 +89,3 @@
   white-space: pre-line;
   pointer-events: none;
 }
-
-/* A folded row is gone, whatever else gives the row a display. */
-.fold[hidden] {
-  display: none;
-}

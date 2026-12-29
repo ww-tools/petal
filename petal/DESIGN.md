@@ -91,6 +91,7 @@ A product that has not moved keeps its copy in vendor/petal, changes nothing in 
 - Keyboard reaches everything; focus is visible; contrast 4.5:1 for text, 3:1 for large text and control edges.
 - Reloading keeps tabs, filters and sorting (keep them in the address). Tabs in a dialog and small choices are not kept.
 - No dialog inside a dialog. Nothing can be sent twice.
+- `hidden` hides any element, whatever its class sets as `display`, also against a product's own rule (base.css); `hidden="until-found"` is left to the browser. To show something at some widths only, use a class, not `hidden`.
 - Motion is short (120 to 250 ms), never delays the person, and stops under prefers-reduced-motion and `data-still="true"` on <html>.
 - What takes more than a second says for how long it has taken.
 
