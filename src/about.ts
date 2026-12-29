@@ -5,7 +5,7 @@ interface About {
   details: readonly string[];
 }
 
-const hold = "Deleting for good takes holding the button, with no popup.";
+const hold = "What cannot be taken back, such as a delete, takes holding the button, with no popup.";
 const grows = "The menu grows from the button that opened it.";
 const digits = "Digits keep one width, so changing numbers stay still.";
 
@@ -112,8 +112,13 @@ export const about: Record<string, About> = {
     code: `<Confirm
   name="Delete group"
   onYes={remove}
+/>
+<Confirm
+  name="Start game"
+  verb="start"
+  onYes={start}
 />`,
-    details: [hold],
+    details: [hold, "When it is not a delete, verb says what holding does."],
   },
   menu: {
     code: `<Menu

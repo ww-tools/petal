@@ -123,3 +123,9 @@
 - How does the person get to it? "ScrollColumns" in the list of parts, under "Page". This page has the whole width; what is said about the part stands below.
 - How to try it with Playwright? Open `/parts/scroll-columns` at 1440 by 900, drag "Move To do: chore 1" over "Done" with `page.mouse`, let go: "Done 17". Scroll the region "To do" and press "Back to top of To do". See tests/top.spec.ts.
 - What easily goes wrong? The mark staying after Escape or a drop elsewhere, or flickering over cards; the strip scrolling sideways (from about 1100 down) with names going under the bar; a line or a way back on a list that is not long; lists side by side on a phone. Nothing is saved: a reload puts the chores back.
+
+## Hold a button for what cannot be taken back
+- What is there? On Confirm, "Delete group" and others say "delete"; "Start game" says "Hold to start" and "Press again to start" (its `verb`).
+- How does the person get to it? "Confirm" or "Hold" in the list of parts, under "Buttons and fields".
+- How to try it with Playwright? Open `/parts/confirm`, click "Start game": "Hold to start". Hold the mouse on it for a second: "Game started". See tests/hold.spec.ts.
+- What easily goes wrong? Letting go, sliding off, scrolling or Escape must not act; a screen reader presses twice; the width changing with the words. The button's name changes with what it shows, so find it by its text content, not by its name.
