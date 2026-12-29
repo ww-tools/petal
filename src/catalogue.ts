@@ -39,7 +39,12 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
       { slug: "select", title: "Select", parts: ["Select"], use: "To choose one of a fixed set of values." },
       { slug: "check", title: "Check", parts: ["Check"], use: "For something that is either on or off." },
       { slug: "hold", title: "Hold", parts: ["Hold"], use: "For a button that must not be pressed by accident." },
-      { slug: "confirm", title: "Confirm", parts: ["Confirm"], use: "To delete what cannot be restored." },
+      {
+        slug: "confirm",
+        title: "Confirm",
+        parts: ["Confirm"],
+        use: "To delete, or say another yes, that cannot be restored.",
+      },
     ],
   },
   {

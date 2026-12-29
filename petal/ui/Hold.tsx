@@ -20,22 +20,24 @@ const ARMED = 10_000;
 
 type State = "idle" | "holding" | "hint" | "armed";
 
-const words = { holding: "Keep holding", hint: "Hold to delete", armed: "Press again to delete" } as const;
-
-/** A button for what cannot be restored: it acts only after being held, by mouse, finger, Enter or Space. */
+/** A button for what cannot be taken back: it acts only after being held, by mouse, finger, Enter or Space. */
 export function Hold({
   onHeld,
   disabled,
   role,
+  verb = "delete",
   children,
 }: {
   onHeld: () => unknown;
   /** For a place that needs one, such as a menu. */
   role?: "menuitem";
   disabled?: boolean;
+  /** What holding does, as it follows "to", in lower case: "start", "keep it". */
+  verb?: string;
   children: ReactNode;
 }) {
   const id = useId();
+  const words = { holding: "Keep holding", hint: `Hold to ${verb}`, armed: `Press again to ${verb}` };
   const [busy, run] = useRun();
   const [state, setState] = useState<State>("idle");
   const button = useRef<HTMLButtonElement>(null);
@@ -158,7 +160,7 @@ export function Hold({
         </span>
       </button>
       <span id={`${id}-how`} className="unseen">
-        Hold for one second to delete.
+        Hold for one second to {verb}.
       </span>
       <span className="unseen" role="status">
         {state === "idle" ? "" : words[state]}

@@ -424,6 +424,9 @@ export function Confirms() {
       <State name="Long words">
         <Confirm name="Delete the group and everything that was ever written in it" onYes={() => toast("Deleted")} />
       </State>
+      <State name="Start game" note="Not a delete, so the button is told what holding does.">
+        <Confirm name="Start game" verb="start" onYes={() => toast("Game started")} />
+      </State>
     </>
   );
 }
