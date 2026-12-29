@@ -52,6 +52,16 @@ export const about: Record<string, About> = {
 />`,
     details: ["A wrong entry shakes once and says why."],
   },
+  "date-field": {
+    code: `<DateField
+  key={trip.id}
+  label="Leaving"
+  value={trip.day}
+  onSave={saveDay}
+  min="2027-01-01"
+/>`,
+    details: ["A half typed date is never saved: the old day comes back."],
+  },
   "editable-text": {
     code: `<EditableText
   label="Name"

@@ -1,5 +1,5 @@
 /* Each shared part, small and working, for the start page. */
-import { type ComponentType, useState } from "react";
+
 import {
   Avatars,
   BackToTop,
@@ -11,6 +11,7 @@ import {
   Confirm,
   Contents,
   Count,
+  DateField,
   Dialog,
   EditableText,
   Empty,
@@ -50,6 +51,7 @@ import {
   When,
   Working,
 } from "petal";
+import { type ComponentType, useState } from "react";
 import { slowly } from "./State";
 import "./previews.css";
 
@@ -86,6 +88,11 @@ function OneField() {
   const [email, setEmail] = useState("anna@example");
   const wrong = email.includes(".") ? undefined : "Add the ending, such as .org.";
   return <Field label="Email" type="email" value={email} onChange={setEmail} error={wrong} />;
+}
+
+function Day() {
+  const [day, setDay] = useState("2027-05-03");
+  return <DateField label="Leaving" value={day} onSave={setDay} />;
 }
 
 function Words() {
@@ -702,6 +709,7 @@ export const previews: Record<string, ComponentType<PreviewProps>> = {
   button: Buttons,
   choices: ChoiceSet,
   field: OneField,
+  "date-field": Day,
   "editable-text": Words,
   form: ShortForm,
   labeled: Days,

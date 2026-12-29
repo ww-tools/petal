@@ -61,6 +61,7 @@ function App() {
       <ui.Entrance view="expenses">
         <ui.Avatars label="Who shares" people={rows} />
         <ui.Choices label="How often" choices={[{ label: "Once", effect: "Only this time." }]} onChoose={nothing} />
+        <ui.DateField label="Leaving" value="2027-05-03" onSave={nothing} />
         <ui.EditableText label="Group" value="Summer" onSave={() => true} />
         <ul className="ruled"><ui.Fold onRemove={nothing}>{() => "Salt"}</ui.Fold></ul>
         <ui.Form send="Send invitation" kind="second" onSend={nothing}><p>One person.</p></ui.Form>

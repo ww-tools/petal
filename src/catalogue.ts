@@ -33,6 +33,12 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
         parts: ["EditableText"],
         use: "For words that are changed where they stand.",
       },
+      {
+        slug: "date-field",
+        title: "DateField",
+        parts: ["DateField"],
+        use: "For a date that is saved as it changes.",
+      },
       { slug: "form", title: "Form", parts: ["Form"], use: "For several fields that are sent together." },
       { slug: "labeled", title: "Labeled", parts: ["Labeled"], use: "For a small name over any control." },
       { slug: "radios", title: "Radios", parts: ["Radios"], use: "To choose one of a few values, all in sight." },

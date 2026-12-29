@@ -58,6 +58,10 @@ Notes, not orders that outrank a brief.
 - Only `overflow-wrap: anywhere` keeps a table inside its box (`break-word` lets it grow), and it lets one long column
   squeeze the others: hence the floors in table.css, capped by the box. Try long words in heads and numbers too.
 
+### Date boxes
+- Writing `value = ""` over `""` leaves a half typed date showing. `blur()` from a test does nothing while the focus is on
+  the calendar button inside the box: leave by clicking elsewhere.
+
 ### Unit tests
 - `import from "petal"` fails for a part with CSS ("Unknown file extension"): import its file in petal/ui.
 
