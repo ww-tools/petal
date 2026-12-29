@@ -40,6 +40,25 @@
   font-weight: 700;
   text-decoration: none;
 }
+.top-lockup {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+}
+/* One line of the name high, whatever is put in it, so that it grows with the text and never makes the bar higher. */
+.top-mark {
+  display: flex;
+  flex: none;
+  height: 1lh;
+  overflow: hidden;
+}
+.top-mark > *,
+.top-mark :is(svg, img) {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 1lh;
+}
 .top-pages {
   display: flex;
   flex-wrap: wrap;

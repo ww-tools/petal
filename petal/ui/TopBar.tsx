@@ -7,6 +7,8 @@ import "./top.css";
 interface Props {
   /** The product's name, which leads to its first page. */
   name: string;
+  /** A small picture before the name, in the same link: an <svg> or <img>, as decoration. It is as high as the line. */
+  mark?: ReactNode;
   home?: string;
   /** The product's pages. In a narrow window they are under one button. */
   pages?: readonly { href: string; name: string; current?: boolean }[];
@@ -26,7 +28,7 @@ const load = (to: string): void => location.assign(to);
  * The top of every page, which stays in sight. What it covers when the page is scrolled is told to the page, or to the
  * box it is in: --top-bar-height for what else sticks, and scroll-padding-top so that no target hides under it.
  */
-export function TopBar({ name, home = "/", pages = [], go = load, where, children, under }: Props) {
+export function TopBar({ name, mark, home = "/", pages = [], go = load, where, children, under }: Props) {
   const bar = useRef<HTMLElement>(null);
   const line = useRef<HTMLDivElement>(null);
   const lined = under !== undefined;
@@ -39,13 +41,16 @@ export function TopBar({ name, home = "/", pages = [], go = load, where, childre
     const events: Window | HTMLElement = box ?? window;
     const below = lined ? line.current : null;
     const measure = (): void => {
-      if (below) below.style.top = `${top.offsetHeight}px`;
+      const tall = (e: Element): number => e.getBoundingClientRect().height;
+      // The measured height: offsetHeight is a whole number, which can leave a gap under the bar.
+      if (below) below.style.top = `${tall(top)}px`;
       // In a low or narrow window the line under the bar scrolls away (top.css), and covers nothing.
       const stays = below && getComputedStyle(below).position === "sticky";
-      const tall = (e: Element): number => e.getBoundingClientRect().height;
-      const height = Math.ceil(tall(top) + (stays ? tall(below) : 0));
-      root.style.setProperty("--top-bar-height", `${height}px`);
-      root.style.scrollPaddingTop = `${height}px`;
+      const covered = tall(top) + (stays ? tall(below) : 0);
+      // Down for what sticks, so that it starts no lower than the bar ends (the bar lies over the fraction); up for
+      // targets, so that none hides.
+      root.style.setProperty("--top-bar-height", `${Math.floor(covered)}px`);
+      root.style.scrollPaddingTop = `${Math.ceil(covered)}px`;
     };
     const moved = (): void => {
       for (const part of [top, below]) part?.toggleAttribute("data-moved", root.scrollTop > 0);
@@ -72,7 +77,17 @@ export function TopBar({ name, home = "/", pages = [], go = load, where, childre
       {/* It can be given the focus by script, by BackToTop: the next Tab is then its first link. */}
       <header ref={bar} className="top-bar" tabIndex={-1}>
         <Link className="top-name" href={home} go={go}>
-          {name}
+          {mark ? (
+            // A box of its own, so that the mark stays beside the first line of a long name.
+            <span className="top-lockup">
+              <span className="top-mark" aria-hidden="true">
+                {mark}
+              </span>
+              <span>{name}</span>
+            </span>
+          ) : (
+            name
+          )}
         </Link>
         {pages.length > 0 && (
           <>

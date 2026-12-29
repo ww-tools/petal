@@ -392,6 +392,7 @@ toast("That was not sent.", "problem");`,
   "top-bar": {
     code: `<TopBar
   name="Home"
+  mark={<img src="/icon.svg" alt="" width="64" height="64" />}
   pages={[{ href: "/bills", name: "Bills" }]}
   go={go}
 />`,
