@@ -96,15 +96,12 @@ function Unfolds({ words, children }: { words: string; children: string }) {
           {words}
         </Button>
       </div>
-      {/* `hidden` on a box of its own: the display of .stack would keep it in sight. */}
-      <div id={id} hidden={!open}>
-        <div className="stack">
-          <p>{children}</p>
-          <div>
-            <Button kind="bare" onPress={close}>
-              Close
-            </Button>
-          </div>
+      <div id={id} className="stack" hidden={!open}>
+        <p>{children}</p>
+        <div>
+          <Button kind="bare" onPress={close}>
+            Close
+          </Button>
         </div>
       </div>
     </div>

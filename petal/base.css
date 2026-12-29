@@ -10,6 +10,11 @@
 *::after {
   box-sizing: border-box;
 }
+/* `hidden` hides, whatever display a class of Petal's or of the product gives the element. With "until-found" the
+   browser keeps the box, so that find-in-page can open it. */
+[hidden]:not([hidden="until-found" i]) {
+  display: none !important;
+}
 html {
   background: var(--ground);
   scrollbar-color: var(--rule-2) transparent;

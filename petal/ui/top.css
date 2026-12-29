@@ -185,7 +185,7 @@
 .column-body:focus-visible {
   outline-offset: -2px;
 }
-.column-top:not([hidden]) {
+.column-top {
   display: flex;
   justify-content: center;
 }
