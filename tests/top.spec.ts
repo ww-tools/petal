@@ -485,3 +485,35 @@ test("the bar takes a mark beside the product's name", async ({ page }) => {
   expect(drawing.y).toBeCloseTo(text.y, 0);
   expect(drawing.x + drawing.width).toBeLessThanOrEqual(text.x);
 });
+
+test("the page's bar stays over the bars of its demos", async ({ page }) => {
+  for (const [width, height] of [
+    [390, 844],
+    [768, 900],
+    [1024, 900],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/parts/top-bar");
+    // With the second state the page is long enough for a demo to reach the page's bar.
+    const state = page.getByRole("region", { name: "A top bar with a mark" });
+    await expect(state).toBeAttached();
+    const covered = await page.evaluate(() => {
+      const top = document.querySelector(".top-bar") as HTMLElement;
+      const found: number[] = [];
+      for (let y = 0; y < document.documentElement.scrollHeight - innerHeight; y += 8) {
+        scrollTo(0, y);
+        const bar = top.getBoundingClientRect();
+        const over = [0.1, 0.3, 0.5, 0.7, 0.9].some((across) =>
+          [0.2, 0.5, 0.8].some((down) => {
+            const at = document.elementFromPoint(bar.width * across, bar.top + bar.height * down);
+            return !top.contains(at);
+          }),
+        );
+        if (over) found.push(y);
+      }
+      return found;
+    });
+    expect(covered, `${width}`).toEqual([]);
+  }
+});

@@ -42,7 +42,8 @@ Notes, not orders that outrank a brief.
   a new state hovered, on every kind, by day and by lamplight.
 
 ### TopBar
-- A second TopBar outside a box that scrolls takes over the page's `--top-bar-height`: give a demo its own box.
+- A second TopBar outside a box that scrolls takes over the page's `--top-bar-height`: give a demo its own box, with `isolation: isolate`, or its bar
+  lies over the page's (both have z-index 10).
 
 ### ScrollColumns
 - A strip that scrolls sideways is a scroll box, so its sticky names stick to it, not to the page: the part tells CSS

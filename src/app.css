@@ -95,8 +95,9 @@ main.page {
   font-weight: 700;
 }
 
-/* A window in the page, to show what stays in sight while it scrolls. */
+/* A window in the page, to show what stays in sight while it scrolls; isolated, as .preview-window is. */
 .window {
+  isolation: isolate;
   height: 360px;
   overflow-y: auto;
   border: var(--light-rule);
