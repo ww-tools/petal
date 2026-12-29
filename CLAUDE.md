@@ -41,6 +41,10 @@ Notes, not orders that outrank a brief.
 - `.button.main:hover` and `.button.bare:hover` outrank a plain state rule and bring a ground made for other words. Try
   a new state hovered, on every kind, by day and by lamplight.
 
+### Catalogue
+- A part's page with `.chore-board` in it is laid out as a board, over the whole width: give another demo's cards a
+  class of their own.
+
 ### TopBar
 - A second TopBar outside a box that scrolls takes over the page's `--top-bar-height`: give a demo its own box, with `isolation: isolate`, or its bar
   lies over the page's (both have z-index 10).

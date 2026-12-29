@@ -125,6 +125,14 @@
   background: var(--tab);
 }
 
+/* A strip left free at the right of rows that are links as a whole, so that BackToTop has a place and takes no press
+   from them. Named twice, to go over the box's own padding. */
+@media (max-width: 700px) {
+  .to-top-strip.to-top-strip {
+    padding-right: calc(var(--control) + 2 * var(--s2));
+  }
+}
+
 .columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));

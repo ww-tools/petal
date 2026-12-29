@@ -110,18 +110,62 @@ main.page {
   max-width: 360px;
 }
 /* Cards to drag, each filling its column. Pressing one moves it without dragging. */
-.chore-board li {
+.chore-board li,
+.chore-cards li {
   padding-top: var(--s2);
 }
-.chore-board li:last-child {
+.chore-board li:last-child,
+.chore-cards li:last-child {
   padding-bottom: var(--s2);
 }
-.chore-board li > .button /* petal: a card is a button over the whole width of its list */ {
+:is(.chore-board, .chore-cards) li > .button /* petal: a card is a button over the whole width of its list */ {
   width: 100%;
   justify-content: flex-start;
   border: var(--light-rule);
   background: var(--field);
   text-align: left;
+}
+
+/* Rows that are links as a whole: the link stretches over its row. */
+.link-row {
+  position: relative;
+  justify-content: space-between;
+}
+.link-row > a {
+  display: flex;
+  align-items: center;
+  min-height: var(--control);
+}
+.link-row > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+/* A footer that stays at the bottom of its box. */
+.demo-foot {
+  position: sticky;
+  bottom: 0;
+  padding: var(--s2) var(--edge);
+  border-top: var(--light-rule);
+  background: var(--aside);
+}
+/* A panel as high as the window, over the page and its bar. */
+.demo-panel {
+  position: fixed;
+  z-index: 11;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(25rem, 100%);
+  overflow-y: auto;
+  border-left: var(--light-rule);
+  background: var(--ground);
+}
+.demo-panel > .stack {
+  padding: var(--s2) var(--edge);
+}
+.demo-panel.narrow {
+  width: 9rem;
 }
 
 /* Drawn in the demos of pictured buttons. */

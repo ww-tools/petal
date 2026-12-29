@@ -78,6 +78,24 @@ for (const width of [390, 1280]) {
         if (await toTop(page).isVisible()) expect(await covered(toTop(page)), `${address} at ${y}`).toEqual([]);
       }
     }
+    // Links stretched over their rows are controls as wide as the rows, not as their words.
+    await page.goto("/parts/back-to-top");
+    const rows = page.locator(".link-row");
+    for (const n of [12, 20, 28]) {
+      await rows.nth(n).evaluate((e) => e.scrollIntoView({ block: "end" }));
+      await drawn(page);
+      if (!(await toTop(page).isVisible())) continue;
+      const a = await box(toTop(page));
+      const under = await rows.evaluateAll(
+        (all, b) =>
+          all.filter((row) => {
+            const r = row.getBoundingClientRect();
+            return b.x < r.right && b.x + b.width > r.left && b.y < r.bottom && b.y + b.height > r.top;
+          }).length,
+        a,
+      );
+      expect(under, `row ${n}`).toBe(0);
+    }
     await page.goto("/");
     await toEnd(page);
     await expect(toTop(page)).toBeVisible();
@@ -515,5 +533,134 @@ test("the page's bar stays over the bars of its demos", async ({ page }) => {
       return found;
     });
     expect(covered, `${width}`).toEqual([]);
+  }
+});
+
+/** Whether a press at the middle of the button is the button's. */
+const takesItsOwn = (button: Locator) =>
+  button.evaluate((self) => {
+    const r = self.getBoundingClientRect();
+    return self.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  });
+
+test("the way back to the top counts only what can be seen, also in a panel over cards", async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 600 });
+    await page.goto("/parts/back-to-top");
+    const own = page.locator("main > .to-top-room .to-top, .part + .to-top-room .to-top");
+    const panel = page.getByRole("complementary", { name: "Log" });
+    const inPanel = panel.getByRole("button", { name: "Back to top" });
+    for (const [name, atLeast] of [
+      ["Open the panel", 300],
+      ["Open a narrow panel", 100],
+    ] as const) {
+      // The cards lie where the panel will be.
+      await page.getByRole("button", { name }).evaluate((e) => e.scrollIntoView());
+      await page.getByRole("button", { name }).click();
+      const side = await box(panel);
+      expect(side.width).toBeGreaterThanOrEqual(atLeast);
+      await panel.evaluate((e) => e.scrollTo(0, e.clientHeight + 100));
+      await expect(inPanel).toBeVisible();
+      const at = await box(inPanel);
+      expect(side.x + side.width - at.x - at.width, `${width} ${name}`).toBeCloseTo(16, 0);
+      expect(600 - at.y - at.height, `${width} ${name}`).toBeCloseTo(16, 0);
+      await drawn(page);
+      // The page's own is beside the panel, or not there at all.
+      if (await own.isVisible()) {
+        const beside = await box(own);
+        expect(beside.x + beside.width, `${width} ${name}`).toBeLessThanOrEqual(side.x);
+      }
+      await panel.getByRole("button", { name: "Close" }).evaluate((e: HTMLButtonElement) => e.click());
+      await expect(panel).toHaveCount(0);
+    }
+  }
+  // Where the page has room beside a narrow panel, its button moves there.
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await page.goto("/");
+  await toEnd(page);
+  await expect(toTop(page)).toBeVisible();
+  await page.evaluate(() => {
+    const layer = document.createElement("div");
+    layer.id = "layer";
+    layer.style.cssText = "position: fixed; z-index: 11; inset: 0 0 0 auto; width: 9rem; background: var(--aside)";
+    document.body.append(layer);
+  });
+  const side = await box(page.locator("#layer"));
+  await expect.poll(async () => (await box(toTop(page))).x + 44).toBeLessThanOrEqual(side.x);
+});
+
+test("the button takes no press from a row that is a link as a whole", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.goto("/parts/back-to-top");
+  const rows = page.locator(".link-row");
+  const button = toTop(page);
+  const first = await rows.first().evaluate((e) => e.getBoundingClientRect().top + scrollY);
+  const last = await rows.last().evaluate((e) => e.getBoundingClientRect().bottom + scrollY);
+  for (let y = first - 100; y < last - 300; y += 90) {
+    await page.evaluate((to) => scrollTo(0, to), y);
+    await drawn(page);
+    // It has its strip, so it is there all the way.
+    await expect(button, `at ${y}`).toBeVisible();
+    expect(await takesItsOwn(button), `at ${y}`).toBe(true);
+    const taken = await rows.evaluateAll((all) =>
+      all.flatMap((row) => {
+        const r = row.getBoundingClientRect();
+        const link = row.querySelector("a");
+        const middle = r.top + r.height / 2;
+        if (middle < 100 || middle > innerHeight) return [];
+        return document.elementFromPoint(r.right - 4, middle) === link ? [] : [link?.textContent];
+      }),
+    );
+    expect(taken, `at ${y}`).toEqual([]);
+    const under = await button.evaluate((self) => {
+      const a = self.getBoundingClientRect();
+      return [...document.querySelectorAll(".link-row")].filter((row) => {
+        const b = row.getBoundingClientRect();
+        return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      }).length;
+    });
+    expect(under, `at ${y}`).toBe(0);
+  }
+  await rows.nth(20).evaluate((e) => e.scrollIntoView({ block: "end" }));
+  const row = await box(rows.nth(20));
+  await page.mouse.click(row.x + row.width - 4, row.y + row.height / 2);
+  await expect(page).toHaveURL(/#report-21$/);
+
+  // Without the strip there is no place among such rows, and the button does not show.
+  await page.goto("/parts/back-to-top");
+  await page.locator(".to-top-strip").evaluate((e) => e.classList.remove("to-top-strip"));
+  await rows.nth(20).evaluate((e) => e.scrollIntoView({ block: "end" }));
+  await drawn(page);
+  await expect(button).toBeHidden();
+});
+
+test("the button stays above a footer that sticks to the bottom", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 700 });
+  await page.goto("/parts/back-to-top");
+  const list = page.getByRole("region", { name: "A list with a footer" });
+  const button = list.getByRole("button", { name: "Back to top" });
+  const foot = list.locator(".demo-foot");
+  await list.evaluate((e) => e.scrollIntoView({ block: "center" }));
+  for (const to of [400, 600, 10_000]) {
+    await list.evaluate((e, y) => e.scrollTo(0, y), to);
+    await drawn(page);
+    await expect(button).toBeVisible();
+    const [at, under] = [await box(button), await box(foot)];
+    expect(under.y - at.y - at.height, `at ${to}`).toBeGreaterThanOrEqual(15);
+  }
+  // The page's own footer, fixed or sticky, lifts the page's button the same way.
+  for (const position of ["fixed", "sticky"]) {
+    await page.goto("/");
+    await page.evaluate((how) => {
+      const line = document.createElement("footer");
+      line.textContent = "All saved";
+      line.style.cssText = `position: ${how}; bottom: 0; left: 0; right: 0; height: 40px; background: var(--aside)`;
+      document.body.append(line);
+      scrollTo(0, innerHeight + 200);
+    }, position);
+    await expect(toTop(page)).toBeVisible();
+    await expect
+      .poll(async () => (await box(toTop(page))).y, { message: position })
+      .toBeLessThanOrEqual(700 - 40 - 16 - 44);
   }
 });

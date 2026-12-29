@@ -407,8 +407,14 @@ toast("That was not sent.", "problem");`,
     code: `<main>
   {rows}
   <BackToTop />
-</main>`,
-    details: [],
+</main>
+
+{/* Rows that are links as a whole */}
+<div className="to-top-strip">{rows}</div>`,
+    details: [
+      "It stands above a footer that stays at the bottom, and beside a panel it is not in.",
+      "Among rows that are links across the whole width, keep a strip for it with to-top-strip.",
+    ],
   },
   "scroll-columns": {
     code: `<ScrollColumns

@@ -142,14 +142,80 @@ export function TopBars() {
   );
 }
 
+/** Made up, to show what the button keeps clear of. */
+const reports = Array.from({ length: 40 }, (_, n) => ({ name: `Week ${n + 1}`, spent: `${120 + ((n * 37) % 90)} €` }));
+const chores = Array.from({ length: 24 }, (_, n) => `Chore ${n + 1}`);
+const entries = Array.from({ length: 60 }, (_, n) => `Entry ${n + 1}`);
+
 export function BackToTops() {
+  const [panel, setPanel] = useState<"wide" | "narrow" | null>(null);
   return (
-    <State name="In a box" note="Scroll further than the box is high. This page's own does the same for the window.">
-      <Band label="The days of June">
-        <Days />
-        <BackToTop />
-      </Band>
-    </State>
+    <>
+      <State name="In a box" note="Scroll further than the box is high. This page's own does the same for the window.">
+        <Band label="The days of June">
+          <Days />
+          <BackToTop />
+        </Band>
+      </State>
+      <State
+        name="Rows that are links"
+        note="Each row opens its report wherever it is pressed. In a narrow window a strip at the right is kept for the button."
+      >
+        <div className="to-top-strip">
+          <ul className="ruled">
+            {reports.map(({ name, spent }, n) => (
+              <li key={name} className="row link-row">
+                <a href={`#report-${n + 1}`}>{name}</a>
+                <span className="figures">{spent}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </State>
+      <State name="Above a footer" note="Scroll inside: the button stays above the line at the bottom.">
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard has to reach what scrolls */}
+        <section className="window" aria-label="A list with a footer" tabIndex={0}>
+          <div className="stack">
+            <Days />
+          </div>
+          <BackToTop />
+          <p className="demo-foot soft">30 days, last changed today</p>
+        </section>
+      </State>
+      <State
+        name="Over cards"
+        note="A panel at the side has its own button. The page's own stays off the panel, and the cards under it do not count."
+      >
+        <div className="stack">
+          <div className="across">
+            <Button onPress={() => setPanel("wide")}>Open the panel</Button>
+            <Button onPress={() => setPanel("narrow")}>Open a narrow panel</Button>
+          </div>
+          <ul className="chore-cards">
+            {chores.map((chore) => (
+              <li key={chore} draggable>
+                <Button onPress={() => toast(`${chore} done`)}>{chore}</Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {panel && (
+          <aside className={`demo-panel ${panel}`} aria-label="Log">
+            <div className="stack">
+              <Button onPress={() => setPanel(null)}>Close</Button>
+              <ul className="ruled">
+                {entries.map((entry) => (
+                  <li key={entry} className="row">
+                    {entry}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <BackToTop />
+          </aside>
+        )}
+      </State>
+    </>
   );
 }
 
