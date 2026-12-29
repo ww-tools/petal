@@ -129,3 +129,9 @@
 - How does the person get to it? "Confirm" or "Hold" in the list of parts, under "Buttons and fields".
 - How to try it with Playwright? Open `/parts/confirm`, click "Start game": "Hold to start". Hold the mouse on it for a second: "Game started". See tests/hold.spec.ts.
 - What easily goes wrong? Letting go, sliding off, scrolling or Escape must not act; a screen reader presses twice; the width changing with the words. The button's name changes with what it shows, so find it by its text content, not by its name.
+
+## Save a date as it changes
+- What is there? On DateField, date boxes with "Saved: …" beside each: "Working", "Empty", "Between two days" (May 2027), "Cannot be saved", "Error", "Disabled" and "Long words". Nothing is kept after a reload.
+- How does the person get to it? "DateField" in the list of parts, under "Buttons and fields".
+- How to try it with Playwright? Open `/parts/date-field`; in "Working", `fill("")` the box "Leaving", `pressSequentially("03")` and click the heading: "Not a whole date. Kept …", and "Saved:" is unchanged. `fill` of a whole date with no key pressed counts as picked and saves at once. See tests/date.spec.ts.
+- What easily goes wrong? Saving while typing (a year passes through 0002 and 0202); the box written over by a new `value` or a failed save while being typed in; half a date left in an empty box; Escape, emptying, leaving by Tab past the calendar button (two presses after the year); a turn to another window.

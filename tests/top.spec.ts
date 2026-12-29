@@ -10,7 +10,7 @@ const box = async (locator: Locator) => {
   if (!found) throw new Error("not in sight");
   return found;
 };
-/** The controls that the button lies over. */
+/** The controls that the button lies over, as far as their scrolling boxes show them. */
 const covered = (button: Locator) =>
   button.evaluate((self) => {
     const a = self.getBoundingClientRect();
@@ -18,7 +18,13 @@ const covered = (button: Locator) =>
       .filter((e) => e !== self && e.checkVisibility({ visibilityProperty: true }))
       .filter((e) => {
         const b = e.getBoundingClientRect();
-        return b.width > 1 && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        let [top, bottom] = [b.top, b.bottom];
+        for (let box = e.parentElement; box && box !== document.body; box = box.parentElement) {
+          if (getComputedStyle(box).overflowY === "visible") continue;
+          const shown = box.getBoundingClientRect();
+          [top, bottom] = [Math.max(top, shown.top), Math.min(bottom, shown.bottom)];
+        }
+        return b.width > 1 && bottom > top && a.left < b.right && a.right > b.left && a.top < bottom && a.bottom > top;
       })
       .map((e) => e.outerHTML.slice(0, 80));
   });

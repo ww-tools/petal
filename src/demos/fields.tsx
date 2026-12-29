@@ -1,5 +1,5 @@
+import { Button, Check, Confirm, DateField, Field, Hold, Select, toast, useSaved } from "petal";
 import { type FormEvent, type SyntheticEvent, useId, useRef, useState } from "react";
-import { Button, Check, Confirm, Field, Hold, Select, toast, useSaved } from "petal";
 import { failing, State, slowly } from "./State";
 
 function Like({ label, save }: { label: string; save: (next: boolean) => Promise<unknown> }) {
@@ -298,6 +298,57 @@ export function Fields() {
       <State name="Long words">
         <div className="narrow">
           <Field label="Who was there, with everyone who came along later" long value={long} onChange={setLong} />
+        </div>
+      </State>
+    </>
+  );
+}
+
+type Limits = Partial<Pick<Parameters<typeof DateField>[0], "min" | "max" | "disabled" | "error">>;
+
+/** A date box with what was saved beside it. */
+function Saved({ label, start, fails, ...rest }: { label: string; start: string; fails?: boolean } & Limits) {
+  const [day, setDay] = useState(start);
+  const save = async (next: string) => {
+    if (fails) return failing();
+    await slowly(500);
+    setDay(next);
+  };
+  const words = day && new Date(day).toLocaleDateString(undefined, { dateStyle: "long", timeZone: "UTC" });
+  return (
+    <div className="across">
+      <DateField label={label} value={day} onSave={save} {...rest} />
+      <p role="status">
+        Saved: <span className="figures">{words || "no date"}</span>
+      </p>
+    </div>
+  );
+}
+
+export function DateFields() {
+  return (
+    <>
+      <State name="Working" note="Saved on leaving the box or on Enter, or once a day is picked. Escape puts it back.">
+        <Saved label="Leaving" start="2027-05-03" />
+      </State>
+      <State name="Empty">
+        <Saved label="Coming back" start="" />
+      </State>
+      <State name="Between two days" note="A day outside May 2027 is not saved.">
+        <Saved label="Day in May" start="2027-05-14" min="2027-05-01" max="2027-05-31" />
+      </State>
+      <State name="Cannot be saved" note="The old day comes back and a message says why.">
+        <Saved label="Without a connection" start="2027-05-03" fails />
+      </State>
+      <State name="Error">
+        <Saved label="Paid on" start="2027-05-20" error="Choose a day before the trip ends, 17 May 2027." />
+      </State>
+      <State name="Disabled">
+        <Saved label="Settled on" start="2027-05-03" disabled />
+      </State>
+      <State name="Long words">
+        <div className="narrow">
+          <Saved label="The day everyone who shared the house has to have paid their share" start="2027-09-30" />
         </div>
       </State>
     </>

@@ -42,7 +42,7 @@ interface Props {
   font?: Pick<CSSProperties, "fontFamily" | "fontSize" | "fontWeight" | "fontStyle" | "lineHeight">;
 }
 
-const shake = ["0", "-4px", "4px", "0"].map((x) => ({ translate: x }));
+export const shake = ["0", "-4px", "4px", "0"].map((x) => ({ translate: x }));
 
 /** A visible name over a box to type in. */
 export function Field({
