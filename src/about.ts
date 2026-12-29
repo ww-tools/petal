@@ -407,11 +407,27 @@ toast("That was not sent.", "problem");`,
   "scroll-columns": {
     code: `<ScrollColumns
   label="Chores"
+  className="board"
+  narrowest={8}
+  sideways
+  fill
+  edges
   columns={[
-    { id: "todo", name: "To do", children },
+    {
+      id: "todo",
+      name: "To do",
+      count: 12,
+      share: 1.5,
+      accepts: (data) => data.types.includes("text/x-chore"),
+      onDrop: (event) => move(event.dataTransfer),
+      children,
+    },
   ]}
 />`,
-    details: [],
+    details: [
+      "A list marks itself while something that may land there is dragged over it. Give another way to move too.",
+      "Under a long list, a button comes that leads back to its top.",
+    ],
   },
   look: {
     code: `applyLook();

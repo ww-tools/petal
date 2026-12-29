@@ -41,6 +41,10 @@ Notes, not orders that outrank a brief.
 - `.button.main:hover` and `.button.bare:hover` outrank a plain state rule and bring a ground made for other words. Try
   a new state hovered, on every kind, by day and by lamplight.
 
+### ScrollColumns
+- A strip that scrolls sideways is a scroll box, so its sticky names stick to it, not to the page: the part tells CSS
+  where the strip is (`--columns-at`). Try names with the page scrolled, at a width where the strip is too narrow.
+
 ### Table
 - A container query takes no variable, so the stacked look is written per `stack` width in Table.tsx.
 - Only `overflow-wrap: anywhere` keeps a table inside its box (`break-word` lets it grow), and it lets one long column

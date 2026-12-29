@@ -117,3 +117,9 @@
 - How does the person get to it? "Meter" in the list of parts, under "Numbers and movement".
 - How to try it with Playwright? Open `/parts/meter`, press "Play another week": the meter "Games won this week" says "31 %" (with a no-break space). See tests/meter.spec.ts and unit/meter.test.ts.
 - What easily goes wrong? Lines ending apart because one number is wider than its space; a table column that gives the line no width (a table asks the content how wide to be); not a number drawn as NaN; the filled part gone in forced colors.
+
+## Work with a board
+- What is there? On ScrollColumns, "A board" of made-up chores: six lists of unequal width with counts, "To do" long. It fills the window down, with a thin line where more rows lie. A chore is dragged to another list, which is outlined meanwhile, or pressed for a menu of lists. Under a long list, "Back to top" comes after one list height. Up to 700 px the lists follow one another and the page's own button has a free strip at the right.
+- How does the person get to it? "ScrollColumns" in the list of parts, under "Page". This page has the whole width; what is said about the part stands below.
+- How to try it with Playwright? Open `/parts/scroll-columns` at 1440 by 900, drag "Move To do: chore 1" over "Done" with `page.mouse`, let go: "Done 17". Scroll the region "To do" and press "Back to top of To do". See tests/top.spec.ts.
+- What easily goes wrong? The mark staying after Escape or a drop elsewhere, or flickering over cards; the strip scrolling sideways (from about 1100 down) with names going under the bar; a line or a way back on a list that is not long; lists side by side on a phone. Nothing is saved: a reload puts the chores back.

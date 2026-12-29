@@ -113,6 +113,7 @@
   gap: var(--s3);
 }
 .column {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -129,6 +130,20 @@
   border-bottom: var(--light-rule);
   background: var(--aside);
 }
+.column-count {
+  font-weight: 400;
+}
+/* What is dragged may land here. An outline, which forced colors keep, drawn over the name and the cards. */
+.column[data-drop]::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: 3px;
+  outline: 2px solid var(--line);
+  outline-offset: -2px;
+  pointer-events: none;
+}
 /* Nor does anything the keyboard goes to hide under the name. */
 .column-body,
 .column-body * {
@@ -143,6 +158,70 @@
 .column-body:focus-visible {
   outline-offset: -2px;
 }
+.column-top:not([hidden]) {
+  display: flex;
+  justify-content: center;
+}
+.column-top > .button {
+  padding-inline: var(--s1);
+}
+/* With lines at the edges, the one under the name says that rows are hidden above. */
+.columns[data-edges] .column > h3 {
+  border-bottom-color: transparent;
+}
+.columns[data-edges] .column-body {
+  border-block: 1px solid transparent;
+}
+.columns[data-edges] .column-body[data-above] {
+  border-top-color: var(--rule-2);
+}
+.columns[data-edges] .column-body[data-below] {
+  border-bottom-color: var(--rule-2);
+}
+/* Forced colors paint a transparent line. */
+@media (forced-colors: active) {
+  .columns[data-edges] .column > h3,
+  .columns[data-edges] .column-body:not([data-below]) {
+    border-bottom-color: Canvas;
+  }
+  .columns[data-edges] .column-body:not([data-above]) {
+    border-top-color: Canvas;
+  }
+}
+
+@media (min-width: 701px) {
+  /* Widths of the product's own, or a strip that scrolls: a line of lists, each as wide as its share and no narrower than asked. */
+  .columns[data-shared] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .columns[data-shared] > .column {
+    flex: var(--column-share, 1) 1 0;
+    min-width: min(var(--column-narrowest, 14rem), 100%);
+  }
+  .columns[data-sideways] {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .columns[data-over] {
+    overflow-x: auto;
+  }
+  .columns[data-over] > .column > h3 {
+    top: max(0px, calc(var(--top-bar-height) - var(--columns-at, 0px)));
+  }
+  .columns[data-fill] {
+    align-items: stretch;
+  }
+  /* The floor shows a few rows in a low window. */
+  .columns[data-fill] > .column {
+    height: max(15rem, calc(100dvh - var(--columns-top, 0px)));
+    max-height: none;
+  }
+  .columns[data-fill] .column-body {
+    flex: 1;
+  }
+}
 
 @media (max-width: 700px) {
   .top-pages {
@@ -155,11 +234,23 @@
     order: 1;
     flex-basis: 100%;
   }
+  .columns[data-shared] {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .column {
     max-height: none;
   }
+  .column > h3 {
+    top: calc(var(--top-bar-height) + var(--columns-under, 0px));
+  }
+  .column-body,
+  .column-body * {
+    scroll-margin-top: calc(3.5rem + var(--columns-under, 0px));
+  }
+  /* A strip left free for the page's BackToTop, so that it always has a place and lies over no card. */
   .column-body {
     overflow: visible;
+    padding-right: calc(var(--control) + 2 * var(--s2));
   }
 }
 /* In a low or narrow window only the bar itself stays. */

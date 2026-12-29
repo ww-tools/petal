@@ -108,6 +108,21 @@ main.page {
 .narrow {
   max-width: 360px;
 }
+/* Cards to drag, each filling its column. Pressing one moves it without dragging. */
+.chore-board li {
+  padding-top: var(--s2);
+}
+.chore-board li:last-child {
+  padding-bottom: var(--s2);
+}
+.chore-board li > .button /* petal: a card is a button over the whole width of its list */ {
+  width: 100%;
+  justify-content: flex-start;
+  border: var(--light-rule);
+  background: var(--field);
+  text-align: left;
+}
+
 /* Drawn in the demos of pictured buttons. */
 .small-page,
 .signature {
@@ -148,13 +163,17 @@ main.page {
   .app > .top-bar > .top-name {
     width: calc(15rem - var(--s3));
   }
-  .part {
+  /* A board has the whole width, with what is said about it below: it starts where other parts do. */
+  .part:has(.chore-board) .about-part > * {
+    order: 1;
+  }
+  .part:not(:has(.chore-board)) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 20rem;
     align-items: start;
     gap: var(--s5);
   }
-  .about-part {
+  .part:not(:has(.chore-board)) .about-part {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-area: 1 / 2;
@@ -166,10 +185,10 @@ main.page {
     max-height: calc(100dvh - var(--top-bar-height) - var(--s4) - var(--s5) - 6rem);
     overflow-y: auto;
   }
-  .about-part > * {
+  .part:not(:has(.chore-board)) .about-part > * {
     order: 0;
   }
-  .states {
+  .part:not(:has(.chore-board)) .states {
     grid-area: 1 / 1;
   }
 }
