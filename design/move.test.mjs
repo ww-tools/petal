@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, expect, it } from "vitest";
+import { drift } from "../petal/design/drift.mjs";
 import { move } from "../petal/move.mjs";
 
 const made = [];
@@ -91,12 +92,12 @@ it("petal-move never names a bare version and updates to a newer packed file", (
   expect(back.left.join("\n")).toContain("petal-0.10.0.tgz: newer");
 });
 
-it("petal-move writes the https address of a release and keeps the packed files", () => {
+it("petal-move writes the address of a release, which passes petal-drift, and keeps the packed files", () => {
   const manifest = '{\n  "dependencies": {\n    "petal": "file:petal-0.9.0.tgz"\n  }\n}\n';
   const root = product({ "package.json": manifest, "petal-0.9.0.tgz": "" });
   const release = "https://github.com/owner/petal/releases";
-  for (const wrong of [`${release}/tag/v1.0.0`, "http://example.com/petal-1.0.0.tgz", "https://"])
-    expect(() => move(root, wrong), wrong).toThrow("https address");
+  for (const wrong of [`${release}/tag/v1.0.0`, "https://example.com/petal-1.0.0.tgz", "https://"])
+    expect(() => move(root, wrong), wrong).toThrow("GitHub release");
   expect(read(root, "package.json")).toBe(manifest);
 
   const address = `${release}/download/v1.0.0/petal-1.0.0.tgz`;
@@ -106,4 +107,5 @@ it("petal-move writes the https address of a release and keeps the packed files"
   expect(existsSync(join(root, "petal-0.9.0.tgz"))).toBe(true);
   expect(left.filter((line) => line.startsWith("petal-0.9.0.tgz: no longer named"))).toHaveLength(1);
   expect(move(root, address).changed).toEqual([]);
+  expect(drift(root).findings.filter((f) => f.rule === 9)).toEqual([]);
 });

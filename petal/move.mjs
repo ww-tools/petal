@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // Moves a product from its copy in vendor/petal to the package. Run from the product root:
-//   petal-move <version | petal-<version>.tgz | file:... | https address of a .tgz>
-// A version names the packed file beside package.json, never one from a registry. An https address, such as that of a
-// file of a GitHub release, is written as given; it is not opened here.
+//   petal-move <version | petal-<version>.tgz | file:... | address of a release>
+// A version names the packed file beside package.json, never one from a registry. The address of a GitHub release's
+// packed file, as petal-drift accepts it, is written as given; it is not opened here.
 // Run with a newer file, it updates a product that has moved, and removes the older files from the product root.
 // It changes what it can tell for sure and lists the rest. Running it again changes nothing. Only Node, no packages.
 // It does not run npm: package-lock.json and node_modules are up to whoever runs it.
 import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { RELEASE } from "./design/drift.mjs";
 
 const PETAL = join(fileURLToPath(import.meta.url), "..");
 const COPY = "vendor/petal";
@@ -129,11 +130,10 @@ function unlisted(text) {
 
 const isFile = (path) => statSync(path, { throwIfNoEntry: false })?.isFile() ?? false;
 
-/** What package.json is to say: an https address as given, else `file:` and the packed file as seen from the product. */
+/** What package.json is to say: a release address as given, else `file:` and the packed file as seen from the product. */
 function wanted(root, given) {
   if (given.startsWith("file:")) return given;
-  // Not the page of a release, which npm cannot install.
-  if (/^https:\/\//.test(given) && URL.canParse(given) && new URL(given).pathname.endsWith(".tgz")) return given;
+  if (RELEASE.test(given)) return given;
   if (/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(given)) {
     const name = `petal-${given}.tgz`;
     if (isFile(join(root, name))) return `file:${name}`;
@@ -143,7 +143,7 @@ function wanted(root, given) {
   }
   if (given.endsWith(".tgz") && isFile(resolve(root, given)))
     return `file:${relative(root, realpathSync(resolve(root, given))).replaceAll("\\", "/")}`;
-  throw new Error(`"${given}" is no version, no packed file that is here and no https address of a .tgz`);
+  throw new Error(`"${given}" is no version, no packed file that is here and no address of a GitHub release's .tgz`);
 }
 
 /** Which of two versions comes first: negative when `a` does. 1.0.0-rc.1 comes before 1.0.0. */
@@ -234,7 +234,7 @@ export function move(root, given) {
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [given, ...more] = process.argv.slice(2);
   if (!given || more.length) {
-    console.error("Use: petal-move <petal-<version>.tgz | version | https address>, from the product root");
+    console.error("Use: petal-move <petal-<version>.tgz | version | release address>, from the product root");
     process.exit(2);
   }
   try {

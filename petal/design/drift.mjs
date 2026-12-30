@@ -556,7 +556,7 @@ function dependsOnPetal(root) {
 }
 
 /** Where a release of Petal on GitHub has its packed file: the tag and the file name one version. */
-const RELEASE =
+export const RELEASE =
   /^https:\/\/github\.com\/[\w-]+\/petal\/releases\/download\/v(\d+\.\d+\.\d+(?:-[\w.]+)?)\/petal-\1\.tgz$/;
 
 /** The name package.json gives petal when it is neither a packed file in the product nor a release address, or null. */
@@ -797,8 +797,10 @@ export function drift(root = process.cwd(), folders = []) {
       "package.json",
       line || 1,
       9,
-      `petal is named "${spec}", no packed file that is here and no release address: this installs another package from npm's registry`,
-      "file:petal-<version>.tgz, with that file beside package.json (petal-move petal-<version>.tgz)",
+      /^https?:/.test(spec)
+        ? `petal is named "${spec}", which is not the address of a release of Petal on GitHub`
+        : `petal is named "${spec}", no packed file that is here and no release address: this installs another package from npm's registry`,
+      "file:petal-<version>.tgz, with that file beside package.json (petal-move petal-<version>.tgz), or a release address",
     );
   // In Petal's own repository `npm run pack` leaves one per version.
   const packs = own ? [] : files.filter((f) => /^petal-\d+\.\d+\.\d+(-[\w.]+)?\.tgz$/.test(f));

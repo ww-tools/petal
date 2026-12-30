@@ -18,14 +18,14 @@ npm install
 
 It names the newer file in package.json and removes the older petal-<version>.tgz files from the product root; running it again changes nothing. Commit the new file, the removal, package.json and package-lock.json together.
 
-A product may name the https address of a release's .tgz instead, such as `https://github.com/<owner>/<repo>/releases/download/<tag>/petal-<version>.tgz`. npm then has to reach that address to install. To move to it or update it:
+For a release address, npm has to reach GitHub to install. To move to one or update it:
 
 ```sh
 npm exec petal-move -- <address>
 npm install
 ```
 
-The address is written as given and not opened. Packed files in the product root stay and are listed; remove them once `npm install` has worked.
+Only an address of the form above is taken. It is written as given and not opened. Packed files in the product root stay and are listed; remove them once `npm install` has worked.
 
 It needs react and react-dom of its own, no font package. Import `petal/base.css` once, parts from `petal` (`import { Button } from "petal"`; `petal/tokens.css` is the colors and measures alone), have `<Toasts />` (and, for charts, `<Tips />`) once at the root, and call `followLight()` and `applyLook()` once at the start. So that a page never opens by day or in the usual look and then turns, its `<head>` has this:
 
@@ -67,7 +67,7 @@ npm exec --package=./petal-<version>.tgz -- petal-move petal-<version>.tgz
 npm install
 ```
 
-It takes out vendor/petal, puts petal in package.json, and changes imports, CSS imports, paths, the checks in mandalia.json and scripts in package.json. It lists what it could not change; running it again changes nothing. `petal-move` also takes an https address: `npm exec --package=<address> -- petal-move <address>`. A version alone (`petal-move 1.2.3`) means the file petal-1.2.3.tgz in the product root; when that is not there, nothing is changed.
+It takes out vendor/petal, puts petal in package.json, and changes imports, CSS imports, paths, the checks in mandalia.json and scripts in package.json. It lists what it could not change; running it again changes nothing. `petal-move` also takes a release address: `npm exec --package=<address> -- petal-move <address>`. A version alone (`petal-move 1.2.3`) means the file petal-1.2.3.tgz in the product root; when that is not there, nothing is changed.
 
 A product that has not moved keeps its copy in vendor/petal, changes nothing in it, and imports by path (`"../vendor/petal/ui"`).
 
@@ -222,7 +222,7 @@ The browser checks have one exception, for a person's own document shown in the 
 | 7 A note or test that sends people to a file of the old kit that is gone or doubled | Point to petal. |
 | 8 Petal is there and nothing is imported from it | Import base.css and the parts. |
 | 9 vendor/petal is left over, though petal is in package.json | Run petal-move, or delete vendor/petal. |
-| 9 package.json names petal by anything but a `file:` .tgz that is in the product or a GitHub release address of it ("Use it"): it installs another package from npm's registry | Name the release address, or put petal-<version>.tgz beside package.json and run `petal-move petal-<version>.tgz`. |
+| 9 package.json names petal by anything but a `file:` .tgz that is in the product or a GitHub release address of it ("Use it") | Name the release address, or put petal-<version>.tgz beside package.json and run `petal-move petal-<version>.tgz`. |
 | 9 More than one petal-<version>.tgz lies in the product root | Keep the one package.json names and delete the others. |
 
 An exception is a comment on the line of the finding that says why: `// petal: <reason>`, `/* petal: <reason> */`, `<!-- petal: <reason> -->` or, in Python, `# petal: <reason>`. Without a reason it is a finding itself. Exceptions are counted and listed. For a whole file, write it alone on its line, on line 1 (on line 2 after a `#!` line): it covers every rule in that file and is listed once, with the number of findings it covers. Behind code, also on line 1, it excuses only that line. A line further down with a comment of its own is listed for itself, and one without a reason is still a finding. package.json takes no comments, so remove the package. Test files and fixtures are looked at for 1, 2 and 7 only, and in Petal's own repository not at all.

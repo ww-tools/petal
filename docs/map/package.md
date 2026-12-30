@@ -6,7 +6,7 @@
 - What easily goes wrong? A new kind of file in petal/ is left out until `SHARED` in tools/package.mjs names it; a part that is not exported from petal/ui/index.ts cannot be imported at all; npm's public registry has another package "petal".
 
 ## Move a product from vendor/petal
-- What is there? `petal-move <petal-<version>.tgz | version | https address of a .tgz>` in the product root; it lists what it could not change. It also updates a product that has moved and removes older packed files.
+- What is there? `petal-move <petal-<version>.tgz | version | address of a GitHub release's .tgz>` in the product root; it lists what it could not change. It also updates a product that has moved and removes older packed files.
 - How does the person get to it? `npm exec --package=./petal-<version>.tgz -- petal-move petal-<version>.tgz`.
 - How to try it with Playwright? tests/package.spec.ts builds and opens a small product before and after.
-- What easily goes wrong? Imports of files of ui/ that "petal" does not hand out; a unit test in Node reading the parts' CSS; another library that imports the copy; running it twice must change nothing; a version whose file is not there changes nothing; a newer file than the one named is kept and listed; an https address is not opened, so no packed file is removed; the page of a release (not its .tgz) or http changes nothing.
+- What easily goes wrong? Imports of files of ui/ that "petal" does not hand out; a unit test in Node reading the parts' CSS; another library that imports the copy; running it twice must change nothing; a version whose file is not there changes nothing; a newer file than the one named is kept and listed; a release address is not opened, so no packed file is removed; any other address changes nothing; what petal-move takes and petal-drift accepts is one pattern (`RELEASE` in design/drift.mjs).
