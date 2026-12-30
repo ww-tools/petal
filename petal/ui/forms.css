@@ -1,11 +1,16 @@
 /* Choices, words edited in place, forms, help, names over controls and radio buttons. */
 .choices {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s2);
+  /* An answer is a container (for the two columns below), so its words give it no width. The first column asks for
+     20rem in a box sized by its content, and gives all of it up in a narrower one. */
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  row-gap: var(--s2);
+  width: 100%;
   min-width: 0;
 }
 .choice {
+  grid-column: 1 / -1;
+  container: choice / inline-size;
   position: relative;
   display: grid;
   min-height: var(--control);
@@ -39,6 +44,25 @@
 }
 .choice-mark {
   font-weight: 700;
+}
+.choice-recommended {
+  color: var(--accent-text);
+}
+/* Wide enough, the name has a column of its own, a third of every answer, with the marks under it, and the effect
+   stands beside them. The last row takes what a long effect needs beyond that, so that the marks stay by the name. */
+@container choice (min-width: 36rem) {
+  .choice-words {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: baseline;
+    column-gap: var(--s3);
+  }
+  .choice-words > * {
+    grid-column: 1;
+  }
+  .choice-words > .choice-effect {
+    grid-area: 1 / 2 / -1;
+  }
 }
 
 .editable {

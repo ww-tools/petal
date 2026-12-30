@@ -48,8 +48,8 @@ export function Choices({ label, choices, recommended, chosen, busy = false, onC
           <Busy busy={running && pressed === position}>
             <span className="choice-words">
               <strong>{choice.label}</strong>
-              <span className="small">{choice.effect}</span>
-              {position === recommended && <span className="small choice-mark">Recommended</span>}
+              <span className="small choice-effect">{choice.effect}</span>
+              {position === recommended && <span className="small choice-mark choice-recommended">Recommended</span>}
               {/* A screen reader already hears that it is pressed. */}
               {position === chosen && (
                 <span className="small choice-mark" aria-hidden="true">
