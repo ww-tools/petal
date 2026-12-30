@@ -51,6 +51,7 @@ function App() {
   const copyText = ui.copyText;
   const copy = () => copyText("2");
   const order = ui.useReorder(rows, id, name, nothing);
+  const [words, setWords] = ui.useDraft("note");
   return (
     <main className="page stack">
       <ui.TopBar name="Expenses" />
@@ -82,6 +83,7 @@ function App() {
         <ui.Count value={2} label="expenses" />
         <ui.Dialog title="Rename" open={false} onClose={nothing}><p>Name</p></ui.Dialog>
         <ui.Empty text="No receipts yet"><ui.Button onPress={nothing}>Add receipt</ui.Button></ui.Empty>
+        <ui.WritingBox label="Note" value={words} onChange={setWords} files={[]} onFiles={nothing} />
         <ui.Field label="Amount" value="12" onChange={nothing} />
         <ui.Hold onHeld={nothing}>Clear</ui.Hold>
         <ui.Button onPress={nothing}><ui.IconSwap swapped={false} icons={["▶", "■"]} names={["Play", "Stop"]} /></ui.Button>

@@ -2,6 +2,7 @@
   "/",
   "/parts/button",
   "/parts/field",
+  "/parts/writing-box",
   "/parts/date-field",
   "/parts/select",
   "/parts/check",

@@ -183,3 +183,9 @@
 - How does the person get to it? "Button" in the list, then "Underlined" in "States".
 - How to try it with Playwright? Open `/parts/button`: the line shows under "Read the house rules"; a press says "The house rules are open". See tests/parts.spec.ts.
 - What easily goes wrong? No line on a button that a product shows as a block; a line under a picture, or under the unseen words of a busy button.
+
+## Write something with files
+- What is there? On WritingBox, a long box with "Add files" and, per file, a small picture (or a sheet of paper), its name, size and "Remove". "Working" sends (made up, 1.5 s) and keeps the typed words over a reload; "With files", "Error", "Disabled", "Long words".
+- How does the person get to it? "WritingBox" in the list of parts, under "Buttons and fields".
+- How to try it with Playwright? Open `/parts/writing-box`, in "Working" use the `filechooser` of "Add files", or dispatch `drop` and `paste` with a `DataTransfer` made in the page on the box "Reply". See tests/writing-box.spec.ts.
+- What easily goes wrong? A file dropped on the box opening in place of the page (also while disabled); words that are dragged or pasted being taken for files (a copy from a document brings a picture along); the same file not addable again after "Remove"; the focus lost on "Remove"; files are gone after a reload, the words are not.

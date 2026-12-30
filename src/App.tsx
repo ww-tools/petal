@@ -20,7 +20,7 @@ import { type ComponentType, useEffect, useLayoutEffect, useState, useSyncExtern
 import { flushSync } from "react-dom";
 import { about } from "./about";
 import { type Entry, entries, groups } from "./catalogue";
-import { Buttons, Checks, Confirms, DateFields, Fields, Holds, Selects } from "./demos/fields";
+import { Buttons, Checks, Confirms, DateFields, Fields, Holds, Selects, WritingBoxes } from "./demos/fields";
 import { ChoiceSets, EditableTexts, Forms, Helps, Labels, RadioSets } from "./demos/forms";
 import { AvatarSets, Bands, Carousels, Handles, Lists, Openings, TabSets } from "./demos/lists";
 import { Looks } from "./demos/look";
@@ -49,6 +49,7 @@ const demos: Record<string, ComponentType> = {
   working: Workings,
   look: Looks,
   field: Fields,
+  "writing-box": WritingBoxes,
   "date-field": DateFields,
   select: Selects,
   check: Checks,

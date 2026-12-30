@@ -53,6 +53,7 @@ import {
   Warning,
   When,
   Working,
+  WritingBox,
 } from "petal";
 import { type ComponentType, useState } from "react";
 import { slowly } from "./State";
@@ -153,6 +154,12 @@ const rounds = { week: "Every week", month: "Every month", year: "Every year" };
 function Repeats() {
   const [round, setRound] = useState<keyof typeof rounds>("month");
   return <Select label="Repeats" words={rounds} value={round} onChoose={setRound} />;
+}
+
+function Note() {
+  const [words, setWords] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  return <WritingBox label="Note" value={words} onChange={setWords} files={files} onFiles={setFiles} />;
 }
 
 function Paid() {
@@ -734,6 +741,7 @@ export const previews: Record<string, ComponentType<PreviewProps>> = {
   choices: ChoiceSet,
   field: OneField,
   "date-field": Day,
+  "writing-box": Note,
   "editable-text": Words,
   form: ShortForm,
   labeled: Days,
