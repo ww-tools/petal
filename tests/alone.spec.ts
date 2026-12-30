@@ -50,6 +50,7 @@ function App() {
   const { setLook } = ui;
   const copyText = ui.copyText;
   const copy = () => copyText("2");
+  const order = ui.useReorder(rows, id, name, nothing);
   return (
     <main className="page stack">
       <ui.TopBar name="Expenses" />
@@ -85,6 +86,9 @@ function App() {
         <ui.Hold onHeld={nothing}>Clear</ui.Hold>
         <ui.Button onPress={nothing}><ui.IconSwap swapped={false} icons={["▶", "■"]} names={["Play", "Stop"]} /></ui.Button>
         <ui.List label="Expenses" items={rows} id={id} name={name} onReorder={nothing}>{(row) => row.name}</ui.List>
+        <ul ref={order.list} className="list">
+          {rows.map((row) => <li key={row.id} {...order.row(row.id)}><ui.Handle order={order} id={row.id} /></li>)}
+        </ul>
         <ui.Menu name="Sort" label="Sort" items={[{ name: "By name", act: nothing }]} />
         <ui.Meter label="Share paid" value={0.5} />
         <ui.Opening name="open" label="Trips" items={rows} id={id} title={name} card={name} page={name} />

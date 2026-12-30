@@ -234,6 +234,25 @@ export const about: Record<string, About> = {
       hold,
     ],
   },
+  handle: {
+    code: `const order = useReorder(rows, (row) => row.id, (row) => row.name, setRows);
+
+<ul ref={order.list} className={order.held ? "list sorting" : "list"}>
+  {rows.map((row) => (
+    <li key={row.id} {...order.row(row.id)}>
+      <div className="row-main">
+        <Handle order={order} id={row.id} />
+        <div className="row-body">{row.name}</div>
+      </div>
+    </li>
+  ))}
+</ul>
+<p className="unseen" aria-live="assertive">{order.said}</p>`,
+    details: [
+      "A dragged row lifts and the others make room.",
+      "On touch, a row is dragged once a finger has rested on its handle; a swipe scrolls the page.",
+    ],
+  },
   table: {
     code: `<Table
   label="Shared costs"

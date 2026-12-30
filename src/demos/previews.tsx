@@ -19,6 +19,7 @@ import {
   Field,
   Fold,
   Form,
+  Handle,
   Help,
   Hold,
   IconSwap,
@@ -47,6 +48,7 @@ import {
   Trail,
   toast,
   useLook,
+  useReorder,
   useSaved,
   Warning,
   When,
@@ -274,6 +276,23 @@ function Shopping() {
     >
       {name}
     </List>
+  );
+}
+
+function Chores() {
+  const [rows, setRows] = useState(() => things("Sweep", "Water"));
+  const order = useReorder(rows, id, name, setRows);
+  return (
+    <ul ref={order.list} className={order.held ? "list sorting" : "list"} aria-label="Chores">
+      {rows.map((thing) => (
+        <li key={thing.id} {...order.row(thing.id)}>
+          <div className="row-main">
+            <Handle order={order} id={thing.id} />
+            <div className="row-body">{thing.name}</div>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -730,6 +749,7 @@ export const previews: Record<string, ComponentType<PreviewProps>> = {
   tips: Chart,
   link: Links,
   list: Shopping,
+  handle: Chores,
   table: Costs,
   fold: Folding,
   band: Diary,

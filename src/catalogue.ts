@@ -78,6 +78,12 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
     name: "Lists",
     entries: [
       { slug: "list", title: "List", parts: ["List"], use: "For rows of like things that the person works through." },
+      {
+        slug: "handle",
+        title: "Handle",
+        parts: ["Handle", "useReorder"],
+        use: "For moving a row or card of the product's own to another place: by a menu or by dragging.",
+      },
       { slug: "table", title: "Table", parts: ["Table"], use: "For things compared by column." },
       { slug: "fold", title: "Fold", parts: ["Fold"], use: "For a row that goes while its removal is saved." },
       { slug: "band", title: "Band", parts: ["Band"], use: "For a long list that scrolls within its own height." },

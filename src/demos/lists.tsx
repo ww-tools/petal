@@ -1,5 +1,20 @@
 import { useState } from "react";
-import { Avatars, Band, Button, Carousel, Empty, Field, LinkTabs, List, Opening, Skeleton, Tabs, toast } from "petal";
+import {
+  Avatars,
+  Band,
+  Button,
+  Carousel,
+  Empty,
+  Field,
+  Handle,
+  LinkTabs,
+  List,
+  Opening,
+  Skeleton,
+  Tabs,
+  toast,
+  useReorder,
+} from "petal";
 import { State, slowly } from "./State";
 
 interface Thing {
@@ -95,6 +110,64 @@ export function Lists() {
         <List label="Long things" items={long} id={id} name={name} onReorder={setLong} actions={actions(setLong)}>
           {name}
         </List>
+      </State>
+    </>
+  );
+}
+
+/** Rows of a product's own, each moved by its Handle. */
+function Ordered({ label, start, later }: { label: string; start: readonly Thing[]; later?: boolean }) {
+  const [rows, setRows] = useState(start);
+  const order = useReorder(rows, id, name, setRows);
+  const places = (thing: Thing) => [
+    {
+      name: "Move to Later",
+      act: () => {
+        setRows((all) => all.filter((t) => t.id !== thing.id));
+        toast(`${thing.name} is in Later`);
+      },
+    },
+  ];
+  return (
+    <>
+      <ul ref={order.list} className={order.held ? "list sorting" : "list"} aria-label={label}>
+        {rows.map((thing) => (
+          <li key={thing.id} {...order.row(thing.id)}>
+            <div className="row-main">
+              <Handle order={order} id={thing.id} places={later ? places(thing) : undefined} />
+              <div className="row-body">{thing.name}</div>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {rows.length === 0 && <p className="soft">Nothing left for now.</p>}
+      <p className="unseen" aria-live="assertive">
+        {order.said}
+      </p>
+    </>
+  );
+}
+
+export function Handles() {
+  return (
+    <>
+      <State name="Working" note="Press a handle for its menu, or drag it. With a finger, rest on it first.">
+        <Ordered
+          label="Chores"
+          start={things("Water the plants", "Sweep the stairs", "Buy stamps", "Air the cellar")}
+        />
+      </State>
+      <State name="Other places" note="A product adds places of its own to the menu.">
+        <Ordered label="Today" start={things("Call the baker", "Mend the gate")} later />
+      </State>
+      <State name="Long words">
+        <Ordered
+          label="Long chores"
+          start={things(
+            "Two large sacks of firewood for the stove in the room upstairs, from the farm",
+            "Donaudampfschifffahrtsgesellschaftskapitänsmütze",
+          )}
+        />
       </State>
     </>
   );
