@@ -42,6 +42,10 @@ Notes, not orders that outrank a brief.
 - rules.ts runs on well over a thousand pages in one check, which has 15 minutes on a busy computer. A question to
   Playwright per control took half of it: ask inside the page (`look`), and Playwright only what stays in doubt.
 
+### Select
+- A native select cannot wrap its chosen words: `.select-value` shows them over it. What styles the words of `.select`
+  (font, padding) has to style it too, and design/rules.ts measures it instead of the select.
+
 ### Button
 - `.button.main:hover` and `.button.bare:hover` outrank a plain state rule and bring a ground made for other words. Try
   a new state hovered, on every kind, by day and by lamplight.

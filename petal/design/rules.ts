@@ -73,6 +73,15 @@ function look(): { problems: string[]; controls: { at: number; what: string }[] 
     return pen.measureText(text).width;
   };
 
+  const chosen = (e: HTMLSelectElement): string => e.selectedOptions[0]?.text ?? "";
+  /** What shows a select's words in its place, so that they can wrap: its own are see-through then. */
+  const face = (e: HTMLSelectElement): HTMLElement | undefined => {
+    const next = e.nextElementSibling;
+    if (!(next instanceof HTMLElement) || next.dataset.words?.trim() !== chosen(e).trim()) return;
+    // See-through: an alpha of 0.
+    return /^rgba\(.*, 0\)$/.test(getComputedStyle(e).color) && shown(next) ? next : undefined;
+  };
+
   // A box marked as holding a person's own document: its sizes and colors are not the product's to choose.
   const documents = all("[data-design-document]").filter((box) => {
     const heading = document.querySelector("h1");
@@ -143,7 +152,11 @@ function look(): { problems: string[]; controls: { at: number; what: string }[] 
     const cut = (): boolean => {
       if (e instanceof HTMLTextAreaElement) return false;
       const room = e.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
-      if (e instanceof HTMLSelectElement) return wide(e.selectedOptions[0]?.text ?? "", style) > room + 1;
+      if (e instanceof HTMLSelectElement) {
+        const over = face(e);
+        if (!over) return wide(chosen(e), style) > room + 1;
+        return over.scrollWidth > over.clientWidth + 1 || over.scrollHeight > over.clientHeight + 1;
+      }
       if (e instanceof HTMLInputElement) {
         const words = ["button", "submit", "reset"].includes(type) ? e.value : e.value ? "" : e.placeholder;
         return !tick && wide(words, style) > room + 1;
@@ -231,8 +244,9 @@ function look(): { problems: string[]; controls: { at: number; what: string }[] 
   }
   for (const e of all<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea")) {
     if (!shown(e) || ["checkbox", "radio", "range", "color", "file", "image", "hidden"].includes(e.type)) continue;
-    const words = e instanceof HTMLSelectElement ? (e.selectedOptions[0]?.text ?? "") : e.value;
-    if (words) contrast(e, getComputedStyle(e).color, getComputedStyle(e), words);
+    const words = e instanceof HTMLSelectElement ? chosen(e) : e.value;
+    const inked = getComputedStyle((e instanceof HTMLSelectElement && face(e)) || e);
+    if (words) contrast(e, inked.color, inked, words);
     else if ("placeholder" in e && e.placeholder)
       contrast(e, getComputedStyle(e, "::placeholder").color, getComputedStyle(e), e.placeholder);
   }
