@@ -73,6 +73,13 @@
   background: var(--tab);
   outline: none;
 }
+/* Forced colors drop the ground, and the outline is off: a line under the words tells which item has the keyboard, or
+   has its submenu open. */
+@media (forced-colors: active) {
+  .menu button:is(:focus-visible, [aria-expanded="true"]) {
+    text-decoration: underline;
+  }
+}
 /* Also over .button:hover, for one that has to be held. */
 .menu button:disabled {
   background: none;

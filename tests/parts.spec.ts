@@ -252,6 +252,27 @@ test("disabled menu items are skipped and do nothing", async ({ page }) => {
   await expect(menu).toBeHidden();
 });
 
+test("in forced colors the menu item with the keyboard is underlined", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/parts/menu");
+  await page.getByRole("button", { name: "What to do with the photo" }).press("Enter");
+  const menu = page.getByRole("menu", { name: "What to do with the photo" });
+  const lines = () =>
+    menu
+      .locator(":scope > button, :scope > .hold-box > button")
+      .evaluateAll((items) => items.map((item) => getComputedStyle(item).textDecorationLine));
+  await expect.poll(lines).toEqual(["underline", "none", "none"]);
+  await page.keyboard.press("ArrowDown");
+  await expect.poll(lines).toEqual(["none", "underline", "none"]);
+  // Into the submenu: the item that opened it stays marked.
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("menuitem", { name: "Copy link" })).toHaveCSS("text-decoration-line", "underline");
+  await expect.poll(lines).toEqual(["none", "underline", "none"]);
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowDown");
+  await expect.poll(lines).toEqual(["none", "none", "underline"]);
+});
+
 test("a disabled row action is disabled in both places", async ({ page }) => {
   await page.goto("/parts/list");
   await page.getByRole("button", { name: "More for Flour" }).click();

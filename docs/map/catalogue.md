@@ -7,8 +7,8 @@
 ## Know where one is, and move on
 - What is there? In the top bar: "Previous: …" and "Next: …", the part's name (the page's title) and group. The list marks the chosen part. The list "States" marks the one on screen; under 1100 px it is a button "States, now …" in the bar.
 - How does the person get to it? Every part's page.
-- How to try it with Playwright? Open `/parts/button`, press "Next: Choices", go back: the title is "Button". Press "Disabled" in "States": it is marked and in sight, also after a reload.
-- What easily goes wrong? Back, forward and reload; a new tab (Ctrl or Cmd); the first and last part have one neighbor only; a part with one state has no list of states.
+- How to try it with Playwright? Open `/parts/button`, press "Next: Choices", go back: the title is "Button". Press "Disabled" in "States": it is marked and in sight, also after a reload. With `page.emulateMedia({ forcedColors: "active" })` the marked entry of both lists is underlined.
+- What easily goes wrong? Back, forward and reload; a new tab (Ctrl or Cmd); the first and last part have one neighbor only; a part with one state has no list of states; forced colors, which drop the grounds that mark the entry.
 
 ## Find a part
 - What is there? The field "Find a part" on top of the list. It looks at names and at what each is for; "/" goes there.
@@ -43,7 +43,7 @@
 ## Try what cannot be used now
 - What is there? A state "Disabled" on Button, Hold, Radios, Field, Select, Check, Menu and List: the control is faded, its name is not.
 - How does the person get to it? Each of those pages; "Disabled" in "States".
-- How to try it with Playwright? Open `/parts/menu`, press "What to do with the album": the focus is on "Rename" ("Print" above it is disabled) and pointing at "Move to" opens nothing. See tests/parts.spec.ts.
+- How to try it with Playwright? Open `/parts/menu`, press "What to do with the album": the focus is on "Rename" ("Print" above it is disabled) and pointing at "Move to" opens nothing. See tests/parts.spec.ts. With `page.emulateMedia({ forcedColors: "active" })` the item with the keyboard is underlined, on `/parts/menu` also in a submenu.
 - What easily goes wrong? The arrow keys stuck on a disabled item; a submenu opened by pointing (that is script, which `disabled` does not stop); a hover background on a faded item; a swiped action left enabled.
 
 ## Keep a dialog open while it saves
