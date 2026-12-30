@@ -555,7 +555,11 @@ function dependsOnPetal(root) {
   }
 }
 
-/** The name package.json gives petal when it is not a packed file that lies in the product, or null. */
+/** Where a release of Petal on GitHub has its packed file: the tag and the file name one version. */
+const RELEASE =
+  /^https:\/\/github\.com\/[\w-]+\/petal\/releases\/download\/v(\d+\.\d+\.\d+(?:-[\w.]+)?)\/petal-\1\.tgz$/;
+
+/** The name package.json gives petal when it is neither a packed file in the product nor a release address, or null. */
 function unpacked(root, text) {
   let manifest;
   try {
@@ -568,6 +572,7 @@ function unpacked(root, text) {
   // A peer that the product installs itself takes that one; alone, npm fetches it.
   const specs = own.length ? own : named(["peerDependencies"]);
   const packed = (spec) => {
+    if (RELEASE.test(spec)) return true;
     const path = /^file:(?!\/)(.+\.tgz)$/.exec(spec)?.[1];
     if (!path) return false;
     const file = resolve(root, path);
@@ -792,7 +797,7 @@ export function drift(root = process.cwd(), folders = []) {
       "package.json",
       line || 1,
       9,
-      `petal is named "${spec}", no packed file that is here: this installs another package from npm's registry`,
+      `petal is named "${spec}", no packed file that is here and no release address: this installs another package from npm's registry`,
       "file:petal-<version>.tgz, with that file beside package.json (petal-move petal-<version>.tgz)",
     );
   // In Petal's own repository `npm run pack` leaves one per version.

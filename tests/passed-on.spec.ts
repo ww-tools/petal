@@ -1,7 +1,7 @@
 // What Button and Field pass on to the control itself.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { build } from "vite";
 
 const repo = resolve(import.meta.dirname, "..");
@@ -13,6 +13,9 @@ import { createRoot } from "react-dom/client";
 import "../../petal/base.css";
 import { Button } from "../../petal/ui/Button";
 import { Field } from "../../petal/ui/Field";
+import { Labeled } from "../../petal/ui/Labeled";
+import { Radios } from "../../petal/ui/Radios";
+import { Select } from "../../petal/ui/Select";
 
 const log: string[] = [];
 Object.assign(window, { log });
@@ -101,6 +104,15 @@ function App() {
       <Limited name="Short lines" long />
       <Unseen name="Unseen line" />
       <Unseen name="Unseen lines" long />
+      <Select label="Unseen words" labelUnseen words={{ a: "A" }} value="a" onChoose={() => {}} />
+      <Select label="Unseen or none" labelUnseen words={{ a: "A" }} empty="None" value="" onChoose={() => {}} />
+      <Select label="Unseen items" labelUnseen items={[{ id: "a", name: "A" }]} value="a" onChoose={() => {}} />
+      <div className="across">
+        <span>Beside</span>
+        <Radios label="Unseen choices" labelUnseen words={{ a: "A", b: "B" }} value="a" onChoose={() => {}} />
+      </div>
+      <Labeled name="Unseen single" labelUnseen><input className="field" /></Labeled>
+      <Labeled name="Unseen set" labelUnseen set><input className="field" aria-label="In the set" /></Labeled>
       <Box name="Line" />
       <Box name="Lines" long />
       <Field label="Bare" value="" onChange={() => {}} />
@@ -284,6 +296,57 @@ test("a field stops at its length limit and keeps an unseen name for screen read
     await expect(page.getByText("Write three letters.").last()).toBeVisible();
     await expect(box).toHaveAccessibleDescription("Write three letters.");
     expect(await gap()).toBe(0);
+  }
+});
+
+test("a select and radios keep an unseen name for screen readers", async ({ page }) => {
+  await open(page);
+  /** The name is in the page, one pixel big, and what it names starts at the very top of its box. */
+  const unseen = async (name: string, control: Locator) => {
+    const words = page.getByText(name, { exact: true });
+    await expect(words).toHaveClass("unseen");
+    expect(await words.boundingBox()).toMatchObject({ width: 1, height: 1 });
+    const gap = await control.evaluate((e) => {
+      const box = e.closest(".labeled, fieldset") as Element;
+      return e.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    });
+    expect(gap).toBe(0);
+  };
+  for (const name of ["Unseen words", "Unseen or none", "Unseen items"])
+    await unseen(name, page.getByRole("combobox", { name, exact: true }));
+  const radios = page.getByRole("group", { name: "Unseen choices", exact: true });
+  await expect(radios.getByRole("radio")).toHaveCount(2);
+  await unseen("Unseen choices", radios.locator(".radio").first());
+  // The radios stand on the line of the words beside them.
+  const middle = async (of: Locator) => {
+    const box = await of.boundingBox();
+    return box ? box.y + box.height / 2 : Number.NaN;
+  };
+  expect(await middle(radios.locator(".radio").first())).toBeCloseTo(await middle(page.getByText("Beside")), 0);
+  await unseen("Unseen single", page.getByRole("textbox", { name: "Unseen single", exact: true }));
+  const set = page.getByRole("group", { name: "Unseen set", exact: true });
+  await unseen("Unseen set", set.getByRole("textbox"));
+});
+
+test("in the catalogue, the words stand beside what they name at every width", async ({ page }) => {
+  for (const [part, state] of [
+    ["select", "Name beside the box"],
+    ["radios", "Name beside the choices"],
+    ["labeled", "Name beside the control"],
+  ]) {
+    await page.goto(`/parts/${part}`);
+    const row = page.getByRole("heading", { name: state, exact: true }).locator("..").locator(".across").first();
+    // The column beside the states takes room from 1100 px up, so a wide window may have a narrow column.
+    for (const width of [320, 390, 768, 1024, 1100, 1440, 2560]) {
+      await page.setViewportSize({ width, height: 900 });
+      const beside = () =>
+        row.evaluate((e) => {
+          const words = (e.firstElementChild as Element).getBoundingClientRect();
+          const control = (e.querySelector("select, .radio, button") as Element).getBoundingClientRect();
+          return control.left >= words.right && control.top < words.bottom && control.bottom > words.top;
+        });
+      await expect.poll(beside, { message: `${part} at ${width}` }).toBe(true);
+    }
   }
 });
 
