@@ -50,7 +50,11 @@ function look(): { problems: string[]; controls: { at: number; what: string }[] 
   const unseen = (e: Element): boolean => {
     for (let at: Element | null = e; at; at = at.parentElement) {
       const box = at.getBoundingClientRect();
-      if (box.width <= 1 && box.height <= 1 && getComputedStyle(at).overflow !== "visible") return true;
+      // A turned box of 1 px measures more on screen: its size as laid out tells then.
+      const tiny =
+        (box.width <= 1 && box.height <= 1) ||
+        (at instanceof HTMLElement && at.offsetWidth <= 1 && at.offsetHeight <= 1);
+      if (tiny && getComputedStyle(at).overflow !== "visible") return true;
     }
     return false;
   };
