@@ -30,6 +30,8 @@ async function shifted(
   const context = await browser.newContext({ baseURL, viewport: size });
   const page = await context.newPage();
   await page.route("**/*.woff2", async (route) => {
+    // Late means after the words are on screen, which on a busy computer can take longer than any fixed wait.
+    await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
     await new Promise((done) => setTimeout(done, slow));
     await route.continue();
   });

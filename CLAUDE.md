@@ -98,6 +98,8 @@ Notes, not orders that outrank a brief.
   page, which a test that only sets the box's scrollTop never does.
 - After `setViewportSize`, wait for something the new width shows before measuring: what asks `matchMedia` in script is
   drawn a moment later.
+- A narrow window is not a phone: it keeps a mouse, so `(pointer: coarse)` styles and the 44 px rules show only with
+  `isMobile` and `hasTouch`.
 - What a test must prove goes in no file named like a test (`*.spec.ts`, `*.test.ts`): mandalia keeps those when it
   takes a change out to see the new test fail. So designTests is in `petal/design/screens.ts`.
 - Only the browser knows `product.localhost`: Playwright's `request` fails there with EAI_AGAIN, so fetch from the page.

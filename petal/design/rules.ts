@@ -84,12 +84,19 @@ function look(): { problems: string[]; controls: { at: number; what: string }[] 
     return false;
   });
   const theirs = (e: Element): boolean => documents.some((box) => box.contains(e));
+  // A finger, as on a phone: more is asked of sizes then.
+  const touch = matchMedia("(pointer: coarse)").matches;
 
   // No sideways scrolling, of the page or of a part of it. A row of tabs may scroll, and so may a board of ScrollColumns that asks for it.
   const root = document.documentElement;
   const widest = Math.max(root.scrollWidth, document.body.scrollWidth);
   if (widest > root.clientWidth)
     problems.push(`rule sideways-scroll: the page is ${widest} px wide in a window of ${root.clientWidth}`);
+  // A phone lays out a page that does not ask for its width 980 px wide, and shows it small.
+  if (touch && root.clientWidth > screen.width)
+    problems.push(
+      `rule sideways-scroll: the page is laid out ${root.clientWidth} px wide on a screen of ${screen.width}: give it <meta name="viewport" content="width=device-width, initial-scale=1">`,
+    );
   for (const e of all(
     'body *:not(input, textarea, select, [role="tablist"], nav.tabs:has(> .tab-mark), .columns[data-over])',
   )) {
@@ -117,14 +124,21 @@ function look(): { problems: string[]; controls: { at: number; what: string }[] 
     const field = e.matches("input, select, textarea, [contenteditable]") && !tick;
     const button = role === "button" || (!role && e.matches("button"));
     const textboxes = ["textbox", "searchbox", "combobox", "spinbutton"];
-    const least = field || button || textboxes.includes(role ?? "") ? 44 : 36;
+    const least = touch || field || button || textboxes.includes(role ?? "") ? 44 : 36;
     const inSentence =
       e.matches("a") &&
       style.display === "inline" &&
       [...(e.parentElement?.childNodes ?? [])].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
-    const height = target.getBoundingClientRect().height;
+    const { height, width } = target.getBoundingClientRect();
     if (!inSentence && height < least - 0.5)
       problems.push(`rule control-height: ${what(e)} is ${Math.round(height)} px high, less than ${least}`);
+    if (touch && !inSentence && width < least - 0.5)
+      problems.push(`rule control-width: ${what(e)} is ${Math.round(width)} px wide, less than ${least}`);
+    // Safari on an iPhone zooms in on a field with smaller text, and stays zoomed.
+    const size = Number.parseFloat(style.fontSize);
+    const typed = field && !["button", "submit", "reset", "image", "range", "color", "file"].includes(type);
+    if (touch && typed && size < 16)
+      problems.push(`rule field-text: the text in ${what(e)} is ${Math.round(size * 10) / 10} px, less than 16`);
 
     const cut = (): boolean => {
       if (e instanceof HTMLTextAreaElement) return false;
@@ -157,6 +171,20 @@ function look(): { problems: string[]; controls: { at: number; what: string }[] 
       });
     };
     if (cut()) problems.push(`rule clipped-text: the words in ${what(e)} are cut off`);
+  }
+
+  // A bar that stays on the screen leaves room for the page. A dialog, a popover and a layer that reaches from near the
+  // top to the bottom edge lie over the page on purpose, and are no bars.
+  for (const e of touch ? all("body *") : []) {
+    const { position, top, bottom } = getComputedStyle(e);
+    if (position !== "fixed" && (position !== "sticky" || (top === "auto" && bottom === "auto"))) continue;
+    if (theirs(e) || !shown(e) || e.closest('dialog, [popover], [role="dialog"], [role="alertdialog"]')) continue;
+    const box = e.getBoundingClientRect();
+    const layer = position === "fixed" && box.top < innerHeight / 3 && box.bottom >= innerHeight - 1;
+    if (!layer && box.width >= root.clientWidth / 2 && box.height > innerHeight / 3 + 0.5)
+      problems.push(
+        `rule bar-height: ${what(e)} stays on the screen and covers ${Math.round(box.height)} of its ${innerHeight} px, more than a third`,
+      );
   }
 
   // Contrast: paint what lies behind the words, then the words, and read the two colors.

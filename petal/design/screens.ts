@@ -1,5 +1,5 @@
-// The rules of DESIGN.md on every screen of a product: at each width by day and by lamplight, and by day at the
-// largest text size. A product's own browser test calls designTests with its list of addresses; DESIGN.md shows how.
+// The rules of DESIGN.md on every screen of a product: at each width by day and by lamplight, by day at the largest
+// text size, and by day on a touch phone. A product's own browser test calls designTests with its list of addresses; DESIGN.md shows how.
 import { lookChoices } from "../ui/look";
 import { type BrowserPage, type Expect, problems } from "./rules";
 
@@ -10,11 +10,15 @@ interface Page extends BrowserPage {
   addInitScript(script: (look: string) => void, look: string): Promise<unknown>;
 }
 
+/** An iPhone, as far as a browser can be one: the height is what Safari leaves of it. */
+const phone = { viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true };
+
 /** Playwright's `test` and `expect`, handed in by the caller. */
 export interface Runner {
   test: {
     (title: string, body: (fixtures: { page: Page }) => Promise<void>): void;
-    describe: { configure(options: { mode: "parallel" }): void };
+    describe: { (group: () => void): void; configure(options: { mode: "parallel" }): void };
+    use(options: typeof phone): void;
   };
   expect: Expect;
 }
@@ -70,4 +74,16 @@ export function designTests({ test, expect }: Runner, addresses: readonly string
       });
     }
   }
+
+  // Once for each address, not for every font and light. Only a context made so has a finger and no mouse.
+  test.describe(() => {
+    test.use(phone);
+    for (const address of addresses) {
+      test(`design: ${address} on a touch phone`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: "light" });
+        const found = await problems(expect, page, () => page.goto(address));
+        expect(found.join("\n"), `${address} on a touch phone breaks DESIGN.md`).toBe("");
+      });
+    }
+  });
 }
