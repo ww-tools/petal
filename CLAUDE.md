@@ -43,6 +43,8 @@ Notes, not orders that outrank a brief.
 ### Button
 - `.button.main:hover` and `.button.bare:hover` outrank a plain state rule and bring a ground made for other words. Try
   a new state hovered, on every kind, by day and by lamplight.
+- A button's underline crosses its inner boxes only while the button is a flex or grid box, and the button's computed
+  style says underline either way. Test the inner span, or the pixels with `display: block`.
 
 ### Catalogue
 - A part's page with `.chore-board` in it is laid out as a board, over the whole width: give another demo's cards a

@@ -30,6 +30,11 @@ export const about: Record<string, About> = {
   onPress={() => setOpen(!open)}
 >
   Show more
+</Button>
+
+// .underlined { text-decoration: underline; }
+<Button kind="bare" className="underlined" onPress={read}>
+  Read the house rules
 </Button>`,
     details: ["A like shows at once, and is undone with a message if saving fails."],
   },

@@ -208,6 +208,10 @@ main.page {
   stroke: var(--rule-2);
   stroke-width: 1;
 }
+.underlined {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
 .start {
   justify-items: start;
 }
