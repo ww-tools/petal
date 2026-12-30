@@ -6,6 +6,7 @@
   "scripts": {
     "build": "vite build",
     "pack": "node tools/package.mjs --pack",
+    "fonts": "node tools/even-digits.mjs",
     "start": "node server.js",
     "check": "node tools/package.mjs && biome format . && biome lint . && tsc --noEmit && node petal/design/check.mjs petal src index.html && node petal/design/drift.mjs && vitest run && vite build && playwright test"
   },
@@ -15,11 +16,14 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
+    "@fontsource/averia-sans-libre": "5.3.1",
+    "@fontsource/averia-serif-libre": "5.3.1",
     "@playwright/test": "1.66.1",
     "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6",
+    "fonteditor-core": "2.6.3",
     "typescript": "7.1.2",
     "vite": "8.4.6",
     "vitest": "5.1.2"

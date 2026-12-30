@@ -689,7 +689,9 @@ export function drift(root = process.cwd(), folders = []) {
     if (kind === "css") css(code, 0, rules, colors);
     // Colors in a tool or a setting reach no page; in one that writes a page, rule 5 sees the page.
     else if (kind === "js" && /^(src|public)\/|\.[jt]sx$/.test(path)) script(code, rules, colors);
-    for (const m of code.matchAll(new RegExp(FONT_PACKAGE, "g")))
+    // Petal is where those fonts come from: what makes its own files of them reads the packages.
+    const maker = own && path.startsWith("tools/");
+    for (const m of maker ? [] : code.matchAll(new RegExp(FONT_PACKAGE, "g")))
       say(4, m.index, `a font package Petal brings (${m[0]})`, `${lib}/base.css, and remove the package`);
     // 5
     if (language) {
@@ -736,7 +738,7 @@ export function drift(root = process.cwd(), folders = []) {
         add(path, lineOf(code, at), 6, `a style for .${each[0][0]}, which appears nowhere`, "delete it");
     }
   }
-  if (manifest) {
+  if (manifest && !own) {
     const code = files.filter((f) => /\.(tsx?|jsx?|mjs|css|html)$/.test(f));
     manifest.split("\n").forEach((line, i) => {
       const name = FONT_PACKAGE.exec(line)?.[0];

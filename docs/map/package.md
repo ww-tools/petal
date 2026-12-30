@@ -5,6 +5,12 @@
 - How to try it with Playwright? tests/package.spec.ts installs it into an empty product, offline, and opens the page.
 - What easily goes wrong? A new kind of file in petal/ is left out until `SHARED` in tools/package.mjs names it; a part that is not exported from petal/ui/index.ts cannot be imported at all; npm's public registry has another package "petal".
 
+## Make the Even digit fonts
+- What is there? `npm run fonts` writes petal/fonts/even-*.woff2 from the @fontsource packages listed in `FONTS` in tools/even-digits.mjs; `npm run fonts -- --check` only checks them. No screen.
+- How does the person get to it? A terminal in Petal after `npm ci`. Another typeface: the steps at the top of the script.
+- How to try it with Playwright? Not a page: unit/even-digits.test.ts. /parts/look shows the fonts.
+- What easily goes wrong? @fontsource 6 has no .woff files (5.3.1 is pinned). A new made file may differ in header tables from the shipped one, which is no reason to replace it. even.css, LICENSE-even and tokens.css are written by hand.
+
 ## Move a product from vendor/petal
 - What is there? `petal-move <petal-<version>.tgz | version | address of a GitHub release's .tgz>` in the product root; it lists what it could not change. It also updates a product that has moved and removes older packed files.
 - How does the person get to it? `npm exec --package=./petal-<version>.tgz -- petal-move petal-<version>.tgz`.

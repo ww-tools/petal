@@ -302,6 +302,9 @@ test("A test runs petal-move on a small product with vendor/petal: it builds as 
 });
 
 test("The packed file holds only what is meant to be shared.", () => {
+  // What makes the Even fonts is here, and stays here.
+  const tool = readFileSync(join(repo, "tools/even-digits.mjs"), "utf8");
+  expect(tool).toContain('from "fonteditor-core"');
   const into = folder();
   execFileSync("tar", ["-xzf", pack(into), "-C", into]);
   const root = join(into, "package");
@@ -317,6 +320,9 @@ test("The packed file holds only what is meant to be shared.", () => {
   ];
   expect(files.filter((file) => !meant.some((pattern) => pattern.test(file)))).toEqual([]);
   expect(files.filter((file) => /\.(test|spec)\./.test(file))).toEqual([]);
+  expect(files.filter((file) => /even-digits/.test(file))).toEqual([]);
+  for (const file of files.filter((file) => /\.m?js$|^package\.json$/.test(file)))
+    expect(readFileSync(join(root, file), "utf8"), file).not.toMatch(/["'](fonteditor-core|@fontsource\/)|even-digits/);
   for (const file of ["DESIGN.md", "SKILL.md", "design/check.mjs", "design/drift.mjs", "index.js", "ui/index.d.ts"])
     expect(files).toContain(file);
   // Nothing says where on this computer it was made.
