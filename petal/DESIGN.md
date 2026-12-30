@@ -76,7 +76,7 @@ A product that has not moved keeps its copy in vendor/petal, changes nothing in 
 - Color: only the names in tokens.css (--ground, --aside, --field, --ink, --soft, --rule, --rule-2, --btn, --on-btn, --btn-hover, --btn-2, --need, --accent-text, --tab, --tab-hover, --line, --cold, --leaf-text, --warn-text). Default set pink-and-cream; day or lamplight follows the computer unless the person chose one (`data-light` on <html>, never a `prefers-color-scheme` rule of your own). No literal colors, gradients, glows or shadows.
 - Type: Averia Serif Libre for headings, Averia Sans Libre for text, Courier Prime only for code and identifiers, or the fonts the person chose (Look, below): write `var(--serif)` and `var(--sans)`, never a font's name. Sizes: --small, 1rem, --head, --title, and h3 1.0625rem. Weights 400 and 700.
 - Space (4 px base, Fluent and Carbon): --s1 4, --s2 8, --s3 16, --s4 24, --s5 32, and 48 and 64 between page sections. 12 px inside fields.
-- Controls 44 px high (Apple and Fluent touch target); rows 36 px; menu items 40 px.
+- Controls 44 px high (Apple and Fluent touch target); rows 36 px; menu items 40 px. On a touch screen (`(pointer: coarse)`) rows and menu items are 44 px too: `--row` does it, so write rows with it, never 36 px.
 - Radius: 3 px for fields, menus and dialogs, 5 px (--round) for buttons. Nested corners: outer radius = inner radius + padding (`.nest`, `.nest.buttons` in base.css).
 - Numbers that change keep digits of one width: tables, `time`, `output` and number fields do by themselves, anything else gets `.figures`. The font that does it is `--figures`: Averia has no such digits, so `font-variant-numeric` alone changes nothing. It follows the chosen fonts. Text outside h1 to h3 that is set in --serif also sets `--figures: var(--figures-serif)`. A product with fonts of its own changes `--figures-sans` and `--figures-serif` with them.
 - Lines: --light-rule between rows, --heavy-rule under a page head. Separate groups with space before lines.
@@ -90,6 +90,15 @@ A product that has not moved keeps its copy in vendor/petal, changes nothing in 
 - Related things close together, unrelated things further apart. Align labels, controls and columns.
 - Show a summary first and details on demand. Controls sit beside what they change.
 - No cards inside cards. No card where a list row does. No colored left borders, decorative badges, eyebrow labels, uppercase headings or sparkle icons. Badges only for something that needs attention. Icons only when they help someone recognise an action.
+
+## Phone and touch
+Every screen works on a phone, by touch.
+- The page's `<head>` has `<meta name="viewport" content="width=device-width, initial-scale=1">`. Without it a phone lays the page out 980 px wide and shows it small.
+- A control is at least 44 px high and wide, also a row and a link that stands alone. A link in running text is left as it is.
+- Text in a field is at least 16 px, also in the small text size: with less, Safari on an iPhone zooms in. base.css and the parts see to it; a product's own class does not make it smaller.
+- What is fixed or sticky at the top or bottom covers at most a third of the height (the window of a phone is about 390 by 664).
+- Nothing needs hover. What appears on pointing also comes by a tap or a long press, or is in sight from the start. A `title` attribute never shows on a phone: put nothing needed in one.
+- HTML drag and drop (`draggable`, ScrollColumns' `onDrop`) does not start by touch everywhere. It always needs another way to the same end, such as a menu or buttons.
 
 ## Words
 - Remove every sentence the person can finish the task without. One name per thing. Each fact once per screen.
@@ -195,9 +204,10 @@ Use these before writing new ones. They work by pointer, touch and keyboard, and
 The product's checks fail when a rule is broken and name the rule. `node petal/design/check.mjs petal src index.html` in Petal itself (in a product `petal-check`, which looks at `src`, `index.html` and `public` unless told otherwise, and leaves Petal out; with a copy `node vendor/petal/design/check.mjs`) reads the files. A browser test hands the product's addresses to `designTests` (from `petal/design`), which opens each one
 
 - at 390, 768, 1024, 1280 and 1440 px, by day and by lamplight, in the usual look;
-- by day at the largest text size: at 390 px in each of the five fonts, and at 1024 px in averia.
+- by day at the largest text size: at 390 px in each of the five fonts, and at 1024 px in averia;
+- once by day as a touch phone, 390 by 664 (`isMobile`, `hasTouch`), in the usual look, where "Phone and touch" is checked: control-height and control-width (44 px), field-text (16 px), bar-height (a third of the height) and sideways-scroll (also a page with no viewport tag). A dialog, a popover and a fixed layer from the top third to the bottom edge are no bars.
 
-A failure in the second group names the look, such as `/parts/list at 390 in clear, largest`: choose that font and size on a settings screen (or set "look" in `localStorage`) and make the window that wide. `?type=` and `?size=` in a listed address go over these.
+A failure "on a touch phone" shows in a browser's device view of a phone, or with Playwright's `test.use({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true })`; a narrow window with a mouse does not show it. A failure in the second group names the look, such as `/parts/list at 390 in clear, largest`: choose that font and size on a settings screen (or set "look" in `localStorage`) and make the window that wide. `?type=` and `?size=` in a listed address go over these.
 
 In a test of your own:
 
@@ -219,11 +229,11 @@ Beside the names in tokens.css, only these values may be written for margin, pad
 
 0.9375rem is for code, 50% for a circle. A left border may only be --light-rule, --heavy-rule, --rule or --rule-2.
 
-An exception in a file needs a comment on that line that starts with `design:` and says why, such as `padding-right: 26px; /* design: room for the arrow */`. A link inside a sentence may be lower than 36 px.
+An exception in a file needs a comment on that line that starts with `design:` and says why, such as `padding-right: 26px; /* design: room for the arrow */`. A link inside a sentence may be lower than 36 px, and on a phone smaller than 44 px.
 
 The browser checks have one exception, for a person's own document shown in the product, such as the pages of their PDF: its sizes and colors are theirs, not the product's. Mark the box that holds it, and say what it holds: `<div data-design-document="the pages of the person's PDF">`. Do not hide such layers in a test, which hides real faults too.
 
-- Left out, for that box and everything in it: control-height, clipped-text, contrast and sideways scrolling of a part. So a box that scrolls a wide document sideways carries the mark itself, or is inside the box that does.
+- Left out, for that box and everything in it: control-height, control-width, field-text, bar-height, clipped-text, contrast and sideways scrolling of a part. So a box that scrolls a wide document sideways carries the mark itself, or is inside the box that does.
 - Still judged inside it: accessible-name, dialog-in-dialog and one-main-button. Still judged for the whole page: the page itself does not scroll sideways, and no errors in the console.
 - The product's own controls, such as toolbars and panels, stay outside the box.
 - A mark without a reason is a finding (`document-reason`), and so is one on `<html>`, `<body>`, `<main>` or a box that holds the page's h1, its first (`document-place`). Such a mark leaves nothing out.

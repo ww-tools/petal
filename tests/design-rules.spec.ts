@@ -1,6 +1,13 @@
 // Each browser rule, shown to fail on a bad example.
 import { readFileSync } from "node:fs";
-import { expect, type Page, test } from "@playwright/test";
+import {
+  type Browser,
+  type BrowserContext,
+  type BrowserContextOptions,
+  expect,
+  type Page,
+  test,
+} from "@playwright/test";
 import { designTests } from "../petal/design/design.spec";
 import { problems } from "../petal/design/rules";
 
@@ -54,6 +61,11 @@ const layers = `<div style="overflow: auto"><div style="position: relative; widt
 </div></div>`;
 const marked = (inside: string, reason = "the pages of the person's PDF") =>
   `<div data-design-document="${reason}">${inside}</div>`;
+type Run = (fixtures: { page: Page }) => Promise<void>;
+/** A `test` for designTests that only notes the tests it makes, and what they ask of the browser. */
+const runner = (note: (title: string, run: Run) => void, use: (options: BrowserContextOptions) => void = () => {}) =>
+  Object.assign(note, { use, describe: Object.assign((group: () => void) => group(), { configure: () => {} }) });
+
 const looked = async (page: Page, body: string) =>
   (await problems(expect, page, () => page.setContent(html(body)))).join("\n");
 const leftOut = ["control-height", "clipped-text", "contrast", "sideways-scroll"];
@@ -117,7 +129,7 @@ test("design rule clipped-text fails on a fixed width at the largest text size",
   // The very tests designTests makes for this address, two of them run here.
   const made = new Map<string, (fixtures: { page: Page }) => Promise<void>>();
   const note = (title: string, run: (fixtures: { page: Page }) => Promise<void>): void => void made.set(title, run);
-  designTests({ test: Object.assign(note, { describe: { configure: () => {} } }), expect }, ["/fixed-width"]);
+  designTests({ test: runner(note), expect }, ["/fixed-width"]);
   const open = async (title: string): Promise<void> => {
     const run = made.get(title);
     expect(run, title).toBeDefined();
@@ -126,4 +138,77 @@ test("design rule clipped-text fails on a fixed width at the largest text size",
 
   await open("design: /fixed-width at 390 by day");
   await expect(open("design: /fixed-width at 390 in averia, largest")).rejects.toThrow("rule clipped-text:");
+});
+
+/** The phone test designTests makes for each address, run in a context of the kind it asks for. */
+async function onPhone(browser: Browser, addresses: string[], serve: (context: BrowserContext) => Promise<unknown>) {
+  const made = new Map<string, Run>();
+  let phone: BrowserContextOptions = {};
+  const note = (title: string, run: Run): void => void made.set(title, run);
+  const use = (options: BrowserContextOptions): void => {
+    phone = options;
+  };
+  designTests({ test: runner(note, use), expect }, addresses);
+  const context = await browser.newContext({ ...phone, baseURL: test.info().project.use.baseURL });
+  await serve(context);
+  return {
+    context,
+    async open(address: string): Promise<void> {
+      const run = made.get(`design: ${address} on a touch phone`);
+      expect(run, `no phone test for ${address}`).toBeDefined();
+      const page = await context.newPage();
+      await run?.({ page });
+      await page.close();
+    },
+  };
+}
+
+test("The design tests open every listed address as a touch phone and fail for a control under 44 px, field text under 16 px and a bar that covers more than a third of the height.", async ({
+  browser,
+}) => {
+  const bar = (style: string): string => `<div style="position: ${style}; left: 0; right: 0; height: 230px">Menu</div>`;
+  const pages: Record<string, [finding: RegExp | undefined, body: string]> = {
+    "/good": [
+      undefined,
+      `<main><h1>Expenses</h1><p>Read <a href="/">it</a> first.</p><input aria-label="Name">
+        <div style="position: sticky; top: 0; height: 220px">Menu</div>
+        <dialog open><div style="position: sticky; top: 0; height: 400px">Long</div></dialog>
+        <div style="position: fixed; inset: 60px 0 0; pointer-events: none"></div></main>`,
+    ],
+    "/low": [/rule control-height: .* 40 px high, less than 44/, '<button style="height: 40px">Add</button>'],
+    "/row": [
+      /rule control-height: .* 36 px high, less than 44/,
+      '<a href="/" style="display: flex; height: 36px">Home</a>',
+    ],
+    "/narrow": [/rule control-width: .* 30 px wide, less than 44/, '<button style="width: 30px">Go</button>'],
+    "/field": [/rule field-text: .* 15 px, less than 16/, '<input aria-label="Name" style="font-size: 15px">'],
+    "/fixed-bar": [/rule bar-height: .* 230 of its 664 px/, bar("fixed; bottom: 0")],
+    "/sticky-bar": [/rule bar-height: .* 230 of its 664 px/, bar("sticky; top: 0")],
+    "/wide": [/rule sideways-scroll:/, '<div style="width: 500px">wide</div>'],
+    "/no-viewport": [/rule sideways-scroll: the page is laid out 980 px wide/, "<p>Small</p>"],
+  };
+  const { context, open } = await onPhone(browser, Object.keys(pages), (context) =>
+    context.route("**/*", (route) => {
+      const name = new URL(route.request().url()).pathname;
+      const meta =
+        name === "/no-viewport" ? "" : '<meta name="viewport" content="width=device-width, initial-scale=1">';
+      const body = html(pages[name]?.[1] ?? "").replace("<head>", `<head>${meta}<link rel="icon" href="data:,">`);
+      return route.fulfill({ contentType: "text/html", body });
+    }),
+  );
+  for (const [address, [finding]] of Object.entries(pages)) {
+    if (finding) await expect(open(address), address).rejects.toThrow(finding);
+    else await open(address);
+  }
+  await context.close();
+});
+
+test("Every page of the catalogue passes them.", async ({ browser }) => {
+  test.setTimeout(600_000);
+  const listed: string[] = JSON.parse(readFileSync(new URL("design-pages.json", import.meta.url), "utf8"));
+  // The pages themselves. design.spec.ts opens the listed looks and dialogs of them too.
+  const pages = listed.filter((address) => !address.includes("?"));
+  const { context, open } = await onPhone(browser, pages, async () => {});
+  for (const address of pages) await open(address);
+  await context.close();
 });

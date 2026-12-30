@@ -76,6 +76,13 @@
   resize: none;
   background: none;
 }
+/* Its font is inherited for the copy's sake, so the floor of base.css is set on both again. */
+@media (pointer: coarse) {
+  .editable-box::after,
+  .editable-box > textarea.field {
+    font-size: max(16px, 1em); /* design: no smaller, or the phone zooms in */
+  }
+}
 /* A finger cannot point first, so a line shows that the words can be changed. */
 @media (hover: none) {
   .editable-box > textarea.field {

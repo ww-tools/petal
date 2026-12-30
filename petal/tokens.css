@@ -316,6 +316,13 @@
   --line: #e2cfae;
 }
 
+/* A finger needs more room than a pointer: rows are as high as controls. */
+@media (pointer: coarse) {
+  :root {
+    --row: 44px;
+  }
+}
+
 @media (max-width: 700px) {
   :root {
     --edge: 16px;

@@ -159,3 +159,9 @@
 - How does the person get to it? "Look" under Page.
 - How to try it with Playwright? Open `/parts/look`; the lists "By day" and "By lamplight" hold six samples each, and keep their colors after the radio "Plum" or "Lamplight" is checked. See tests/color-parts.spec.ts.
 - What easily goes wrong? A sample taking a value from the page's set; a set's block in tokens.css without its second selector, so that a part with no `data-light` stays usual.
+
+## Use it on a phone, by touch
+- What is there? Every page, with rows of the side list, contents, tables and the start page's names 44 px high (36 with a mouse), and fields with text of 16 px or more in every text size.
+- How does the person get to it? The same addresses on a phone.
+- How to try it with Playwright? A context with `viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true`; a narrow window alone keeps the mouse. Open `/parts/contents`: each link in the navigation is 44 px high. petal/design/screens.ts holds every listed address to it.
+- What easily goes wrong? Something that only hover shows (Avatars, Toasts, Tooltip and submenus answer a tap or a long press); a fixed height of 36 px in place of `--row`; a new field class with small text; a bar higher than 221 px.
