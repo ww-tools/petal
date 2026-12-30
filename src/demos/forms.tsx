@@ -227,6 +227,17 @@ export function Labels() {
           </Labeled>
         </div>
       </State>
+      <State
+        name="Name beside the control"
+        note="The words beside it name it, so only screen readers get its own name."
+      >
+        <div className="across">
+          <span>Receipt for the boat</span>
+          <Labeled name="Receipt for the boat" labelUnseen>
+            <input className="field" type="file" />
+          </Labeled>
+        </div>
+      </State>
       <State name="Disabled">
         <div className="narrow">
           <Labeled name="Group">
@@ -255,6 +266,7 @@ const marks = { even: "1 : 1 : 1", shares: "2 : 1 : 1", exact: "12 + 8 + 4" };
 export function RadioSets() {
   const [split, setSplit] = useState<keyof typeof splits>("even");
   const [drawn, setDrawn] = useState<keyof typeof splits>("shares");
+  const [beside, setBeside] = useState<keyof typeof splits>("even");
   return (
     <>
       <State name="Working">
@@ -268,6 +280,15 @@ export function RadioSets() {
           onChoose={setDrawn}
           draw={(value) => <span className="figures">{marks[value]}</span>}
         />
+      </State>
+      <State
+        name="Name beside the choices"
+        note="The words beside them name them, so only screen readers get the group's own name."
+      >
+        <div className="across">
+          <span>Split the boat hire</span>
+          <Radios label="Split the boat hire" labelUnseen words={splits} value={beside} onChoose={setBeside} />
+        </div>
       </State>
       <State name="Disabled">
         <Radios label="Split, already settled" words={splits} value="even" onChoose={() => {}} disabled />
