@@ -92,6 +92,7 @@ Notes, not orders that outrank a brief.
   looks' fonts are `font-display: optional`; do not make them `swap`.
 - In Chrome an `optional` face that was late once stays unused until reload, also after `document.fonts.load` or writing
   its rule anew. A `new FontFace` of the same file is used: `load` in ui/look.ts.
+- @fontsource packages of version 6 have no .woff files, which tools/even-digits.mjs reads: keep its sources at 5.
 
 ### Tests
 - Under `NODE_ENV=production` `npm install` leaves out devDependencies in silence: a test that installs a product says
