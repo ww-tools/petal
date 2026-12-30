@@ -46,6 +46,21 @@ function Box({ name, long }: { name: string; long?: boolean }) {
   );
 }
 
+function Limited({ name, long }: { name: string; long?: boolean }) {
+  const [value, setValue] = useState("");
+  return <Field label={name} long={long} maxLength={3} value={value} onChange={setValue} />;
+}
+
+function Unseen({ name, long }: { name: string; long?: boolean }) {
+  const [error, setError] = useState<string>();
+  return (
+    <div>
+      <Field label={name} labelUnseen long={long} placeholder="Such as ABC" value="ABCDEF" maxLength={3} error={error} onChange={() => {}} />
+      <Button onPress={() => setError("Write three letters.")}>Refuse {name}</Button>
+    </div>
+  );
+}
+
 function App() {
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
@@ -82,6 +97,10 @@ function App() {
       <form onSubmit={(e) => e.preventDefault()}>
         <Button submit current="step" expanded={false} picture={picture}>Send</Button>
       </form>
+      <Limited name="Short line" />
+      <Limited name="Short lines" long />
+      <Unseen name="Unseen line" />
+      <Unseen name="Unseen lines" long />
       <Box name="Line" />
       <Box name="Lines" long />
       <Field label="Bare" value="" onChange={() => {}} />
@@ -236,12 +255,36 @@ test("a field passes on example, keyboard, keys, cursor, direction and font", as
   }
 
   const bare = page.getByLabel("Bare");
-  for (const name of ["placeholder", "inputmode", "dir", "autofocus", "style"])
+  for (const name of ["placeholder", "inputmode", "dir", "autofocus", "style", "maxlength"])
     await expect(bare).not.toHaveAttribute(name);
   await button(page, "Add a line").click();
   await expect(page.getByLabel("New Line", { exact: true })).toBeFocused();
   await button(page, "Add lines").click();
   await expect(page.getByLabel("New Lines", { exact: true })).toBeFocused();
+});
+
+test("a field stops at its length limit and keeps an unseen name for screen readers", async ({ page }) => {
+  await open(page);
+  for (const name of ["Short line", "Short lines"]) {
+    const box = page.getByRole("textbox", { name, exact: true });
+    await box.pressSequentially("abcd");
+    await expect(box).toHaveValue("abc");
+  }
+  for (const name of ["Unseen line", "Unseen lines"]) {
+    const box = page.getByRole("textbox", { name, exact: true });
+    // Longer than the limit, and still shown whole.
+    await expect(box).toHaveValue("ABCDEF");
+    const label = page.getByText(name, { exact: true });
+    await expect(label).toHaveClass("unseen");
+    expect(await label.boundingBox()).toMatchObject({ width: 1, height: 1 });
+    const gap = () =>
+      box.evaluate((e) => e.getBoundingClientRect().top - (e.parentElement as Element).getBoundingClientRect().top);
+    expect(await gap()).toBe(0);
+    await button(page, `Refuse ${name}`).click();
+    await expect(page.getByText("Write three letters.").last()).toBeVisible();
+    await expect(box).toHaveAccessibleDescription("Write three letters.");
+    expect(await gap()).toBe(0);
+  }
 });
 
 test("on the page of Button, what a button unfolds is out of sight until it is pressed", async ({ page }) => {

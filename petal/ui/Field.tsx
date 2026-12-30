@@ -16,11 +16,15 @@ import "./feedback.css";
 
 interface Props {
   label: string;
+  /** The name is for screen readers only: just where the same words are visible beside the box. */
+  labelUnseen?: boolean;
   value: string;
   onChange: (value: string) => void;
   type?: "text" | "number" | "date" | "email" | "password" | "search";
   /** Several lines. */
   long?: boolean;
+  /** How many characters can be typed. A longer `value` is shown whole. A number or date box ignores it. */
+  maxLength?: number;
   disabled?: boolean;
   /** What is wrong and how to put it right. It shakes once when it appears and on each new try while still wrong. */
   error?: string;
@@ -44,13 +48,15 @@ interface Props {
 
 export const shake = ["0", "-4px", "4px", "0"].map((x) => ({ translate: x }));
 
-/** A visible name over a box to type in. */
+/** A box to type in, with its name over it. */
 export function Field({
   label,
+  labelUnseen,
   value,
   onChange,
   type = "text",
   long = false,
+  maxLength,
   disabled,
   error,
   attempt,
@@ -113,6 +119,7 @@ export function Field({
     id,
     ref: input,
     value,
+    maxLength,
     disabled,
     className: "field",
     "aria-invalid": Boolean(error),
@@ -139,7 +146,7 @@ export function Field({
   };
   return (
     <div className="labeled">
-      <label className="small soft" htmlFor={id}>
+      <label className={labelUnseen ? "unseen" : "small soft"} htmlFor={id}>
         {label}
       </label>
       {long ? <textarea {...shared} /> : <input {...shared} type={type} />}

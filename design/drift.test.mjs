@@ -538,6 +538,25 @@ test("drift: a plain button or text box that Petal can now replace is found", ()
     "<select ref={pick} />",
   ];
   expect(lines(file(good))).toEqual([]);
+  // A length limit or a hidden name is no reason to keep a box of one's own.
+  const boxes = [
+    "<input maxLength={3} />",
+    '<input aria-label="Ticket letters" />',
+    '<input type="search" maxlength="3" aria-label="Find" />',
+    "<textarea maxLength={200} aria-label={name} />",
+    '<input type="number" maxLength={3} />',
+  ];
+  expect(
+    drift(product(file(boxes)))
+      .findings.filter((f) => f.rule === 3)
+      .map((f) => `${f.what}: ${f.use}`),
+  ).toEqual([
+    "a plain text <input>: Field with maxLength from petal/ui",
+    "a plain text <input>: Field with labelUnseen from petal/ui",
+    "a plain search <input>: Field with maxLength and labelUnseen from petal/ui",
+    "a plain <textarea>: Field with long and maxLength and labelUnseen from petal/ui",
+    "a plain number <input>: Field from petal/ui",
+  ]);
 });
 
 test("drift: petal named by anything but its packed file is found", () => {
