@@ -559,6 +559,22 @@ test("drift: a plain button or text box that Petal can now replace is found", ()
   ]);
 });
 
+test("drift: petal named by the address of its GitHub release passes", () => {
+  const said = (petal) => found({ "package.json": JSON.stringify({ dependencies: { petal } }, null, 2) }, 9);
+  const releases = "https://github.com/some-owner/petal/releases/download";
+  for (const version of ["1.2.3", "1.2.3-rc.1"])
+    expect(said(`${releases}/v${version}/petal-${version}.tgz`), version).toEqual([]);
+  for (const spec of [
+    `${releases}/v1.2.3/petal-1.2.4.tgz`,
+    `${releases}/latest/petal-1.2.3.tgz`,
+    `${releases}/v1.2.3/petal-1.2.3.tgz?x=1`,
+    "http://github.com/some-owner/petal/releases/download/v1.2.3/petal-1.2.3.tgz",
+    "https://example.com/some-owner/petal/releases/download/v1.2.3/petal-1.2.3.tgz",
+    "https://github.com/some-owner/other/releases/download/v1.2.3/petal-1.2.3.tgz",
+  ])
+    expect(said(spec), spec).toHaveLength(1);
+});
+
 test("drift: petal named by anything but its packed file is found", () => {
   const said = (petal, files = {}, kind = "dependencies") =>
     found({ "package.json": JSON.stringify({ [kind]: { petal } }, null, 2), ...files }, 9);

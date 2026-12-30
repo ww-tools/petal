@@ -5,7 +5,7 @@ Petal is the source of truth: the values are in tokens.css and base.css, the par
 
 ## Use it
 
-A product has Petal as a dependency: the packed file petal-<version>.tgz, which lies in the product root beside package.json, is committed there (a .gitignore that lists `*.tgz` has to let it through) and is named in package.json as `"petal": "file:petal-<version>.tgz"`. Never a bare version: npm would fetch the unrelated "petal" of its public registry. No registry has this Petal, and the package is marked private so that nobody publishes it.
+A product has Petal as a dependency: the packed file petal-<version>.tgz, which lies in the product root beside package.json, is committed there (a .gitignore that lists `*.tgz` has to let it through) and is named in package.json as `"petal": "file:petal-<version>.tgz"`. A product may instead name a published release by its address, `"petal": "https://github.com/<owner>/petal/releases/download/v<version>/petal-<version>.tgz"`, with the same version in both places; no file lies in the product then. Never a bare version: npm would fetch the unrelated "petal" of its public registry. No registry has this Petal, and the package is marked private so that nobody publishes it.
 
 A step in a product cannot reach Petal's repository. The file is made in Petal by `npm run pack` at a release and added to the product's ticket, or copied into the product by mandalia (which today copies vendor/petal for products that say "shares").
 
@@ -213,7 +213,7 @@ The browser checks have one exception, for a person's own document shown in the 
 | 7 A note or test that sends people to a file of the old kit that is gone or doubled | Point to petal. |
 | 8 Petal is there and nothing is imported from it | Import base.css and the parts. |
 | 9 vendor/petal is left over, though petal is in package.json | Run petal-move, or delete vendor/petal. |
-| 9 package.json names petal by anything but a `file:` .tgz that is in the product (it installs another package from npm's registry) | Put petal-<version>.tgz beside package.json and run `petal-move petal-<version>.tgz`. |
+| 9 package.json names petal by anything but a `file:` .tgz that is in the product or a GitHub release address of it ("Use it"): it installs another package from npm's registry | Name the release address, or put petal-<version>.tgz beside package.json and run `petal-move petal-<version>.tgz`. |
 | 9 More than one petal-<version>.tgz lies in the product root | Keep the one package.json names and delete the others. |
 
 An exception is a comment on the line of the finding that says why: `// petal: <reason>`, `/* petal: <reason> */`, `<!-- petal: <reason> -->` or, in Python, `# petal: <reason>`. Without a reason it is a finding itself. Exceptions are counted and listed. For a whole file, write it alone on its line, on line 1 (on line 2 after a `#!` line): it covers every rule in that file and is listed once, with the number of findings it covers. Behind code, also on line 1, it excuses only that line. A line further down with a comment of its own is listed for itself, and one without a reason is still a finding. package.json takes no comments, so remove the package. Test files and fixtures are looked at for 1, 2 and 7 only, and in Petal's own repository not at all.

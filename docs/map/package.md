@@ -1,6 +1,6 @@
 ## Give Petal to a product, or keep it up to date
 - What is there? `npm run pack` writes petal-<version>.tgz (the version of package.json): compiled parts with types, CSS, fonts, DESIGN.md, SKILL.md and the commands `petal-check`, `petal-drift`, `petal-move`. No screen.
-- How does the person get to it? `npm run pack` in Petal at a release; the file is added to the product's ticket (or copied by mandalia), since a step there cannot reach this repository. It lies beside the product's package.json, is committed and is named `file:petal-<version>.tgz`, never a bare version (petal/DESIGN.md, "Use it").
+- How does the person get to it? `npm run pack` in Petal at a release; the file is added to the product's ticket (or copied by mandalia), since a step there cannot reach this repository. It lies beside the product's package.json, is committed and is named `file:petal-<version>.tgz`, never a bare version. A published release may be named by its GitHub address instead, which `petal-drift` accepts (petal/DESIGN.md, "Use it").
 - How to update? Put the newer file there, then `npm exec petal-move -- petal-<newer>.tgz` and `npm install`.
 - How to try it with Playwright? tests/package.spec.ts installs it into an empty product, offline, and opens the page.
 - What easily goes wrong? A new kind of file in petal/ is left out until `SHARED` in tools/package.mjs names it; a part that is not exported from petal/ui/index.ts cannot be imported at all; npm's public registry has another package "petal".
