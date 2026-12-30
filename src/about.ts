@@ -49,7 +49,10 @@ export const about: Record<string, About> = {
   error={wrong}
   placeholder="Such as anna@example.org"
   inputMode="email"
-/>`,
+/>
+<Field label="Ticket letters" maxLength={3} value={letters} onChange={setLetters} />
+<span>Nights at the lake</span>
+<Field label="Nights at the lake" labelUnseen value={nights} onChange={setNights} />`,
     details: ["A wrong entry shakes once and says why."],
   },
   "date-field": {

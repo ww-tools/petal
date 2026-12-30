@@ -215,6 +215,25 @@ function NumberKeys() {
   );
 }
 
+function Limit() {
+  const [letters, setLetters] = useState("");
+  return (
+    <div className="narrow">
+      <Field label="Ticket letters" maxLength={3} placeholder="Such as PET" value={letters} onChange={setLetters} />
+    </div>
+  );
+}
+
+function NameBeside() {
+  const [nights, setNights] = useState("2");
+  return (
+    <div className="across">
+      <span>Nights at the lake</span>
+      <Field label="Nights at the lake" labelUnseen inputMode="numeric" value={nights} onChange={setNights} />
+    </div>
+  );
+}
+
 /** A person's document has a font of its own. */
 const theirs = { fontFamily: "Georgia, serif", fontSize: "var(--head)" }; // design: the font of a document, not ours
 
@@ -273,6 +292,12 @@ export function Fields() {
       </State>
       <State name="With an example" note="The example goes once something is typed; the name stays.">
         <Examples />
+      </State>
+      <State name="With a limit" note="It takes three letters and no more.">
+        <Limit />
+      </State>
+      <State name="Name beside the box" note="The words beside it name it, so only screen readers get its own name.">
+        <NameBeside />
       </State>
       <State name="Number keyboard" note="On a phone, the keys are numbers.">
         <NumberKeys />

@@ -200,6 +200,15 @@ function plainElements(code, report) {
     const name = /^<([a-z0-9]+)/.exec(code.slice(tag.at))?.[1];
     const role = value(tag, "role");
     const say = (what, part) => report(tag.at, what, part);
+    // Names Field's prop for what the box has of its own, so that nobody keeps it for that.
+    const field = (limits, ...first) => {
+      const props = [
+        ...first,
+        limits && has(tag, /^max[Ll]ength$/) && "maxLength",
+        has(tag, /^aria-label$/) && "labelUnseen",
+      ].filter(Boolean);
+      return props.length ? `Field with ${props.join(" and ")}` : "Field";
+    };
     // What Petal's Button cannot do has no part: opening a popup, following the pointer. Of the keys it passes on
     // onKeyDown only.
     const beyondButton = () =>
@@ -216,14 +225,15 @@ function plainElements(code, report) {
     } else if (name === "select") {
       if (!has(tag, /^(multiple|ref)$/)) say("a plain <select>", "Select");
     } else if (name === "textarea") {
-      if (!has(tag, /^(readonly|readOnly)$/)) say("a plain <textarea>", "Field with long");
+      if (!has(tag, /^(readonly|readOnly)$/)) say("a plain <textarea>", field(true, "long"));
     } else if (name === "input") {
       const type = tag.attributes.type ? value(tag, "type") : "text";
       if (has(tag, /^(readonly|readOnly|list|multiple)$/)) continue;
       // Check gives no ref; Field and Button do.
       if (type === "checkbox") {
         if (!has(tag, /^ref$/)) say("a plain tick box", "Check");
-      } else if (/^(text|number|date|email|password|search)$/.test(type)) say(`a plain ${type} <input>`, "Field");
+      } else if (/^(text|number|date|email|password|search)$/.test(type))
+        say(`a plain ${type} <input>`, field(!/^(number|date)$/.test(type)));
       else if (type === "button") say("a plain <input> button", "Button");
       // Its value is only its words, unless a name sends it along.
       else if (type === "submit" && !beyondButton() && !has(tag, /^name$/) && !has(tag, OWN_SENDING))
