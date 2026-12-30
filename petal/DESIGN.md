@@ -18,6 +18,15 @@ npm install
 
 It names the newer file in package.json and removes the older petal-<version>.tgz files from the product root; running it again changes nothing. Commit the new file, the removal, package.json and package-lock.json together.
 
+A product may name the https address of a release's .tgz instead, such as `https://github.com/<owner>/<repo>/releases/download/<tag>/petal-<version>.tgz`. npm then has to reach that address to install. To move to it or update it:
+
+```sh
+npm exec petal-move -- <address>
+npm install
+```
+
+The address is written as given and not opened. Packed files in the product root stay and are listed; remove them once `npm install` has worked.
+
 It needs react and react-dom of its own, no font package. Import `petal/base.css` once, parts from `petal` (`import { Button } from "petal"`; `petal/tokens.css` is the colors and measures alone), have `<Toasts />` (and, for charts, `<Tips />`) once at the root, and call `followLight()` and `applyLook()` once at the start. So that a page never opens by day or in the usual look and then turns, its `<head>` has this:
 
 ```html
@@ -58,7 +67,7 @@ npm exec --package=./petal-<version>.tgz -- petal-move petal-<version>.tgz
 npm install
 ```
 
-It takes out vendor/petal, puts petal in package.json, and changes imports, CSS imports, paths, the checks in mandalia.json and scripts in package.json. It lists what it could not change; running it again changes nothing. A version alone (`petal-move 1.2.3`) means the file petal-1.2.3.tgz in the product root; when that is not there, nothing is changed.
+It takes out vendor/petal, puts petal in package.json, and changes imports, CSS imports, paths, the checks in mandalia.json and scripts in package.json. It lists what it could not change; running it again changes nothing. `petal-move` also takes an https address: `npm exec --package=<address> -- petal-move <address>`. A version alone (`petal-move 1.2.3`) means the file petal-1.2.3.tgz in the product root; when that is not there, nothing is changed.
 
 A product that has not moved keeps its copy in vendor/petal, changes nothing in it, and imports by path (`"../vendor/petal/ui"`).
 
