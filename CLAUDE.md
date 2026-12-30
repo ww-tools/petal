@@ -46,6 +46,9 @@ Notes, not orders that outrank a brief.
 - A button's underline crosses its inner boxes only while the button is a flex or grid box, and the button's computed
   style says underline either way. Test the inner span, or the pixels with `display: block`.
 
+### Dragging
+- A finger's scroll is stopped only by a `touchmove` listener that is not passive and was on the element before the touch: React's `onTouchMove` cannot, and `touch-action` is read when the finger lands. Try by real touches (CDP `Input.dispatchTouchEvent`); Playwright's mouse shows none of it.
+
 ### Catalogue
 - A part's page with `.chore-board` in it is laid out as a board, over the whole width: give another demo's cards a
   class of their own.

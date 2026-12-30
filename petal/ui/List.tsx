@@ -1,4 +1,5 @@
 import { type FocusEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { GripMark } from "./Handle";
 import { Hold } from "./Hold";
 import { Menu } from "./Menu";
 import { move, still } from "./motion";
@@ -121,11 +122,7 @@ export function List<T>({ label, items, id, name, children, onReorder, actions, 
                       onContextMenu={(e) => e.preventDefault()}
                       {...grip(row.id)}
                     >
-                      <svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true">
-                        {[2, 8, 14].map((y) => (
-                          <path key={y} d={`M0 ${y - 1.5}h3v3H0zM7 ${y - 1.5}h3v3H7z`} />
-                        ))}
-                      </svg>
+                      <GripMark />
                     </button>
                   )}
                   <div className="row-body">{children(row.item)}</div>

@@ -21,7 +21,14 @@ function scroller(from: Element): Element {
   return document.documentElement;
 }
 
-/** Dragging rows of a list into another order, by the grip: with a pointer, or with Space and the arrows. */
+/** How long a finger rests on a handle before it drags; moving further than `SLIP` px sooner is a swipe. */
+const HOLD = 400;
+const SLIP = 8;
+
+/**
+ * The order of a list's rows, changed by a Handle or by List's grip. Put `list` on the ul or ol, `row(id)` on each of
+ * its li, in the order of `items`, and `said` in a live region. Give the new order back as `items` at once.
+ */
 export function useReorder<T>(
   items: readonly T[],
   id: (item: T) => string,
@@ -36,20 +43,25 @@ export function useReorder<T>(
   const stop = useRef<() => void>(undefined);
   const all = items.map(id).join("\n");
   const held = shown?.all === all ? shown : undefined;
+  // A drag outlives the render it began in, and what has arrived since must not be undone by the drop.
+  const latest = useRef({ items, onReorder, all });
+  latest.current = { items, onReorder, all };
+  const dragged = useRef(false);
 
   const hold = (next: Held | undefined): void => {
     now.current = next;
     setShown(next);
   };
   const row = (key: string) => list.current?.querySelector<HTMLElement>(`:scope > [data-id="${CSS.escape(key)}"]`);
-  const where = (at: number): string => `place ${at + 1} of ${items.length}`;
+  const where = (at: number): string => `place ${at + 1} of ${latest.current.items.length}`;
   const called = (from: number): string => {
-    const item = items[from];
+    const item = latest.current.items[from];
     return item === undefined ? "" : name(item);
   };
 
   const pick = (key: string, keys: boolean): void => {
     const rows = [...(list.current?.querySelectorAll<HTMLElement>(":scope > li:not([data-gone])") ?? [])];
+    const { items, all } = latest.current;
     const from = items.findIndex((item) => id(item) === key);
     const boxes = rows.map((li) => ({ top: li.offsetTop, height: li.offsetHeight }));
     hold({ id: key, from, to: from, by: 0, keys, boxes, all });
@@ -62,6 +74,7 @@ export function useReorder<T>(
     stop.current?.();
     if (!last) return;
     hold(undefined);
+    const { items, onReorder, all } = latest.current;
     if (last.all !== all) return;
     const to = keep ? last.to : last.from;
     setSaid(
@@ -83,17 +96,28 @@ export function useReorder<T>(
     const by = last.top - li.getBoundingClientRect().top;
     if (by) void move(li, [{ transform: `translateY(${by}px)` }, { transform: "none" }], 150);
   });
+  // A row that came or went has moved the places: the one held is let go.
+  useLayoutEffect(() => {
+    if (!now.current || now.current.all === all) return;
+    stop.current?.();
+    hold(undefined);
+  });
   useLayoutEffect(() => () => stop.current?.(), []);
 
   const onPointerDown =
-    (key: string) =>
+    (key: string, onHold?: () => void) =>
     (event: PointerEvent<HTMLElement>): void => {
-      if (event.button !== 0 || now.current) return;
+      if (event.button !== 0 || now.current || stop.current) return;
+      dragged.current = false;
       const grip = event.currentTarget;
       grip.setPointerCapture(event.pointerId);
       grip.focus({ preventScroll: true });
       const around = scroller(grip);
+      const startX = event.clientX;
       const startY = event.clientY;
+      // A finger or a pen on a Handle may be there to scroll: it has to rest first.
+      const rests = onHold !== undefined && event.pointerType !== "mouse";
+      let waiting: number | undefined;
       const startScroll = around.scrollTop;
       let y = startY;
       let frame = 0;
@@ -121,14 +145,25 @@ export function useReorder<T>(
         follow();
         frame = requestAnimationFrame(roll);
       };
+      const begin = (): void => {
+        if (!grip.isConnected) {
+          stop.current?.();
+          return;
+        }
+        started = true;
+        dragged.current = true;
+        onHold?.();
+        pick(key, false);
+        frame = requestAnimationFrame(roll);
+      };
       const onMove = (e: globalThis.PointerEvent): void => {
         y = e.clientY;
-        if (!started && Math.abs(y - startY) < 4) return;
-        if (!started) {
-          started = true;
-          pick(key, false);
-          frame = requestAnimationFrame(roll);
+        if (!started && rests) {
+          if (Math.hypot(e.clientX - startX, y - startY) > SLIP) stop.current?.();
+          return;
         }
+        if (!started && Math.abs(y - startY) < 4) return;
+        if (!started) begin();
         follow();
       };
       const onUp = (): void => (started ? drop(true) : stop.current?.());
@@ -140,6 +175,7 @@ export function useReorder<T>(
       };
       stop.current = () => {
         stop.current = undefined;
+        clearTimeout(waiting);
         cancelAnimationFrame(frame);
         grip.removeEventListener("pointermove", onMove);
         grip.removeEventListener("pointerup", onUp);
@@ -150,6 +186,7 @@ export function useReorder<T>(
       grip.addEventListener("pointerup", onUp);
       grip.addEventListener("pointercancel", onCancel);
       addEventListener("keydown", onEscape, true);
+      if (rests) waiting = window.setTimeout(begin, HOLD);
     };
 
   /** Everything the grip of one row needs. */
@@ -187,6 +224,29 @@ export function useReorder<T>(
     },
   });
 
+  /** To another place without dragging, from a Handle's menu. */
+  const send = (key: string, to: number): void => {
+    const from = items.findIndex((item) => id(item) === key);
+    const top = row(key)?.getBoundingClientRect().top;
+    if (top !== undefined) landed.current = { id: key, top, refocus: true };
+    onReorder?.(moved(items, from, to));
+    setSaid(`Moved ${called(from)} to ${where(to)}.`);
+  };
+
+  /** Everything a Handle needs; `onHold` is called when a drag begins. */
+  const handle = (key: string, onHold: () => void) => ({
+    name: called(items.findIndex((item) => id(item) === key)),
+    at: items.findIndex((item) => id(item) === key),
+    last: items.length - 1,
+    send: (to: number): void => send(key, to),
+    onPointerDown: onPointerDown(key, onHold),
+    // The click that may end a drag opens no menu. The keyboard's has no pointer behind it.
+    onClick: (event: { detail: number; preventDefault: () => void }): void => {
+      if (dragged.current && event.detail !== 0) event.preventDefault();
+    },
+    dragging: (): boolean => now.current !== undefined,
+  });
+
   /** One place up or down without dragging, for whoever cannot drag. */
   const nudge = (key: string, step: -1 | 1): void => {
     const from = items.findIndex((item) => id(item) === key);
@@ -209,5 +269,16 @@ export function useReorder<T>(
     return shift(held.boxes, held.from, held.to, at);
   };
 
-  return { list, grip, nudge, offset, held, said };
+  /** Everything the li of one row needs, where the list is not List's own. */
+  const rowProps = (key: string) => {
+    const lifted = held?.id === key;
+    const by = offset(key);
+    return {
+      "data-id": key,
+      className: lifted ? "lifted" : undefined,
+      style: { transform: lifted ? `translateY(${by}px) scale(1.02)` : by ? `translateY(${by}px)` : undefined },
+    };
+  };
+
+  return { list, row: rowProps, handle, grip, nudge, offset, held, said };
 }

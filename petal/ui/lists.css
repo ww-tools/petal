@@ -129,6 +129,10 @@
   user-select: none;
   -webkit-touch-callout: none;
 }
+/* A Handle's row is scrolled by a swipe that starts on it: it drags only after a finger has rested. */
+.grip.handle {
+  touch-action: manipulation;
+}
 .lifted .grip {
   cursor: grabbing;
 }

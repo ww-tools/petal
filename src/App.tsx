@@ -22,7 +22,7 @@ import { about } from "./about";
 import { type Entry, entries, groups } from "./catalogue";
 import { Buttons, Checks, Confirms, DateFields, Fields, Holds, Selects } from "./demos/fields";
 import { ChoiceSets, EditableTexts, Forms, Helps, Labels, RadioSets } from "./demos/forms";
-import { AvatarSets, Bands, Carousels, Lists, Openings, TabSets } from "./demos/lists";
+import { AvatarSets, Bands, Carousels, Handles, Lists, Openings, TabSets } from "./demos/lists";
 import { Looks } from "./demos/look";
 import { Dialogs, Menus, Tooltips } from "./demos/menus";
 import { Empties, Messages, Skeletons, Warnings } from "./demos/messages";
@@ -58,6 +58,7 @@ const demos: Record<string, ComponentType> = {
   tooltip: Tooltips,
   dialog: Dialogs,
   list: Lists,
+  handle: Handles,
   table: Tables,
   band: Bands,
   tabs: TabSets,

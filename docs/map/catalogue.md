@@ -1,3 +1,9 @@
+## Move a row with its handle
+- What is there? On Handle: "Working" (four chores), "Other places" (the menu also has "Move to Later") and "Long words". Each row's grip opens a menu of places and can be dragged.
+- How does the person get to it? "Handle" in the list of parts, under "Lists".
+- How to try it with Playwright? Open `/parts/handle`, press "Move Buy stamps", then "Move to the top": it is first. Drag a grip with the mouse. For a finger, `hasTouch` and CDP `Input.dispatchTouchEvent`: hold 600 ms, then move. See tests/handle.spec.ts.
+- What easily goes wrong? A swipe on a grip that does not scroll, or a held one that scrolls too; the menu opening after a drag; the focus lost after a move; a drop putting back what arrived during the drag; Escape while dragging; the order is not kept over a reload (the demo saves nothing).
+
 ## Look at a shared part
 - What is there? "/" shows every part small and working, by group. Each part has a page with its states side by side and, from 1100 px up, a column beside them: what it is for, the list of states, code to copy and the touches it brings (below that width these stand above and below the states).
 - How does the person get to it? A name on "/" or in the list beside every page (under 700 px: "All parts" in the top bar).

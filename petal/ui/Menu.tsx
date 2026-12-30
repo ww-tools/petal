@@ -1,7 +1,9 @@
 import {
+  type ComponentProps,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
+  type ReactNode,
   type ToggleEvent,
   useEffect,
   useId,
@@ -17,20 +19,38 @@ export type MenuItem =
   | { name: string; act: () => void; forever?: boolean; disabled?: boolean; items?: never }
   | { name: string; items: readonly MenuItem[]; disabled?: boolean; act?: never };
 
+interface Props {
+  /** What the button shows: a few words, or a picture marked `aria-hidden`. */
+  name: ReactNode;
+  /** The name of the button and its menu for screen readers. */
+  label: string;
+  items: readonly MenuItem[];
+  /** Added to the button's classes, to place or shape it. */
+  className?: string;
+  /** Passed on to the button, such as `ref` or pointer handlers. */
+  button?: Omit<ComponentProps<"button">, "type" | "className" | "popoverTarget" | "aria-label" | "children">;
+}
+
 /** A button that opens a short list of things to do. Works by pointer, by touch and by keyboard. */
-export function Menu({ name, label, items }: { name: string; label: string; items: readonly MenuItem[] }) {
+export function Menu({ name, label, items, className, button }: Props) {
   const id = useId();
-  const button = useRef<HTMLButtonElement>(null);
 
   const opened = (list: HTMLElement): void => {
-    if (button.current === null) return;
-    place(button.current, list);
+    const opener = document.querySelector(`[popovertarget="${CSS.escape(id)}"]`);
+    if (opener === null) return;
+    place(opener, list);
     first(list)?.focus();
   };
 
   return (
     <>
-      <button ref={button} type="button" className="button bare" popoverTarget={id} aria-label={label}>
+      <button
+        {...button}
+        type="button"
+        className={className ? `button bare ${className}` : "button bare"}
+        popoverTarget={id}
+        aria-label={label}
+      >
         {name}
       </button>
       <List
