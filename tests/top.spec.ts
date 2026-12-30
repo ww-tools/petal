@@ -670,3 +670,77 @@ test("the button stays above a footer that sticks to the bottom", async ({ page 
       .toBeLessThanOrEqual(700 - 40 - 16 - 44);
   }
 });
+
+test("in a wide window, too, the strip keeps a place among rows that are links", async ({ page }) => {
+  for (const [width, height] of [
+    [800, 600],
+    [1440, 1080],
+    [1920, 1080],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/parts/back-to-top");
+    // As wide as the window, so that only the strip can leave a place, and longer, to scroll well past one window.
+    await page.locator(".to-top-strip").evaluate((e: HTMLElement) => {
+      e.style.marginLeft = `${-e.getBoundingClientRect().left}px`;
+      e.style.width = `${document.documentElement.clientWidth}px`;
+      const list = e.querySelector("ul");
+      for (const row of [...(list?.children ?? [])]) list?.append(row.cloneNode(true), row.cloneNode(true));
+    });
+    const rows = page.locator(".link-row");
+    await rows.nth(80).evaluate((e) => e.scrollIntoView({ block: "end" }));
+    await drawn(page);
+    await expect(toTop(page), `at ${width}`).toBeVisible();
+    expect(await takesItsOwn(toTop(page)), `at ${width}`).toBe(true);
+    const at = await box(toTop(page));
+    expect(width - at.x - at.width, `at ${width}`).toBeLessThan(40);
+    const row = await box(rows.nth(80));
+    expect(at.x, `at ${width}`).toBeGreaterThanOrEqual(row.x + row.width - 60);
+  }
+});
+
+test("in a box full of buttons the button takes a place over the names at the left", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/parts/back-to-top");
+  const band = page.getByRole("region", { name: "The days of June" });
+  // Made up: 80 names, each with 40 buttons, wider and much higher than the box.
+  await band.evaluate((e) => {
+    const grid = document.createElement("div");
+    grid.style.cssText = "display: grid; grid-template-columns: 10rem repeat(40, 48px); grid-auto-rows: 24px";
+    for (let row = 0; row < 80; row++) {
+      const name = grid.appendChild(document.createElement("span"));
+      name.textContent = `Name ${row + 1}`;
+      name.style.cssText = "position: sticky; left: 0; background: var(--field)";
+      for (let n = 0; n < 40; n++) grid.appendChild(document.createElement("button")).textContent = `${n + 1}`;
+    }
+    // As wide as the window, far more than the search from the right gets across.
+    e.style.marginLeft = `${-e.getBoundingClientRect().left}px`;
+    e.style.width = `${document.documentElement.clientWidth}px`;
+    e.style.overflow = "auto";
+    e.style.padding = "0";
+    e.prepend(grid);
+    e.scrollIntoView({ block: "center" });
+  });
+  const button = band.getByRole("button", { name: "Back to top" });
+  for (const [left, top] of [
+    [0, 700],
+    [900, 900],
+  ] as const) {
+    await band.evaluate((e, to) => e.scrollTo(to[0], to[1]), [left, top] as const);
+    await drawn(page);
+    await expect(button, `at ${left}`).toBeVisible();
+    expect((await box(button)).x - (await box(band)).x, `at ${left}`).toBeLessThan(40);
+    // Buttons scrolled under the names are out of sight: ask what shows at its corners and middle.
+    const under = await button.evaluate((self) => {
+      const r = self.getBoundingClientRect();
+      return [1, r.width / 2, r.width - 1].flatMap((dx) =>
+        [1, r.height / 2, r.height - 1].flatMap((dy) => {
+          const found = document.elementsFromPoint(r.x + dx, r.y + dy).find((hit) => !self.contains(hit));
+          return found?.tagName === "BUTTON" ? [found.textContent] : [];
+        }),
+      );
+    });
+    expect(under, `at ${left}`).toEqual([]);
+  }
+  await button.click();
+  await expect.poll(() => band.evaluate((e) => e.scrollTop)).toBe(0);
+});
