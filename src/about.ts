@@ -342,6 +342,17 @@ toast("That was not sent.", "problem");`,
 </Empty>`,
     details: [],
   },
+  warning: {
+    code: `<Warning>
+  Saved, but 2 rows had no date.
+</Warning>
+
+{/* One that appears after an action */}
+{missing > 0 && (
+  <Warning live>{note}</Warning>
+)}`,
+    details: [],
+  },
   skeleton: {
     code: `<Skeleton rows={3} />`,
     details: [digits],

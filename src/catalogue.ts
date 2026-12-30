@@ -112,6 +112,7 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
         parts: ["Empty"],
         use: "Where there is nothing yet, to offer the way to fill it.",
       },
+      { slug: "warning", title: "Warning", parts: ["Warning"], use: "When it worked, but for a detail to know." },
       { slug: "skeleton", title: "Skeleton", parts: ["Skeleton"], use: "While rows are being fetched." },
       {
         slug: "when",

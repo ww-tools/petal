@@ -26,7 +26,7 @@ import { ChoiceSets, EditableTexts, Forms, Helps, Labels, RadioSets } from "./de
 import { AvatarSets, Bands, Carousels, Lists, Openings, TabSets } from "./demos/lists";
 import { Looks } from "./demos/look";
 import { Dialogs, Menus, Tooltips } from "./demos/menus";
-import { Empties, Messages, Skeletons } from "./demos/messages";
+import { Empties, Messages, Skeletons, Warnings } from "./demos/messages";
 import { Counts, IconSwaps, Meters, Reveals, Rollings } from "./demos/numbers";
 import { BackToTops, Entrances, PageHeads, ScrollColumnsDemo, TopBars } from "./demos/page";
 import { previews } from "./demos/previews";
@@ -67,6 +67,7 @@ const demos: Record<string, ComponentType> = {
   avatars: AvatarSets,
   toast: Messages,
   empty: Empties,
+  warning: Warnings,
   skeleton: Skeletons,
   rolling: Rollings,
   count: Counts,

@@ -130,6 +130,12 @@
 - How to try it with Playwright? Open `/parts/confirm`, click "Start game": "Hold to start". Hold the mouse on it for a second: "Game started". See tests/hold.spec.ts.
 - What easily goes wrong? Letting go, sliding off, scrolling or Escape must not act; a screen reader presses twice; the width changing with the words. The button's name changes with what it shows, so find it by its text content, not by its name.
 
+## Read that something worked but for a detail
+- What is there? On Warning, an amber dot and amber words: "Working", "After an action" ("Save the list", then the line appears) and "Long words".
+- How does the person get to it? "Warning" in the list of parts, under "Messages".
+- How to try it with Playwright? Open `/parts/warning`, press "Save the list": a status says "Saved, but 1 photo was too large to keep." See tests/warning.spec.ts.
+- What easily goes wrong? The words too light by day in one of the color sets; the dot gone in forced colors; wrapped words under the dot; a warning that arrives with its live region, which a screen reader may not say. Nothing is kept after a reload.
+
 ## Save a date as it changes
 - What is there? On DateField, date boxes with "Saved: …" beside each: "Working", "Empty", "Between two days" (May 2027), "Cannot be saved", "Error", "Disabled" and "Long words". Nothing is kept after a reload.
 - How does the person get to it? "DateField" in the list of parts, under "Buttons and fields".
