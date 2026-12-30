@@ -26,16 +26,17 @@
     <link data-look="round" as="font" type="font/woff2" crossorigin href="/node_modules/petal/fonts/nunito-latin-700-normal.woff2" />
     <script>
       // Before anything is painted, so that it never opens by day and then turns. light.ts follows from here.
-      // The catalogue's switches put their choice in the address.
+      // What the address says (the catalogue's tests and links) goes over what is remembered.
       const chosen = new URLSearchParams(location.search);
-      const computer = matchMedia("(prefers-color-scheme: dark)").matches ? "lamplight" : "day";
-      document.documentElement.dataset.light = chosen.get("light") === "day" ? "day" : chosen.get("light") === "lamplight" ? "lamplight" : computer;
+      document.documentElement.dataset.light = matchMedia("(prefers-color-scheme: dark)").matches ? "lamplight" : "day";
       // The look chosen with setLook (ui/look.ts), so that it never opens in the usual one and then turns.
       try {
         const look = JSON.parse(localStorage.getItem("look"));
         for (const name of ["colors", "type", "size"]) if (look?.[name]) document.documentElement.dataset[name] = look[name];
+        if (look?.light === "day" || look?.light === "lamplight") document.documentElement.dataset.light = look.light;
         if (look?.still === true) document.documentElement.dataset.still = "true";
       } catch {}
+      if (["day", "lamplight"].includes(chosen.get("light"))) document.documentElement.dataset.light = chosen.get("light");
       for (const name of ["colors", "type", "size"])
         if (chosen.get(name)) document.documentElement.dataset[name] = chosen.get(name);
       const type = document.documentElement.dataset.type || "averia";

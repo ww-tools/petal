@@ -48,6 +48,10 @@ Notes, not orders that outrank a brief.
 - Beside the list of states a column can be as narrow as a phone's (380 px at 1440, wide at 1024), and `.across` wraps a
   fieldset or group whole. Try a state at 390 and 1440.
 
+### Light
+- `shine` changes `data-light` a moment later (view transition): a write right after it is undone by it, and a second
+  `shine` back to the light still shown does nothing. main.tsx puts the page right before `followLight` for this.
+
 ### TopBar
 - A second TopBar outside a box that scrolls takes over the page's `--top-bar-height`: give a demo its own box, with `isolation: isolate`, or its bar
   lies over the page's (both have z-index 10).

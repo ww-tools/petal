@@ -469,8 +469,9 @@ toast("That was not sent.", "problem");`,
     code: `applyLook();
 
 const look = useLook();
-setLook({ colors: "sage" });`,
-    details: [],
+setLook({ colors: "sage" });
+setLook({ light: "lamplight" });`,
+    details: ['The light wipes across. "As the computer" follows the computer again.'],
   },
   "page-head": {
     code: `<PageHead title="Expenses">

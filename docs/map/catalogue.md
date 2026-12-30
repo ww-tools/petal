@@ -147,3 +147,9 @@
 - How does the person get to it? "DateField" in the list of parts, under "Buttons and fields".
 - How to try it with Playwright? Open `/parts/date-field`; in "Working", `fill("")` the box "Leaving", `pressSequentially("03")` and click the heading: "Not a whole date. Kept …", and "Saved:" is unchanged. `fill` of a whole date with no key pressed counts as picked and saves at once. See tests/date.spec.ts.
 - What easily goes wrong? Saving while typing (a year passes through 0002 and 0202); the box written over by a new `value` or a failed save while being typed in; half a date left in an empty box; Escape, emptying, leaving by Tab past the calendar button (two presses after the year); a turn to another window.
+
+## Choose the light
+- What is there? Day, Lamplight and "As the computer" (the usual one) as radios on Look; Day and Lamplight also in the top bar (under "Light ▾" below 1100 px). Either is remembered, and another open tab takes it.
+- How does the person get to it? "Look" under Page, or the top bar of any page.
+- How to try it with Playwright? Open `/parts/look`, check the radio "Lamplight"; `html` has `data-light="lamplight"`, also after a reload with `colorScheme: "light"`. "As the computer" follows `page.emulateMedia` again.
+- What easily goes wrong? `?light=` in the address (tests, old links) goes over what is remembered until a light is chosen. The line in the head of index.html and the one in petal/DESIGN.md must both read `look.light`, or the page opens in one light and turns.
