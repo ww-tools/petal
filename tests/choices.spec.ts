@@ -46,6 +46,42 @@ test("answers show name and effect side by side in a wide box and stacked in a n
   expect((await set.boundingBox())?.width).toBeGreaterThan(200);
 });
 
+test("a set in a small box is no wider than the box", async ({ page }) => {
+  for (const [width, size] of [
+    [390, "largest"],
+    [320, "regular"],
+  ] as const) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto(`/parts/choices?size=${size}`);
+    await expect(answers(page)).toBeVisible();
+    // Boxes that do not get narrower than what is in them asks for.
+    for (const around of ["grid", "flex", "fieldset"]) {
+      const measured = await answers(page).evaluate((set, kind) => {
+        const box = set.parentElement as HTMLElement;
+        const outer = document.createElement(kind === "fieldset" ? "fieldset" : "div");
+        const item = document.createElement("div");
+        outer.style.cssText = "margin: 0; padding: 0; border: 0";
+        if (kind !== "fieldset") outer.style.display = kind;
+        item.style.flex = "1";
+        box.append(outer);
+        outer.append(item);
+        item.append(set);
+        const found = {
+          set: set.getBoundingClientRect().width,
+          box: box.getBoundingClientRect().width,
+          page: document.documentElement.scrollWidth,
+        };
+        // Back as it was, for the next kind.
+        box.append(set);
+        outer.remove();
+        return found;
+      }, around);
+      expect(measured.set, `${around} at ${width}`).toBeLessThanOrEqual(measured.box);
+      expect(measured.page, `${around} at ${width}`).toBe(width);
+    }
+  }
+});
+
 test("the recommended answer stands out and stays readable", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const colors of ["pink-and-cream", "gold-and-rose", "strawberries", "sage", "plum", "linen"])
