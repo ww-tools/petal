@@ -49,5 +49,6 @@ export { Tooltip } from "./Tooltip";
 export { TopBar } from "./TopBar";
 export { Trail } from "./Trail";
 export { useSaved } from "./useSaved";
+export { Warning } from "./Warning";
 export { When } from "./When";
 export { Working } from "./Working";

@@ -72,6 +72,7 @@ function App() {
         <ui.Tips />
         <ui.When data="Fetched" rows={1}>{(data) => <p>{data}</p>}</ui.When>
         <ui.Working what="Copying photos" />
+        <ui.Warning>Saved, but 2 rows had no date.</ui.Warning>
         <ui.Band label="Notes"><p>Paid in cash.</p></ui.Band>
         <ui.Button pressed={liked} onPress={() => like(!liked)}>Like</ui.Button>
         <ui.Carousel label="Receipts" items={rows} id={id} name={name}>{(row) => <p>{row.name}</p>}</ui.Carousel>

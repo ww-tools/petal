@@ -97,6 +97,9 @@ a:hover {
 .good {
   color: var(--leaf-text);
 }
+.warn {
+  color: var(--warn-text);
+}
 /* Digits of one width, so that a changing number does not jiggle. Give any other changing number .figures.
    --figures does it; font-variant-numeric is for another font that has such digits, when these are missing. */
 .figures,

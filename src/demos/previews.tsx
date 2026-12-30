@@ -48,6 +48,7 @@ import {
   toast,
   useLook,
   useSaved,
+  Warning,
   When,
   Working,
 } from "petal";
@@ -427,6 +428,10 @@ function Nothing() {
   );
 }
 
+function Partly() {
+  return <Warning>Saved, but 2 rows had no date.</Warning>;
+}
+
 function Rows() {
   return <Skeleton rows={3} height={36} />;
 }
@@ -734,6 +739,7 @@ export const previews: Record<string, ComponentType<PreviewProps>> = {
   avatars: Together,
   toast: Messages,
   empty: Nothing,
+  warning: Partly,
   skeleton: Rows,
   when: Fetched,
   working: Running,

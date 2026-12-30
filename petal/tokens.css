@@ -88,6 +88,8 @@
   --mark-wash-deep: #dc6a8e;
   --mark-leaf: #4d6a3f;
   --mark-gold: #e0b24a;
+  /* Amber words. By day more gold than half is too light to read (at least 4.5:1 on every set's grounds). */
+  --warn-text: color-mix(in oklab, var(--mark-gold) 50%, var(--ink));
   --btn: #f3a3ba;
   --on-btn: #2c0f1a;
   --btn-hover: #f7bfcf;
@@ -114,6 +116,7 @@
   --leaf-text: #a9c594;
   --mark-leaf: #7f9d6b;
   --mark-gold: #e6b54a;
+  --warn-text: color-mix(in oklab, var(--mark-gold) 80%, var(--ink));
   --field: #3a2e2d;
   --mark-wash-light: #cf5f84;
   --mark-wash-deep: #f09ab3;

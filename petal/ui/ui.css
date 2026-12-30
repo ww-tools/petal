@@ -13,3 +13,28 @@
   justify-items: start;
   padding-block: var(--s4);
 }
+
+/* It worked, but for a detail. The dot is in a column of its own, so that wrapped words stay under the first. */
+.warning {
+  display: flex;
+  gap: var(--s2);
+}
+/* As high as one line, with the dot in its middle. */
+.warning-dot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 1lh;
+}
+/* Drawn by its border: forced colors paint no background, and give a border their own color. */
+.warning-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: 4px solid var(--mark-gold);
+  border-radius: 50%;
+}
+.warning-words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

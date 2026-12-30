@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Empty, Skeleton, toast } from "petal";
+import { Button, Empty, Skeleton, toast, Warning } from "petal";
 import { State, slowly } from "./State";
 
 export function Messages() {
@@ -50,6 +50,37 @@ export function Empties() {
         <Empty text="Nothing has been written down for the Donaudampfschifffahrtsgesellschaft since we came back from the lake.">
           <Button onPress={() => toast("Added")}>Write the first thing down</Button>
         </Empty>
+      </State>
+    </>
+  );
+}
+
+export function Warnings() {
+  const [saved, setSaved] = useState(false);
+  return (
+    <>
+      <State name="Working">
+        <Warning>Saved, but 2 rows had no date.</Warning>
+      </State>
+      <State name="After an action" note="A screen reader says it when it appears.">
+        <div className="stack start">
+          <Button
+            onPress={async () => {
+              setSaved(false);
+              await slowly(600);
+              setSaved(true);
+            }}
+          >
+            Save the list
+          </Button>
+          {saved && <Warning live>Saved, but 1 photo was too large to keep.</Warning>}
+        </div>
+      </State>
+      <State name="Long words">
+        <Warning>
+          Sent to everyone, but the address of the Donaudampfschifffahrtsgesellschaftskapitänswitwe came back and has to
+          be looked up.
+        </Warning>
       </State>
     </>
   );
