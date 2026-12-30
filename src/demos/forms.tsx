@@ -205,6 +205,7 @@ export function Helps() {
 
 export function Labels() {
   const [day, setDay] = useState("Today");
+  const [coming, setComing] = useState("Yes");
   return (
     <>
       <State name="Working">
@@ -227,6 +228,23 @@ export function Labels() {
           </Labeled>
         </div>
       </State>
+      <State
+        name="Name beside the control"
+        note="The words beside it name it, so only screen readers get its own name."
+      >
+        <div className="across">
+          <span>Coming along?</span>
+          <Labeled name="Coming along?" labelUnseen set>
+            <div className="across">
+              {["Yes", "No"].map((one) => (
+                <Button key={one} pressed={coming === one} onPress={() => setComing(one)}>
+                  {one}
+                </Button>
+              ))}
+            </div>
+          </Labeled>
+        </div>
+      </State>
       <State name="Disabled">
         <div className="narrow">
           <Labeled name="Group">
@@ -246,6 +264,8 @@ export function Labels() {
 }
 
 const splits = { even: "Evenly", shares: "By shares", exact: "Exact amounts" };
+// Short enough to stand on one line with the words beside them in the narrowest column.
+const paid = { cash: "Cash", card: "Card" };
 const reminded = {
   all: "Everyone who has not yet paid their share, once a week, until the whole bill is settled",
   none: "Donaudampfschifffahrtsgesellschaftskapitänswitwen",
@@ -255,6 +275,7 @@ const marks = { even: "1 : 1 : 1", shares: "2 : 1 : 1", exact: "12 + 8 + 4" };
 export function RadioSets() {
   const [split, setSplit] = useState<keyof typeof splits>("even");
   const [drawn, setDrawn] = useState<keyof typeof splits>("shares");
+  const [beside, setBeside] = useState<keyof typeof paid>("cash");
   return (
     <>
       <State name="Working">
@@ -268,6 +289,15 @@ export function RadioSets() {
           onChoose={setDrawn}
           draw={(value) => <span className="figures">{marks[value]}</span>}
         />
+      </State>
+      <State
+        name="Name beside the choices"
+        note="The words beside them name them, so only screen readers get the group's own name."
+      >
+        <div className="across">
+          <span>Paid in</span>
+          <Radios label="Paid in" labelUnseen words={paid} value={beside} onChoose={setBeside} />
+        </div>
       </State>
       <State name="Disabled">
         <Radios label="Split, already settled" words={splits} value="even" onChoose={() => {}} disabled />

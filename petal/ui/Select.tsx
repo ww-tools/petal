@@ -3,6 +3,8 @@ import "./waiting.css";
 
 interface Shared {
   label: string;
+  /** The name is for screen readers only: just where the same words are visible beside the box. */
+  labelUnseen?: boolean;
   /** No border until it is pointed at or focused. */
   quiet?: boolean;
   disabled?: boolean;
@@ -41,6 +43,7 @@ export function Select<K extends string>(props: WordsOrNone<K>): React.JSX.Eleme
 export function Select(props: Items): React.JSX.Element;
 export function Select({
   label,
+  labelUnseen,
   quiet,
   disabled,
   words,
@@ -53,7 +56,7 @@ export function Select({
   const options = items ?? Object.entries(words).map(([key, name]) => ({ id: key, name }));
   return (
     <div className="labeled">
-      <label className="small soft" htmlFor={id}>
+      <label className={labelUnseen ? "unseen" : "small soft"} htmlFor={id}>
         {label}
       </label>
       <span className="select-box">

@@ -394,6 +394,7 @@ const people = [
 ];
 
 export function Selects() {
+  const [beside, setBeside] = useState<keyof typeof rounds>("week");
   const [payer, setPayer] = useState("");
   const [often, setOften] = useState<keyof typeof rounds>("week");
   const [round, setRound] = useState<keyof typeof rounds>("month");
@@ -418,6 +419,12 @@ export function Selects() {
       <State name="Quiet" note="No border until it is pointed at or focused.">
         <div className="narrow">
           <Select label="Reminder" words={rounds} value={often} onChoose={setOften} quiet />
+        </div>
+      </State>
+      <State name="Name beside the box" note="The words beside it name it, so only screen readers get its own name.">
+        <div className="across">
+          <span>Rent is added</span>
+          <Select label="Rent is added" labelUnseen words={rounds} value={beside} onChoose={setBeside} />
         </div>
       </State>
       <State name="Disabled" note="The second one is quiet.">
