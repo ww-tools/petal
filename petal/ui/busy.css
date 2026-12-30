@@ -8,6 +8,8 @@
   justify-content: center;
   gap: var(--s2);
   min-width: 0;
+  /* A button that is no flex or grid box, as one a product shows as a block, draws no line through this one. */
+  text-decoration: inherit;
 }
 /* Unseen, but still there: they keep the size and name the button. */
 .busy-words[data-late] {

@@ -356,3 +356,71 @@ test("a dialog gives the first focus to the control it is told", async ({ page }
     await expect(opener).toBeFocused();
   }
 });
+
+/** How many pixels of pure red show: the color the test below gives a line, which nothing else has. */
+async function red(part: Locator) {
+  const png = (await part.screenshot()).toString("base64");
+  return part.page().evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = new OffscreenCanvas(image.width, image.height).getContext("2d");
+    if (!canvas) throw new Error("no canvas");
+    canvas.drawImage(image, 0, 0);
+    const pixels = canvas.getImageData(0, 0, image.width, image.height).data;
+    let count = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      const [r = 0, g = 0, b = 0] = pixels.subarray(i, i + 3);
+      if (r > 200 && g < 60 && b < 60) count++;
+    }
+    return count;
+  }, png);
+}
+
+test("a button shows an underline given through its class", async ({ page }) => {
+  await page.goto("/parts/button");
+  const line = (words: Locator) => words.evaluate((element) => getComputedStyle(element).textDecorationLine);
+  const own = page.getByRole("button", { name: "Read the house rules" });
+  const plain = page.getByRole("button", { name: "Copy link" });
+  expect(await line(own.locator(".busy-words"))).toBe("underline");
+  expect(await line(plain.locator(".busy-words"))).toBe("none");
+
+  // What is really drawn. A button shown as a block is the one whose line its inner box would stop.
+  const style = () =>
+    page.addStyleTag({
+      content: ".lined { display: block; text-decoration: underline 3px rgb(255, 0, 0); text-underline-offset: 4px }",
+    });
+  await style();
+  const add = (button: Locator) => button.evaluate((element) => element.classList.add("lined"));
+  expect(await red(plain)).toBe(0);
+  await add(plain);
+  expect(await red(plain)).toBeGreaterThan(20);
+
+  const pictured = page.getByRole("button", { name: "Sign as Anna Berg" });
+  await add(pictured);
+  expect(await line(pictured.locator(".button-words"))).toBe("underline");
+  expect(await red(pictured.locator(".button-words"))).toBeGreaterThan(20);
+  expect(await red(pictured.locator(".button-picture"))).toBe(0);
+
+  // Late, the words are unseen and so is their line.
+  const slow = page.getByRole("button", { name: "Save slowly" });
+  await add(slow);
+  expect(await red(slow)).toBeGreaterThan(20);
+  await slow.click();
+  await expect(slow).toContainText("1 s");
+  expect(await red(slow)).toBe(0);
+
+  await page.goto("/parts/confirm");
+  await style();
+  const hold = page.locator("button.hold:enabled").first();
+  await add(hold);
+  expect(await line(hold.locator(".hold-words"))).toBe("underline");
+  expect(await red(hold)).toBeGreaterThan(20);
+
+  await page.goto("/parts/choices");
+  await style();
+  const choice = page.locator("button.choice:not([aria-disabled])").first();
+  await add(choice);
+  expect(await line(choice.locator(".choice-words"))).toBe("underline");
+  expect(await red(choice)).toBeGreaterThan(20);
+});

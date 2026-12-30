@@ -39,6 +39,7 @@
 }
 .choice-words {
   display: grid;
+  text-decoration: inherit;
   grid-template-columns: minmax(0, 1fr);
   flex: 1;
 }

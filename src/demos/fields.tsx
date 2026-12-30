@@ -176,6 +176,11 @@ export function Buttons() {
           Add the electricity, water and heating bill for the whole of last winter
         </Button>
       </State>
+      <State name="Underlined" note="A class of the product's own sets the line, and it shows under the words.">
+        <Button kind="bare" className="underlined" onPress={() => toast("The house rules are open")}>
+          Read the house rules
+        </Button>
+      </State>
     </>
   );
 }

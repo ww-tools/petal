@@ -171,3 +171,9 @@
 - How does the person get to it? The same addresses on a phone.
 - How to try it with Playwright? A context with `viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true`; a narrow window alone keeps the mouse. Open `/parts/contents`: each link in the navigation is 44 px high. petal/design/screens.ts holds every listed address to it.
 - What easily goes wrong? Something that only hover shows (Avatars, Toasts, Tooltip and submenus answer a tap or a long press); a fixed height of 36 px in place of `--row`; a new field class with small text; a bar higher than 221 px.
+
+## Give a button an underline of one's own
+- What is there? On Button, the last state "Underlined": "Read the house rules", a bare button with a line under its words from a class of the catalogue's own.
+- How does the person get to it? "Button" in the list, then "Underlined" in "States".
+- How to try it with Playwright? Open `/parts/button`: the line shows under "Read the house rules"; a press says "The house rules are open". See tests/parts.spec.ts.
+- What easily goes wrong? No line on a button that a product shows as a block; a line under a picture, or under the unseen words of a busy button.
