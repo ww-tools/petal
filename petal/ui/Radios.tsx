@@ -3,6 +3,8 @@ import "./forms.css";
 
 interface Props<K extends string> {
   label: string;
+  /** The name is for screen readers only: just where the same words are visible beside the choices. */
+  labelUnseen?: boolean;
   /** Each value with the words for it. */
   words: Record<K, string>;
   value: K;
@@ -13,11 +15,11 @@ interface Props<K extends string> {
 }
 
 /** One of a few values, all of them in sight. */
-export function Radios<K extends string>({ label, words, value, onChoose, draw, disabled }: Props<K>) {
+export function Radios<K extends string>({ label, labelUnseen, words, value, onChoose, draw, disabled }: Props<K>) {
   const name = useId();
   return (
     <fieldset className="radios" disabled={disabled}>
-      <legend className="small soft">{label}</legend>
+      <legend className={labelUnseen ? "unseen" : "small soft"}>{label}</legend>
       <div className="across">
         {(Object.entries(words) as [K, string][]).map(([key, shown]) => (
           <label key={key} className="radio">

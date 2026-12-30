@@ -45,6 +45,9 @@ Notes, not orders that outrank a brief.
 - A part's page with `.chore-board` in it is laid out as a board, over the whole width: give another demo's cards a
   class of their own.
 
+- Beside the list of states a column can be as narrow as a phone's (380 px at 1440, wide at 1024), and `.across` wraps a
+  fieldset or group whole. Try a state at 390 and 1440.
+
 ### TopBar
 - A second TopBar outside a box that scrolls takes over the page's `--top-bar-height`: give a demo its own box, with `isolation: isolate`, or its bar
   lies over the page's (both have z-index 10).
