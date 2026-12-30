@@ -16,11 +16,12 @@ export interface DateBox {
 /** Why what is in the box cannot be saved. */
 export function wrongDate({ box, badInput, min, max }: Pick<DateBox, "box" | "badInput" | "min" | "max">) {
   if (badInput) return "half";
-  if (box === "") return;
+  if (box === "") return undefined;
   // A year being typed reads as 0002, 0020, 0202 on its way to 2027.
   if (!/^[1-9]\d{3}-\d\d-\d\d$/.test(box)) return "half";
   if (min && box < min) return "early";
   if (max && box > max) return "late";
+  return undefined;
 }
 
 export function decideDate(now: DateBox): "save" | "keep" {

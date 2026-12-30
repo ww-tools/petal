@@ -359,6 +359,7 @@ function Reply() {
     setFiles([]);
     setBusy(false);
     toast("Reply sent");
+    return undefined;
   };
   return (
     <Form send="Send reply" kind="second" onSend={send}>
