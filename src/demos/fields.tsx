@@ -479,7 +479,7 @@ const rounds = { week: "Every week", month: "Every month", year: "Every year" };
 const places = {
   none: "No place",
   house: "The house by the lake",
-  long: "The old bakery at the corner of the market square",
+  long: "When the old bakery at the corner of the market square opens in the morning",
 };
 
 const people = [
@@ -501,7 +501,7 @@ export function Selects() {
           <Select label="Repeats" words={rounds} value={round} onChoose={setRound} />
         </div>
       </State>
-      <State name="Long words" note="The list shows each value in full.">
+      <State name="Long words" note="The box and the list show each value in full.">
         <div className="narrow">
           <Select label="Where it was" words={places} value={place} onChoose={setPlace} />
         </div>

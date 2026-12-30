@@ -131,6 +131,7 @@ textarea {
 @media (pointer: coarse) {
   input,
   select,
+  .select-value,
   textarea {
     font-size: max(16px, 1em); /* design: no smaller, or the phone zooms in */
   }
@@ -218,6 +219,42 @@ textarea.field {
   transform: rotate(45deg);
   pointer-events: none;
 }
+/* The chosen words lie over the select, in the same cell, and make it as high as they need. */
+.select-box:has(> .select-value) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.select-box > .select-value {
+  grid-area: 1 / 1;
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  padding: var(--s2) 26px var(--s2) 12px; /* design: as the select's */
+  border: 1px solid transparent;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.select-value::before {
+  content: attr(data-words);
+}
+.select-box > .select:has(+ .select-value) {
+  grid-area: 1 / 1;
+  align-self: stretch;
+  color: transparent;
+}
+/* Forced colors would paint the select's own words again, under the ones shown. */
+@media (forced-colors: active) {
+  .select-box > .select:has(+ .select-value) {
+    forced-color-adjust: none;
+    border-color: FieldText;
+    background: Field;
+  }
+  .select-box > .select option {
+    background: Field;
+    color: FieldText;
+  }
+}
 .select option {
   background: var(--field);
   color: var(--ink);
@@ -241,7 +278,8 @@ textarea.field {
   opacity: 0.55;
   cursor: default;
 }
-.select-box:has(> .select:disabled)::after {
+.select-box:has(> .select:disabled)::after,
+.select:disabled + .select-value {
   opacity: 0.55;
 }
 

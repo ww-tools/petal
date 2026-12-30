@@ -37,7 +37,7 @@ interface Items extends Shared {
   onChoose: (value: string) => void;
 }
 
-/** One of a set of values, in the browser's own list. */
+/** One of a set of values, in the browser's own list. The chosen one is shown whole, on more lines if need be. */
 export function Select<K extends string>(props: Words<K>): React.JSX.Element;
 export function Select<K extends string>(props: WordsOrNone<K>): React.JSX.Element;
 export function Select(props: Items): React.JSX.Element;
@@ -53,7 +53,10 @@ export function Select({
   onChoose,
 }: Words<string> | WordsOrNone<string> | Items) {
   const id = useId();
-  const options = items ?? Object.entries(words).map(([key, name]) => ({ id: key, name }));
+  const named = items ?? Object.entries(words).map(([key, name]) => ({ id: key, name }));
+  const options = empty === undefined ? named : [{ id: "", name: empty }, ...named];
+  // A value that is none of them shows the first, as the select itself then does.
+  const chosen = options.find((option) => option.id === value) ?? options[0];
   return (
     <div className="labeled">
       <label className={labelUnseen ? "unseen" : "small soft"} htmlFor={id}>
@@ -67,13 +70,15 @@ export function Select({
           disabled={disabled}
           onChange={(e) => onChoose(e.target.value)}
         >
-          {empty !== undefined && <option value="">{empty}</option>}
           {options.map((option) => (
             <option key={option.id} value={option.id}>
               {option.name}
             </option>
           ))}
         </select>
+        {/* The select's own words cannot wrap, so these are shown in their place. Drawn by CSS, they are not a second
+            text to find or to read out. */}
+        <span className="select-value" data-words={chosen?.name} aria-hidden="true" />
       </span>
     </div>
   );

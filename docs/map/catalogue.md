@@ -189,3 +189,9 @@
 - How does the person get to it? "WritingBox" in the list of parts, under "Buttons and fields".
 - How to try it with Playwright? Open `/parts/writing-box`, in "Working" use the `filechooser` of "Add files", or dispatch `drop` and `paste` with a `DataTransfer` made in the page on the box "Reply". See tests/writing-box.spec.ts.
 - What easily goes wrong? A file dropped on the box opening in place of the page (also while disabled); words that are dragged or pasted being taken for files (a copy from a document brings a picture along); the same file not addable again after "Remove"; the focus lost on "Remove"; files are gone after a reload, the words are not.
+
+## Choose from a list
+- What is there? On Select: a plain, a long, an empty, a quiet, a named-beside and a disabled box. A long chosen value wraps and the box grows.
+- How does the person get to it? "Select" in the list of parts, under "Buttons and fields".
+- How to try it with Playwright? Open `/parts/select?size=largest` at 390, choose the long value in "Where it was" (`selectOption("long")`): it is shown on several lines, none cut. See tests/select.spec.ts.
+- What easily goes wrong? The words shown lie over the select, whose own are see-through: a style on `.select` alone (font, padding) moves the two apart; forced colors painting both; an empty value or one that is none of the options; a disabled box whose words do not fade. `getByText` does not find the chosen words: read `data-words`.
