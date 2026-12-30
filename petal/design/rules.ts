@@ -218,11 +218,29 @@ function look(): { problems: string[]; controls: { at: number; what: string }[] 
   for (const e of all(dialog))
     if (e.parentElement?.closest(dialog)) problems.push(`rule dialog-in-dialog: ${what(e)} is inside a dialog`);
 
+  // Playwright is asked for a name once per control, which took half the time of a whole run. So a name that is plain
+  // here is not asked for: an aria-label, words in sight in a control named by its words, or in a field's label.
+  const byWords = /^(button|link|tab|menuitem|menuitemcheckbox|menuitemradio|checkbox|radio|switch|option)$/;
+  const words = (within: Element): boolean =>
+    textNodes(within).some((node) => {
+      const other = node.parentElement?.closest('[aria-hidden="true"], [aria-label], [aria-labelledby]');
+      return !other || !within.contains(other);
+    });
+  const named = (e: HTMLElement): boolean => {
+    const role = e.getAttribute("role");
+    if (e.hasAttribute("aria-labelledby")) return false;
+    if (e.getAttribute("aria-label")?.trim()) return true;
+    if (e instanceof HTMLInputElement || e instanceof HTMLSelectElement || e instanceof HTMLTextAreaElement)
+      return !role && [...(e.labels ?? [])].some(words);
+    return (role ? byWords.test(role) : e.matches("a[href], button")) && words(e);
+  };
+
   return {
     problems,
-    controls: controls.map((e, at) => {
+    controls: controls.flatMap((e, at) => {
+      if (named(e)) return [];
       e.dataset.designControl = String(at);
-      return { at, what: what(e) };
+      return [{ at, what: what(e) }];
     }),
   };
 }
