@@ -82,6 +82,12 @@
 - How to try it with Playwright? Open `/parts/field`, click in "Text in the letter", press End: the line says where the cursor is. Type "abcd" in "Ticket letters": "abc".
 - What easily goes wrong? An example too long for one line is cut at large sizes (keep it short there); a wrong entry must still shake with `ref` given; an unseen name leaving a gap, or its error going unseen with it.
 
+## Read a control's name in the words beside it
+- What is there? "Name beside the box" on Select, "Name beside the choices" on Radios and "Name beside the control" on Labeled (`labelUnseen`): the name is drawn only in the words beside, and screen readers still get it.
+- How does the person get to it? "Select", "Radios" or "Labeled" in the list, then the name in "States".
+- How to try it with Playwright? Open `/parts/radios`, check "Card" in the group "Paid in": it stands on the line of the words. See tests/passed-on.spec.ts.
+- What easily goes wrong? A gap left above the control; the control too wide for the column, so it wraps under the words (the column is narrow at 390 and again at 1440, try both).
+
 ## Choose among tabs
 - What is there? On Tabs: "Working" (the open tab is in the address), "Long words" (the strip scrolls), "A picture above" (a jug over Small, Medium and Large; opens on Medium, not in the address) and "Keeps what was typed" (a field under Bread and under Drinks).
 - How does the person get to it? "Tabs" in the list of parts.

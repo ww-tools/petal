@@ -328,6 +328,28 @@ test("a select and radios keep an unseen name for screen readers", async ({ page
   await unseen("Unseen set", set.getByRole("textbox"));
 });
 
+test("in the catalogue, the words stand beside what they name at every width", async ({ page }) => {
+  for (const [part, state] of [
+    ["select", "Name beside the box"],
+    ["radios", "Name beside the choices"],
+    ["labeled", "Name beside the control"],
+  ]) {
+    await page.goto(`/parts/${part}`);
+    const row = page.getByRole("heading", { name: state, exact: true }).locator("..").locator(".across").first();
+    // The column beside the states takes room from 1100 px up, so a wide window may have a narrow column.
+    for (const width of [320, 390, 768, 1024, 1100, 1440, 2560]) {
+      await page.setViewportSize({ width, height: 900 });
+      const beside = () =>
+        row.evaluate((e) => {
+          const words = (e.firstElementChild as Element).getBoundingClientRect();
+          const control = (e.querySelector("select, .radio, button") as Element).getBoundingClientRect();
+          return control.left >= words.right && control.top < words.bottom && control.bottom > words.top;
+        });
+      await expect.poll(beside, { message: `${part} at ${width}` }).toBe(true);
+    }
+  }
+});
+
 test("on the page of Button, what a button unfolds is out of sight until it is pressed", async ({ page }) => {
   await page.goto("/parts/button");
   for (const [name, words] of [
