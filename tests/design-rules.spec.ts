@@ -52,6 +52,15 @@ test("design rules pass a good example", async ({ page }) => {
   expect(await problems(expect, page, () => page.setContent(html(body)))).toEqual([]);
 });
 
+test("design rules take .unseen words as hidden also where they are tilted", async ({ page }) => {
+  const style = readFileSync("petal/base.css", "utf8").match(/^\.unseen \{[^}]*\}/m)?.[0];
+  const words = '<span class="unseen">Ace of spades, the first card in your hand</span>';
+  // As in a fanned hand of cards: the box of 1 px then measures about 1.07 px on screen.
+  const card = `<button style="position: relative; width: 60px">A ${words}</button>`;
+  const hand = `<style>${style}</style><div style="transform: rotate(4deg); width: 200px">${card}</div>`;
+  expect(await looked(page, hand)).toBe("");
+});
+
 // Low, cut off, pale and wide, as the layers over a page of a PDF can be.
 const layers = `<div style="overflow: auto"><div style="position: relative; width: 3000px">
   <button style="height: 12px; width: 30px; overflow: hidden; white-space: nowrap">Signature here</button>
