@@ -82,21 +82,26 @@ function look(): { problems: string[]; controls: { at: number; what: string }[] 
     return /^rgba\(.*, 0\)$/.test(getComputedStyle(e).color) && shown(next) ? next : undefined;
   };
 
+  /** The boxes with a mark that says what they hold. A mark that says nothing, or takes in the page, is a finding. */
+  const marked = (mark: string, rule: string, unsaid: string, only: string): HTMLElement[] =>
+    all(`[${mark}]`).filter((box) => {
+      const heading = document.querySelector("h1");
+      if (!box.getAttribute(mark)?.trim()) problems.push(`rule ${rule}-reason: ${what(box)} does not say ${unsaid}`);
+      else if (box.matches("html, body, main") || box.contains(heading))
+        problems.push(`rule ${rule}-place: ${what(box)} marks the page, not only ${only}`);
+      else return true;
+      return false;
+    });
   // A box marked as holding a person's own document: its sizes and colors are not the product's to choose.
-  const documents = all("[data-design-document]").filter((box) => {
-    const heading = document.querySelector("h1");
-    if (!box.dataset.designDocument?.trim())
-      problems.push(`rule document-reason: ${what(box)} does not say whose document it holds`);
-    else if (box.matches("html, body, main") || box.contains(heading))
-      problems.push(`rule document-place: ${what(box)} marks the page, not only a person's document`);
-    else return true;
-    return false;
-  });
+  const documents = marked("data-design-document", "document", "whose document it holds", "a person's document");
+  // A frame that is meant to scroll sideways, such as around a wide grid. Only the scrolling of that box is left out.
+  const frames = marked("data-design-sideways", "sideways", "what scrolls in it", "a frame");
   const theirs = (e: Element): boolean => documents.some((box) => box.contains(e));
   // A finger, as on a phone: more is asked of sizes then.
   const touch = matchMedia("(pointer: coarse)").matches;
 
-  // No sideways scrolling, of the page or of a part of it. A row of tabs may scroll, and so may a board of ScrollColumns that asks for it.
+  // No sideways scrolling, of the page or of a part of it. A row of tabs may scroll, and so may a board of ScrollColumns
+  // that asks for it, and a marked frame.
   const root = document.documentElement;
   const widest = Math.max(root.scrollWidth, document.body.scrollWidth);
   if (widest > root.clientWidth)
@@ -109,7 +114,7 @@ function look(): { problems: string[]; controls: { at: number; what: string }[] 
   for (const e of all(
     'body *:not(input, textarea, select, [role="tablist"], nav.tabs:has(> .tab-mark), .columns[data-over])',
   )) {
-    if (theirs(e)) continue;
+    if (theirs(e) || frames.includes(e)) continue;
     if (/auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1 && shown(e))
       problems.push(`rule sideways-scroll: ${what(e)} scrolls sideways`);
   }

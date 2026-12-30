@@ -238,6 +238,12 @@ The browser checks have one exception, for a person's own document shown in the 
 - Left out, for that box and everything in it: control-height, control-width, field-text, bar-height, clipped-text, contrast and sideways scrolling of a part. So a box that scrolls a wide document sideways carries the mark itself, or is inside the box that does.
 - Still judged inside it: accessible-name, dialog-in-dialog and one-main-button. Still judged for the whole page: the page itself does not scroll sideways, and no errors in the console.
 - The product's own controls, such as toolbars and panels, stay outside the box.
+
+A frame that is meant to scroll sideways, such as around a data grid or a table too wide to stack, is marked too, with what scrolls in it: `<div data-design-sideways="the synergy grid" style={{ overflowX: "auto" }}>`.
+
+- The mark goes on the box that scrolls, not on one around it. A box inside it that scrolls sideways needs its own.
+- Only `sideways-scroll` of that box is left out. Everything in it is judged as anywhere else, and the page itself does not scroll sideways: the frame has to fit the window.
+- A mark without words, or on `main`, `body` or a box around the page's `h1`, is a finding and leaves nothing out.
 - A mark without a reason is a finding (`document-reason`), and so is one on `<html>`, `<body>`, `<main>` or a box that holds the page's h1, its first (`document-place`). Such a mark leaves nothing out.
 
 ## Left behind
