@@ -159,7 +159,7 @@ export function BackToTops() {
       </State>
       <State
         name="Rows that are links"
-        note="Each row opens its report wherever it is pressed. In a narrow window a strip at the right is kept for the button."
+        note="Each row opens its report wherever it is pressed. A strip at the right is kept for the button."
       >
         <div className="to-top-strip">
           <ul className="ruled">

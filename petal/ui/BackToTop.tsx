@@ -71,7 +71,7 @@ function footOf(area: DOMRect, size: number, room: Element): number {
   return foot;
 }
 
-/** Where a square of `size` takes no press, nearest the lower right of the area; `now` is kept while it is free. */
+/** Where a square of `size` takes no press, at the lower right of the area if it can; `now` is kept while it is free. */
 function spot(area: DOMRect, size: number, self: Element, room: Element, now: DOMRect | undefined): Point | null {
   const right = area.right - GAP - size;
   const low = footOf(area, size, room) - GAP - size;
@@ -125,6 +125,11 @@ function spot(area: DOMRect, size: number, self: Element, room: Element, now: DO
       open.push(next);
     }
   }
+  // A wide box full of controls uses up those places far from its left edge, where there may be room, as over names.
+  for (let y = low; y >= high; y -= STEP) {
+    const place = { x: area.left + GAP, y };
+    if (!inWay(place)) return place;
+  }
   return null;
 }
 
@@ -163,7 +168,8 @@ export function toStart(box: HTMLElement | null): void {
 /**
  * A button back to the top, at the lower right once more than one window height has gone by. Put it at the end of what
  * scrolls, the page or a box: it keeps room there, so that it never lies over the last row, stands above what sticks
- * at the bottom, and moves aside from controls and other fixed layers, or goes. It puts the keyboard at the top too.
+ * at the bottom, and moves aside from controls and other fixed layers, at last to the left edge, or goes. It puts the
+ * keyboard at the top too.
  * Where rows are links as a whole, give the box around them the class `to-top-strip`, or there is no place for it.
  */
 export function BackToTop() {
