@@ -37,6 +37,9 @@ Notes, not orders that outrank a brief.
   style up to the next quote, in silence. Ask `read` in check.mjs. After changing it, compare it with `parseSync` of
   `rolldown/utils` over src, petal and node_modules; cases made up by hand missed this twice.
 
+- rules.ts runs on well over a thousand pages in one check, which has 15 minutes on a busy computer. A question to
+  Playwright per control took half of it: ask inside the page (`look`), and Playwright only what stays in doubt.
+
 ### Button
 - `.button.main:hover` and `.button.bare:hover` outrank a plain state rule and bring a ground made for other words. Try
   a new state hovered, on every kind, by day and by lamplight.
@@ -47,6 +50,10 @@ Notes, not orders that outrank a brief.
 
 - Beside the list of states a column can be as narrow as a phone's (380 px at 1440, wide at 1024), and `.across` wraps a
   fieldset or group whole. Try a state at 390 and 1440.
+
+### Colors
+- A variable that names a color with var() (--light-rule) is worked out where it is declared: declare it in the color
+  block of tokens.css, or a part with data-colors keeps the page's.
 
 ### Light
 - `shine` changes `data-light` a moment later (view transition): a write right after it is undone by it, and a second

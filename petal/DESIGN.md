@@ -108,7 +108,25 @@ A product that has not moved keeps its copy in vendor/petal, changes nothing in 
 ## Look
 What a person can choose for every page, set on <html> and remembered in this browser (`localStorage`, "look"). `setLook({ type: "clear" })` changes some of it, `useLook()` reads it for a settings screen, `lookChoices` has the values and their words. All of it shows at once (the light with a wipe), except that another font is written on <html> only when its files are there or have failed, after two seconds at the latest, and shows without a reload. So change the font with `setLook`, not by writing `data-type` yourself.
 - `data-light`: `light` is "day", "lamplight" or "computer" (default, "As the computer"). The attribute is only ever day or lamplight: for "computer", what the computer says. A chosen light is taken by other open tabs too. A settings screen offers `lookChoices.light` with `setLook({ light })`.
-- `data-colors`: pink-and-cream (default), gold-and-rose, strawberries, sage, plum, linen.
+- `data-colors`: pink-and-cream (default), gold-and-rose, strawberries, sage, plum, linen. It also works on any element, so that a part of a page has another set, or the usual one back. The part takes the page's light, or shows its own with `data-light="day"` or `"lamplight"` (without `data-colors`, `data-light` does nothing on a part). A part without it takes the page's light, also inside a part that has one. The part has to paint itself: `background: var(--ground); color: var(--ink)`. A row of samples:
+
+```tsx
+<div className="across">
+  {Object.entries(lookChoices.colors).map(([colors, name]) => (
+    <span key={colors} data-colors={colors} className="sample">{name}</span>
+  ))}
+</div>
+```
+
+```css
+.sample {
+  padding: var(--s2) var(--s3);
+  border: var(--light-rule);
+  border-radius: 3px;
+  background: var(--ground);
+  color: var(--ink);
+}
+```
 - `data-type`: averia (default); alegreya (Alegreya, Alegreya Sans); clear (Literata, Atkinson Hyperlegible); round (Fredoka, Nunito); system (Georgia, system-ui). A font is fetched only when words are set in it.
 - `data-size`: small 15 px, regular 16 (default), large 18, largest 20. Give widths that hold words in rem, so that they grow with it.
 - `data-still="true"`: nothing moves, as under prefers-reduced-motion. Script asks `still()`.

@@ -9,6 +9,23 @@ function choose(change: Partial<Look>): void {
   setLook(change);
 }
 
+/** Each set on a part of the page, as it is whatever the page is set to. */
+function Samples({ light, name }: { light: "day" | "lamplight"; name: string }) {
+  return (
+    <div className="stack">
+      <h3 id={`samples-${light}`}>{name}</h3>
+      <ul className="samples" aria-labelledby={`samples-${light}`}>
+        {Object.entries(lookChoices.colors).map(([colors, words]) => (
+          <li key={colors} data-colors={colors} data-light={light} className="sample">
+            <span>{words}</span>
+            <span className="sample-button">Button</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function Looks() {
   const look = useLook();
   return (
@@ -30,6 +47,12 @@ export function Looks() {
       <State name="Numbers that change" note="Their digits have one width in every font.">
         <p className="figures">1111111111</p>
         <p className="figures">0000000000</p>
+      </State>
+      <State name="Color sets" note="Each on a part of the page, whatever the page is set to." wide>
+        <div className="stack">
+          <Samples light="day" name="By day" />
+          <Samples light="lamplight" name="By lamplight" />
+        </div>
       </State>
     </>
   );

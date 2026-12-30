@@ -153,3 +153,9 @@
 - How does the person get to it? "Look" under Page, or the top bar of any page.
 - How to try it with Playwright? Open `/parts/look`, check the radio "Lamplight"; `html` has `data-light="lamplight"`, also after a reload with `colorScheme: "light"`. "As the computer" follows `page.emulateMedia` again.
 - What easily goes wrong? `?light=` in the address (tests, old links) goes over what is remembered until a light is chosen. The line in the head of index.html and the one in petal/DESIGN.md must both read `look.light`, or the page opens in one light and turns.
+
+## See the color sets side by side
+- What is there? On Look, "Color sets": the six sets by day and by lamplight, each sample an element with its own `data-colors` and `data-light`.
+- How does the person get to it? "Look" under Page.
+- How to try it with Playwright? Open `/parts/look`; the lists "By day" and "By lamplight" hold six samples each, and keep their colors after the radio "Plum" or "Lamplight" is checked. See tests/color-parts.spec.ts.
+- What easily goes wrong? A sample taking a value from the page's set; a set's block in tokens.css without its second selector, so that a part with no `data-light` stays usual.
