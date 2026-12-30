@@ -7,8 +7,8 @@
 ## Know where one is, and move on
 - What is there? In the top bar: "Previous: …" and "Next: …", the part's name (the page's title) and group. The list marks the chosen part. The list "States" marks the one on screen; under 1100 px it is a button "States, now …" in the bar.
 - How does the person get to it? Every part's page.
-- How to try it with Playwright? Open `/parts/button`, press "Next: Choices", go back: the title is "Button". Press "Disabled" in "States": it is marked and in sight, also after a reload.
-- What easily goes wrong? Back, forward and reload; a new tab (Ctrl or Cmd); the first and last part have one neighbor only; a part with one state has no list of states.
+- How to try it with Playwright? Open `/parts/button`, press "Next: Choices", go back: the title is "Button". Press "Disabled" in "States": it is marked and in sight, also after a reload. With `page.emulateMedia({ forcedColors: "active" })` the marked entry of both lists is underlined.
+- What easily goes wrong? Back, forward and reload; a new tab (Ctrl or Cmd); the first and last part have one neighbor only; a part with one state has no list of states; forced colors, which drop the grounds that mark the entry.
 
 ## Find a part
 - What is there? The field "Find a part" on top of the list. It looks at names and at what each is for; "/" goes there.

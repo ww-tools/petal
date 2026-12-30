@@ -147,3 +147,39 @@ test("in a narrow window the list closes on a choice, and the name and the state
   await page.getByRole("menuitem", { name: "Lamplight" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-light", "lamplight");
 });
+
+test("in forced colors the current entry of the side list and of the contents is underlined", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/parts/button");
+  const lists = [
+    { name: "Parts", current: "page" },
+    { name: "States", current: "location" },
+  ];
+  const look = () =>
+    Promise.all(
+      lists.map(({ name }) =>
+        page
+          .getByRole("navigation", { name, exact: true })
+          .getByRole("link")
+          .evaluateAll((links) =>
+            links.map((link) => ({
+              current: link.getAttribute("aria-current"),
+              line: getComputedStyle(link).textDecorationLine,
+              width: link.getBoundingClientRect().width,
+            })),
+          ),
+      ),
+    );
+  for (const { name, current } of lists) {
+    const list = page.getByRole("navigation", { name, exact: true });
+    await expect(list.locator(`a[aria-current="${current}"]`)).toHaveCount(1);
+  }
+  const before = await look();
+  await page.emulateMedia({ forcedColors: "active" });
+  const after = await look();
+  for (const [at, links] of after.entries()) {
+    expect(links.length).toBeGreaterThan(1);
+    expect(links.map((link) => link.line)).toEqual(links.map((link) => (link.current ? "underline" : "none")));
+    expect(links.map((link) => link.width)).toEqual(before[at]?.map((link) => link.width));
+  }
+});

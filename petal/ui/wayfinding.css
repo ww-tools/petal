@@ -114,6 +114,13 @@ a.trail-step:hover {
 .contents a[aria-current="location"] {
   background: var(--tab);
 }
+/* Forced colors drop the ground. A line under the words takes no room. */
+@media (forced-colors: active) {
+  .side-rows a[aria-current="page"],
+  .contents a[aria-current="location"] {
+    text-decoration: underline;
+  }
+}
 .contents-short .button {
   min-width: 0;
   font-size: var(--small);
