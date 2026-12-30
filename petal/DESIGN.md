@@ -35,6 +35,7 @@ It needs react and react-dom of its own, no font package. Import `petal/base.css
   try {
     const look = JSON.parse(localStorage.getItem("look"));
     for (const name of ["colors", "type", "size"]) if (look?.[name]) document.documentElement.dataset[name] = look[name];
+    if (look?.light === "day" || look?.light === "lamplight") document.documentElement.dataset.light = look.light;
     if (look?.still === true) document.documentElement.dataset.still = "true";
   } catch {}
   const type = document.documentElement.dataset.type || "averia";
@@ -55,7 +56,7 @@ The looks' fonts are `font-display: optional`: one that is not there at the firs
 | clear | literata, atkinson-hyperlegible |
 | round | fredoka, nunito |
 
-A product with the earlier head (no such links, or plain `rel="preload"` links for Averia) still works; only the early loading of the chosen look is missing.
+A product with an earlier head still works. Without the `look?.light` line, a page whose chosen light is not the computer's opens in the computer's and then turns; without such links (or with plain `rel="preload"` links for Averia), only the early loading of the chosen look is missing.
 
 A unit test that runs in Node (Vitest) and loads parts needs `test: { server: { deps: { inline: ["petal"] } } }` in its settings, since Node cannot read the parts' CSS.
 
@@ -72,7 +73,7 @@ It takes out vendor/petal, puts petal in package.json, and changes imports, CSS 
 A product that has not moved keeps its copy in vendor/petal, changes nothing in it, and imports by path (`"../vendor/petal/ui"`).
 
 ## Tokens (the only values allowed)
-- Color: only the names in tokens.css (--ground, --aside, --field, --ink, --soft, --rule, --rule-2, --btn, --on-btn, --btn-hover, --btn-2, --need, --accent-text, --tab, --tab-hover, --line, --cold, --leaf-text, --warn-text). Default set pink-and-cream; day or lamplight follows the computer (`data-light` on <html>, never a `prefers-color-scheme` rule of your own). No literal colors, gradients, glows or shadows.
+- Color: only the names in tokens.css (--ground, --aside, --field, --ink, --soft, --rule, --rule-2, --btn, --on-btn, --btn-hover, --btn-2, --need, --accent-text, --tab, --tab-hover, --line, --cold, --leaf-text, --warn-text). Default set pink-and-cream; day or lamplight follows the computer unless the person chose one (`data-light` on <html>, never a `prefers-color-scheme` rule of your own). No literal colors, gradients, glows or shadows.
 - Type: Averia Serif Libre for headings, Averia Sans Libre for text, Courier Prime only for code and identifiers, or the fonts the person chose (Look, below): write `var(--serif)` and `var(--sans)`, never a font's name. Sizes: --small, 1rem, --head, --title, and h3 1.0625rem. Weights 400 and 700.
 - Space (4 px base, Fluent and Carbon): --s1 4, --s2 8, --s3 16, --s4 24, --s5 32, and 48 and 64 between page sections. 12 px inside fields.
 - Controls 44 px high (Apple and Fluent touch target); rows 36 px; menu items 40 px.
@@ -105,7 +106,8 @@ A product that has not moved keeps its copy in vendor/petal, changes nothing in 
 - What takes more than a second says for how long it has taken.
 
 ## Look
-What a person can choose for every page, set on <html> and remembered in this browser (`localStorage`, "look"). `setLook({ type: "clear" })` changes some of it, `useLook()` reads it for a settings screen, `lookChoices` has the values and their words. All of it shows at once, except that another font is written on <html> only when its files are there or have failed, after two seconds at the latest, and shows without a reload. So change the font with `setLook`, not by writing `data-type` yourself.
+What a person can choose for every page, set on <html> and remembered in this browser (`localStorage`, "look"). `setLook({ type: "clear" })` changes some of it, `useLook()` reads it for a settings screen, `lookChoices` has the values and their words. All of it shows at once (the light with a wipe), except that another font is written on <html> only when its files are there or have failed, after two seconds at the latest, and shows without a reload. So change the font with `setLook`, not by writing `data-type` yourself.
+- `data-light`: `light` is "day", "lamplight" or "computer" (default, "As the computer"). The attribute is only ever day or lamplight: for "computer", what the computer says. A chosen light is taken by other open tabs too. A settings screen offers `lookChoices.light` with `setLook({ light })`.
 - `data-colors`: pink-and-cream (default), gold-and-rose, strawberries, sage, plum, linen.
 - `data-type`: averia (default); alegreya (Alegreya, Alegreya Sans); clear (Literata, Atkinson Hyperlegible); round (Fredoka, Nunito); system (Georgia, system-ui). A font is fetched only when words are set in it.
 - `data-size`: small 15 px, regular 16 (default), large 18, largest 20. Give widths that hold words in rem, so that they grow with it.
@@ -167,7 +169,8 @@ Use these before writing new ones. They work by pointer, touch and keyboard, and
 - **Avatars**: several people as overlapping circles that fan out on hover, focus or tap and tell their names.
 - **Carousel**: a few things to leaf through, one in front and its neighbours smaller behind. It brings its own bordered surface, so put no card inside.
 - **Band**: a long list that scrolls within its own height. Its end gives a little and springs back, only where the system has no such effect.
-- **light.ts**: `followLight()` (called once at the start) wipes across when the computer changes between day and lamplight; `shine("day" | "lamplight")` does the same for a product's own switch.
+- **light.ts**: `followLight()` (called once at the start) wipes across when the computer changes between day and lamplight, unless day or lamplight was chosen with `setLook` (Look, above); `shine("day" | "lamplight")` wipes to one for this visit only.
+- **look.ts**: `applyLook()` (called once at the start) puts the remembered look, its light too, on the page; `setLook`, `useLook` and `lookChoices` are for a settings screen (Look, above).
 - **move**, **morph** and **still** (motion.ts): the only way to move something from script. `morph` moves the whole page from how it was to how it is.
 
 ## Checked automatically

@@ -11,7 +11,6 @@ import {
   SideList,
   Snippet,
   setLook,
-  shine,
   Tips,
   TopBar,
   Trail,
@@ -85,7 +84,7 @@ const demos: Record<string, ComponentType> = {
   snippet: Snippets,
 };
 
-/** The light and look chosen with the switches, kept in the address so that links and reloading keep them. */
+/** The light and look the address says, carried on by links. */
 function chosen(): string {
   const all = new URLSearchParams(location.search);
   const kept = new URLSearchParams();
@@ -96,9 +95,9 @@ function chosen(): string {
   return kept.size ? `?${kept}` : "";
 }
 
-function keep(name: "light" | "colors", value: string): void {
+function keepColors(value: string): void {
   const url = new URL(location.href);
-  url.searchParams.set(name, value);
+  url.searchParams.set("colors", value);
   history.replaceState(history.state, "", url);
 }
 
@@ -119,13 +118,16 @@ function Switches({ short, onChange }: { short: boolean; onChange: () => void })
   const light = useRoot("light") as Light;
   const colors = (useRoot("colors") ?? "pink-and-cream") as Look["colors"];
   const choose = (next: Light): void => {
-    keep("light", next);
-    shine(next);
+    // Remembered, so the address no longer needs to say it, and must not say otherwise.
+    const url = new URL(location.href);
+    url.searchParams.delete("light");
+    history.replaceState(history.state, "", url);
+    setLook({ light: next });
     onChange();
   };
   const paint = (next: Look["colors"]): void => {
     setLook({ colors: next });
-    keep("colors", next);
+    keepColors(next);
     onChange();
   };
   if (short)

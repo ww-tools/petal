@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { computerLight, type Light, shine } from "./light";
 
 /** The choices for how every page looks. Each is an attribute on <html>: data-colors, data-type, and so on. */
 export const lookChoices = {
@@ -12,12 +13,15 @@ export const lookChoices = {
   },
   type: { averia: "Averia", alegreya: "Alegreya", clear: "Clear", round: "Round", system: "System" },
   size: { small: "Small", regular: "Regular", large: "Large", largest: "Largest" },
+  light: { day: "Day", lamplight: "Lamplight", computer: "As the computer" },
 } as const;
 
 export interface Look {
   colors: keyof typeof lookChoices.colors;
   type: keyof typeof lookChoices.type;
   size: keyof typeof lookChoices.size;
+  /** "computer" is day or lamplight as the computer says. */
+  light: keyof typeof lookChoices.light;
   /** Stops all movement, like prefers-reduced-motion. */
   still: boolean;
 }
@@ -35,7 +39,7 @@ const families: Record<Look["type"], string[]> = {
 const LIMIT = 2000;
 /** The faces loaded for a pick, by address. */
 const loading = new Map<string, Promise<unknown>>();
-const usual: Look = { colors: "pink-and-cream", type: "averia", size: "regular", still: false };
+const usual: Look = { colors: "pink-and-cream", type: "averia", size: "regular", light: "computer", still: false };
 const listeners = new Set<() => void>();
 /** The choices made, and only those: one that was never made is not written on <html>. */
 let chosen: Partial<Look> | undefined;
@@ -135,6 +139,9 @@ function show(next: Partial<Look>, picked?: Look["type"]): void {
   shown = { ...usual, ...next };
   const root = document.documentElement;
   for (const [name, value] of Object.entries(next)) {
+    // data-light is only ever day or lamplight, and is written only when the light is what changes: a switch with
+    // shine holds through other choices.
+    if (name === "light") continue;
     // A font just picked, or still on its way, is written by turnTo.
     if (name === "type" && (picked || coming)) continue;
     if (value === false) delete root.dataset[name];
@@ -146,11 +153,33 @@ function show(next: Partial<Look>, picked?: Look["type"]): void {
 
 /** Puts the remembered look on the page. Call it once at the start; DESIGN.md has the line for the page's head. */
 export function applyLook(): void {
-  show(read());
+  const kept = read();
+  show(kept);
+  if (kept.light) document.documentElement.dataset.light = lightNow();
+  addEventListener("storage", takeLight);
+}
+
+/** The light the page is to be in: the one chosen, else the computer's. For followLight; not handed out by index.ts. */
+export function lightNow(): Light {
+  const { light } = now();
+  return light === "computer" ? computerLight() : light;
+}
+
+/** Takes the light chosen in another tab. The other choices come at the next load. */
+export function takeLight(event: StorageEvent): void {
+  if (event.key !== KEY && event.key !== null) return;
+  const { light } = read();
+  if (light === chosen?.light) return;
+  const next: Partial<Look> = { ...chosen, light };
+  if (!light) delete next.light;
+  chosen = next;
+  shown = { ...usual, ...next };
+  for (const tell of listeners) tell();
+  shine(lightNow());
 }
 
 /**
- * Changes some of the choices and remembers them for the next visit. All show at once; another font as soon as it is
+ * Changes some of the choices and remembers them for the next visit. All show at once, the light with a wipe; another font as soon as it is
  * loaded, so that its words are never drawn in a font of the computer first.
  */
 export function setLook(change: Partial<Look>): void {
@@ -162,6 +191,7 @@ export function setLook(change: Partial<Look>): void {
     // Where nothing can be remembered, the choice still holds for this visit.
   }
   show(next, given.type);
+  if (given.light) shine(lightNow());
 }
 
 const listen = (tell: () => void): (() => void) => {

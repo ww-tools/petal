@@ -163,7 +163,7 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
         slug: "look",
         title: "Look",
         parts: ["applyLook", "setLook", "useLook", "lookChoices"],
-        use: "For the colors, font, text size and movement a person chooses.",
+        use: "For the light, colors, font, text size and movement a person chooses.",
       },
       {
         slug: "page-head",

@@ -15,6 +15,7 @@ export function Looks() {
     <>
       <State name="Working" note="Each choice shows at once on every page, and is kept for the next visit.">
         <div className="stack">
+          <Radios label="Light" words={lookChoices.light} value={look.light} onChoose={(light) => choose({ light })} />
           <Radios
             label="Colors"
             words={lookChoices.colors}

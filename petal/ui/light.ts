@@ -1,3 +1,4 @@
+import { lightNow, takeLight } from "./look";
 import { morph } from "./motion";
 
 export type Light = "day" | "lamplight";
@@ -13,10 +14,16 @@ export function shine(light: Light): void {
   });
 }
 
-/** Keeps the page in the computer's own light. Call it once at the start; a line in the page's head sets the first one. */
+/** The light the computer asks for. For look.ts; not handed out by index.ts. */
+export const computerLight = (): Light => (matchMedia(dark).matches ? "lamplight" : "day");
+
+/**
+ * Keeps the page in the computer's own light, or in the one chosen with setLook. Call it once at the start; a line in
+ * the page's head sets the first one.
+ */
 export function followLight(): void {
-  const computer = matchMedia(dark);
-  const follow = (): void => shine(computer.matches ? "lamplight" : "day");
+  const follow = (): void => shine(lightNow());
   follow();
-  computer.addEventListener("change", follow);
+  matchMedia(dark).addEventListener("change", follow);
+  addEventListener("storage", takeLight);
 }
