@@ -168,6 +168,32 @@ main.page {
   width: 9rem;
 }
 
+/* The color sets side by side, each painting itself in its own. */
+.samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--s2);
+}
+.sample {
+  display: grid;
+  gap: var(--s2);
+  align-content: space-between;
+  padding: var(--s2);
+  border: var(--light-rule);
+  border-radius: calc(var(--round) + var(--s2));
+  background: var(--ground);
+  color: var(--ink);
+}
+.sample-button {
+  padding: var(--s1) var(--s2);
+  border-bottom: 2px solid var(--line);
+  border-radius: var(--round);
+  background: var(--btn);
+  color: var(--on-btn);
+  font-weight: 700;
+  text-align: center;
+}
+
 /* Drawn in the demos of pictured buttons. */
 .small-page,
 .signature {

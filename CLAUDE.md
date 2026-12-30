@@ -48,6 +48,10 @@ Notes, not orders that outrank a brief.
 - Beside the list of states a column can be as narrow as a phone's (380 px at 1440, wide at 1024), and `.across` wraps a
   fieldset or group whole. Try a state at 390 and 1440.
 
+### Colors
+- A variable that names a color with var() (--light-rule) is worked out where it is declared: declare it in the color
+  block of tokens.css, or a part with data-colors keeps the page's.
+
 ### Light
 - `shine` changes `data-light` a moment later (view transition): a write right after it is undone by it, and a second
   `shine` back to the light still shown does nothing. main.tsx puts the page right before `followLight` for this.

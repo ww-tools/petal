@@ -1,7 +1,8 @@
 /*
  * The design variables, Petal's own. Day and lamplight are data-light on <html>, set from the computer.
  * Pink and cream is the default. Another set: data-colors="..." on <html>, one of
- * gold-and-rose, strawberries, sage, plum, linen.
+ * gold-and-rose, strawberries, sage, plum, linen. On a part of a page too, pink-and-cream among them: the part takes
+ * the page's light unless it has a data-light of its own.
  */
 
 :root {
@@ -19,8 +20,6 @@
   --small: max(14px, 0.875rem);
   --head: 1.25rem;
   --title: 1.75rem;
-  --light-rule: 1px solid var(--rule);
-  --heavy-rule: 1.5px solid var(--ink);
   --quick: 120ms ease;
   --serif: "Averia Serif Libre", "Averia Serif stand-in Georgia", "Averia Serif stand-in Times", Georgia, serif;
   --sans: "Averia Sans Libre", "Averia Sans stand-in", "Segoe UI", sans-serif;
@@ -73,7 +72,9 @@
   font-size: 125%; /* design: the size of all text */
 }
 
-:root {
+/* The usual colors: the page's, and those of any part with data-colors, where the other sets then change them. */
+:root,
+[data-colors] {
   color-scheme: light;
   --field: #fffefb;
   --ink: #2c211b;
@@ -102,9 +103,14 @@
   --tab: #fbd3de;
   --tab-hover: #fde5e8;
   --line: #b83b63;
+  /* Here, so that a part's lines are in its own colors. */
+  --light-rule: 1px solid var(--rule);
+  --heavy-rule: 1.5px solid var(--ink);
 }
 
-:root[data-light="lamplight"] {
+:root[data-light="lamplight"],
+:root[data-light="lamplight"] [data-colors]:not([data-light]),
+[data-colors][data-light="lamplight"] {
   color-scheme: dark;
   --ink: #f2e7d8;
   --soft: #c5b5a4;
@@ -136,7 +142,8 @@
   --on-btn: #2b1d05;
   --btn-hover: #f4d697;
 }
-[data-colors="gold-and-rose"][data-light="day"] {
+[data-colors="gold-and-rose"][data-light="day"],
+:root:not([data-light="lamplight"]) [data-colors="gold-and-rose"]:not([data-light]) {
   --leaf-text: #4a5a25;
   --mark-wash-light: #f5b1c0;
   --mark-wash-deep: #e8809a;
@@ -152,7 +159,8 @@
   --tab-hover: #f9eccc;
   --line: #c2456b;
 }
-[data-colors="gold-and-rose"][data-light="lamplight"] {
+[data-colors="gold-and-rose"][data-light="lamplight"],
+:root[data-light="lamplight"] [data-colors="gold-and-rose"]:not([data-light]) {
   --field: #393029;
   --leaf-text: #c3cf9a;
   --mark-wash-light: #e8809a;
@@ -173,7 +181,8 @@
   --on-btn: #32100e;
   --btn-hover: #f7bcb6;
 }
-[data-colors="strawberries"][data-light="day"] {
+[data-colors="strawberries"][data-light="day"],
+:root:not([data-light="lamplight"]) [data-colors="strawberries"]:not([data-light]) {
   --mark-wash-light: #f08e86;
   --mark-wash-deep: #dc4a4a;
   --mark-leaf: #3f6b3a;
@@ -188,7 +197,8 @@
   --tab-hover: #fde3da;
   --line: #b3202e;
 }
-[data-colors="strawberries"][data-light="lamplight"] {
+[data-colors="strawberries"][data-light="lamplight"],
+:root[data-light="lamplight"] [data-colors="strawberries"]:not([data-light]) {
   --field: #3a2d2a;
   --mark-wash-light: #dc4a4a;
   --mark-wash-deep: #f08e86;
@@ -208,7 +218,8 @@
   --on-btn: #1c2a12;
   --btn-hover: #cdddba;
 }
-[data-colors="sage"][data-light="day"] {
+[data-colors="sage"][data-light="day"],
+:root:not([data-light="lamplight"]) [data-colors="sage"]:not([data-light]) {
   --ground: #fbf9f1;
   --aside: #f0eedc;
   --need: #fbe3e7;
@@ -219,7 +230,8 @@
   --tab-hover: #eaf0da;
   --line: #4f6b3a;
 }
-[data-colors="sage"][data-light="lamplight"] {
+[data-colors="sage"][data-light="lamplight"],
+:root[data-light="lamplight"] [data-colors="sage"]:not([data-light]) {
   --field: #36372c;
   --leaf-text: #b9d39f;
   --mark-wash-light: #dc6a8e;
@@ -240,7 +252,8 @@
   --on-btn: #2a1222;
   --btn-hover: #e0c1d3;
 }
-[data-colors="plum"][data-light="day"] {
+[data-colors="plum"][data-light="day"],
+:root:not([data-light="lamplight"]) [data-colors="plum"]:not([data-light]) {
   --mark-wash-light: #dba6c4;
   --mark-wash-deep: #b0618f;
   --ground: #fcf8f6;
@@ -253,7 +266,8 @@
   --tab-hover: #f5e4eb;
   --line: #7d3a66;
 }
-[data-colors="plum"][data-light="lamplight"] {
+[data-colors="plum"][data-light="lamplight"],
+:root[data-light="lamplight"] [data-colors="plum"]:not([data-light]) {
   --field: #382f34;
   --mark-wash-light: #b0618f;
   --mark-wash-deep: #dba6c4;
@@ -268,7 +282,8 @@
   --line: #d3a6c0;
 }
 
-[data-colors="linen"][data-light="day"] {
+[data-colors="linen"][data-light="day"],
+:root:not([data-light="lamplight"]) [data-colors="linen"]:not([data-light]) {
   --ground: #fbf8f2;
   --aside: #f1ebdf;
   --btn: #4a3b31;
@@ -282,7 +297,8 @@
   --tab-hover: #f3e9d6;
   --line: #6b4a2f;
 }
-[data-colors="linen"][data-light="lamplight"] {
+[data-colors="linen"][data-light="lamplight"],
+:root[data-light="lamplight"] [data-colors="linen"]:not([data-light]) {
   --field: #373029;
   --mark-wash-light: #dc6a8e;
   --mark-wash-deep: #f09db5;

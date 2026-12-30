@@ -470,8 +470,17 @@ toast("That was not sent.", "problem");`,
 
 const look = useLook();
 setLook({ colors: "sage" });
-setLook({ light: "lamplight" });`,
-    details: ['The light wipes across. "As the computer" follows the computer again.'],
+setLook({ light: "lamplight" });
+
+<div data-colors="pink-and-cream" data-light="day" className="sample">
+  Pink and cream
+</div>
+
+.sample { background: var(--ground); color: var(--ink); }`,
+    details: [
+      'The light wipes across. "As the computer" follows the computer again.',
+      "data-colors also works on a part of a page. It takes the page's light unless it has a data-light of its own.",
+    ],
   },
   "page-head": {
     code: `<PageHead title="Expenses">
