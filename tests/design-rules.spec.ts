@@ -91,6 +91,38 @@ test("design rules leave out a marked document and nothing beside it", async ({ 
   for (const [rule, body] of still) expect(await looked(page, body)).toContain(`rule ${rule}:`);
 });
 
+test("design rules let a named frame scroll sideways and judge everything in it", async ({ page }) => {
+  const wide = '<div style="width: 3000px">w</div>';
+  const frame = (inside: string, name = "the synergy grid") =>
+    `<div data-design-sideways="${name}" style="overflow-x: auto">${inside}</div>`;
+  expect(await looked(page, `<main><h1>Deck</h1>${frame(wide)}</main>`)).toBe("");
+
+  const inside = await looked(
+    page,
+    frame(`${wide}<button style="height: 20px">Add</button><p style="color: #ccc">x</p>`),
+  );
+  expect(inside.match(/rule [a-z-]+:/g)).toEqual(["rule control-height:", "rule contrast:"]);
+
+  const still: [why: string, body: string][] = [
+    ["a box beside it", `${frame(wide)}<div style="overflow: auto">${wide}</div>`],
+    ["a box inside it", frame(`<div style="overflow: auto; width: 200px">${wide}</div>`)],
+    ["a box around the scroller", `<div data-design-sideways="a grid"><div style="overflow: auto">${wide}</div></div>`],
+    ["the page", `<div data-design-sideways="a grid">${wide}</div>`],
+  ];
+  for (const [why, body] of still) expect(await looked(page, body), why).toContain("rule sideways-scroll:");
+
+  const refused: [rule: string, body: string][] = [
+    ["sideways-reason", frame(wide, " ")],
+    ["sideways-place", `<main data-design-sideways="a grid" style="overflow: auto">${wide}</main>`],
+    ["sideways-place", frame(`<h1>Deck</h1>${wide}`)],
+  ];
+  for (const [rule, body] of refused) {
+    const found = await looked(page, body);
+    expect(found, body).toContain(`rule ${rule}:`);
+    expect(found, body).toContain("rule sideways-scroll:");
+  }
+});
+
 test("a document mark without a reason or around the whole page is a finding", async ({ page }) => {
   const refused = async (rule: string, body: string): Promise<void> => {
     const found = await looked(page, body);

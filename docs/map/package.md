@@ -16,3 +16,9 @@
 - How does the person get to it? `npm exec --package=./petal-<version>.tgz -- petal-move petal-<version>.tgz`.
 - How to try it with Playwright? tests/package.spec.ts builds and opens a small product before and after.
 - What easily goes wrong? Imports of files of ui/ that "petal" does not hand out; a unit test in Node reading the parts' CSS; another library that imports the copy; running it twice must change nothing; a version whose file is not there changes nothing; a newer file than the one named is kept and listed; a release address is not opened, so no packed file is removed; any other address changes nothing; what petal-move takes and petal-drift accepts is one pattern (`RELEASE` in design/drift.mjs).
+
+## Let a wide grid or table scroll in a product's design check
+- What is there? `data-design-sideways="what scrolls"` on the box that scrolls (petal/design/rules.ts; petal/DESIGN.md, "Checked automatically"). No screen.
+- How does the person get to it? A product writes it in its own markup, once it has a Petal that knows it.
+- How to try it with Playwright? tests/design-rules.spec.ts, "named frame".
+- What easily goes wrong? The mark on a box around the scroller does nothing; a frame wider than the window still fails as the page; an empty name or a mark around the page is a finding.
