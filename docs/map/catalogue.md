@@ -43,7 +43,7 @@
 ## Try what cannot be used now
 - What is there? A state "Disabled" on Button, Hold, Radios, Field, Select, Check, Menu and List: the control is faded, its name is not.
 - How does the person get to it? Each of those pages; "Disabled" in "States".
-- How to try it with Playwright? Open `/parts/menu`, press "What to do with the album": the focus is on "Rename" ("Print" above it is disabled) and pointing at "Move to" opens nothing. See tests/parts.spec.ts.
+- How to try it with Playwright? Open `/parts/menu`, press "What to do with the album": the focus is on "Rename" ("Print" above it is disabled) and pointing at "Move to" opens nothing. See tests/parts.spec.ts. With `page.emulateMedia({ forcedColors: "active" })` the item with the keyboard is underlined, on `/parts/menu` also in a submenu.
 - What easily goes wrong? The arrow keys stuck on a disabled item; a submenu opened by pointing (that is script, which `disabled` does not stop); a hover background on a faded item; a swiped action left enabled.
 
 ## Keep a dialog open while it saves
