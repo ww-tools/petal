@@ -28,6 +28,14 @@ export function ChoiceSets() {
           <Answers save={() => slowly(300)} />
         </div>
       </State>
+      <State name="In a wide box" note="Names in one column, effects beside them." wide>
+        <Answers save={() => slowly(300)} start={0} />
+      </State>
+      <State name="In a narrow box" note="Each effect stands under its name.">
+        <div className="narrow">
+          <Answers save={() => slowly(300)} />
+        </div>
+      </State>
       <State name="Chosen">
         <div className="narrow">
           <Answers save={() => slowly(300)} start={1} />

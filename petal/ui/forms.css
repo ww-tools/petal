@@ -4,6 +4,11 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s2);
   min-width: 0;
+  /* For the two columns below. A container has no width from its words: it takes its box's, and in a box sized by
+     what is in it, the one named here. */
+  container: choices / inline-size;
+  width: 100%;
+  contain-intrinsic-inline-size: 20rem;
 }
 .choice {
   position: relative;
@@ -39,6 +44,25 @@
 }
 .choice-mark {
   font-weight: 700;
+}
+.choice-recommended {
+  color: var(--accent-text);
+}
+/* Wide enough, the name has a column of its own, a third of every answer, with the marks under it, and the effect
+   stands beside them. The last row takes what a long effect needs beyond that, so that the marks stay by the name. */
+@container choices (min-width: 38rem) {
+  .choice-words {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: baseline;
+    column-gap: var(--s3);
+  }
+  .choice-words > * {
+    grid-column: 1;
+  }
+  .choice-words > .choice-effect {
+    grid-area: 1 / 2 / -1;
+  }
 }
 
 .editable {
