@@ -31,6 +31,8 @@ Notes, not orders that outrank a brief.
   vendor/petal follows them too. tools/package.mjs turns them into the compiled ones.
 
 ### Design check
+- A color written in `src/` on purpose needs two exceptions on its line: `/* design: why */` for check.mjs and, after
+  it, `// petal: why` for drift.mjs.
 - `uncomment` turns comments into as many blanks, so a look back over a fixed number of characters may see nothing
   else. Use `behind` in check.mjs.
 - What a quote or `/` means cannot be told from the characters beside it (`=> /`/`, `{a}'s`): a wrong guess hides every

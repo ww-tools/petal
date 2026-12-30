@@ -60,6 +60,21 @@ export const about: Record<string, About> = {
 <Field label="Nights at the lake" labelUnseen value={nights} onChange={setNights} />`,
     details: ["A wrong entry shakes once and says why."],
   },
+  "writing-box": {
+    code: `const [words, setWords] = useDraft(\`reply:\${thread.id}\`);
+const [files, setFiles] = useState<File[]>([]);
+
+<Form send="Send reply" onSend={send}>
+  <WritingBox
+    label="Reply"
+    value={words}
+    onChange={setWords}
+    files={files}
+    onFiles={setFiles}
+  />
+</Form>`,
+    details: ["The words are kept in this browser until they are sent; files are not."],
+  },
   "date-field": {
     code: `<DateField
   key={trip.id}

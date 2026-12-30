@@ -34,6 +34,12 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
         use: "For words that are changed where they stand.",
       },
       {
+        slug: "writing-box",
+        title: "WritingBox",
+        parts: ["WritingBox", "useDraft"],
+        use: "For a message or note that may come with files.",
+      },
+      {
         slug: "date-field",
         title: "DateField",
         parts: ["DateField"],

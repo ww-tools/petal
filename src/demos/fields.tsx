@@ -1,4 +1,17 @@
-import { Button, Check, Confirm, DateField, Field, Hold, Select, toast, useSaved } from "petal";
+import {
+  Button,
+  Check,
+  Confirm,
+  DateField,
+  Field,
+  Form,
+  Hold,
+  Select,
+  toast,
+  useDraft,
+  useSaved,
+  WritingBox,
+} from "petal";
 import { type FormEvent, type SyntheticEvent, useId, useRef, useState } from "react";
 import { failing, State, slowly } from "./State";
 
@@ -329,6 +342,83 @@ export function Fields() {
         <div className="narrow">
           <Field label="Who was there, with everyone who came along later" long value={long} onChange={setLong} />
         </div>
+      </State>
+    </>
+  );
+}
+
+function Reply() {
+  const [words, setWords] = useDraft("catalogue-reply");
+  const [files, setFiles] = useState<File[]>([]);
+  const [busy, setBusy] = useState(false);
+  const send = async () => {
+    if (!words.trim() && !files.length) return "Write something or add a file.";
+    setBusy(true);
+    await slowly();
+    setWords("");
+    setFiles([]);
+    setBusy(false);
+    toast("Reply sent");
+  };
+  return (
+    <Form send="Send reply" kind="second" onSend={send}>
+      <WritingBox label="Reply" value={words} onChange={setWords} files={files} onFiles={setFiles} disabled={busy} />
+    </Form>
+  );
+}
+
+// A grey that shows by day and by lamplight: it is the picture's own, as in a photo.
+const jug =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><path d="M15 12h18l-3 6c6 6 6 18-1 20H19c-7-2-7-14-1-20z" fill="gray"/></svg>'; /* design: the made-up picture's own color */ // petal: the made-up picture's own color, not the product's
+
+/** A made-up picture and list, to show files without picking any. */
+const examples = (): File[] => [
+  new File([jug], "Jug.svg", { type: "image/svg+xml" }),
+  new File(["Bread\nMilk\nFirewood\n"], "Shopping list.txt", { type: "text/plain" }),
+];
+
+interface Start {
+  label: string;
+  words: string;
+  files?: () => File[];
+  disabled?: boolean;
+  error?: string;
+}
+
+/** A writing box that starts with something in it. */
+function Written({ words, files: start = () => [], ...rest }: Start) {
+  const [value, setValue] = useState(words);
+  const [files, setFiles] = useState(start);
+  return (
+    <div className="narrow">
+      <WritingBox value={value} onChange={setValue} files={files} onFiles={setFiles} {...rest} />
+    </div>
+  );
+}
+
+export function WritingBoxes() {
+  return (
+    <>
+      <State name="Working" note="Add files, drop them here or paste them. A reload keeps the words, not the files.">
+        <div className="narrow">
+          <Reply />
+        </div>
+      </State>
+      <State name="With files">
+        <Written label="Note to the group" files={examples} words="Here is what we still need." />
+      </State>
+      <State name="Error">
+        <Written label="Answer" words="" error="Write an answer or add a file." />
+      </State>
+      <State name="Disabled">
+        <Written label="Sent message" files={examples} words="The firewood has arrived." disabled />
+      </State>
+      <State name="Long words">
+        <Written
+          label="What happened, with everything that was noticed along the way"
+          files={() => [new File(["x".repeat(2_400_000)], "Donaudampfschifffahrtsgesellschaftskapitänswitwe.pdf")]}
+          words="Donaudampfschifffahrtsgesellschaftskapitänswitwe"
+        />
       </State>
     </>
   );
