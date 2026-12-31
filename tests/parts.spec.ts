@@ -446,3 +446,59 @@ test("radios can have a single choice switched off", async ({ page }) => {
   await expect(settled).toHaveAttribute("disabled");
   for (const radio of await settled.getByRole("radio").all()) await expect(radio).toBeDisabled();
 });
+
+const oneSign = ["One less", "One more", "Move up", "Move down", "Add a dot"];
+
+/** How far the middle of a button's content is from the middle of the button, sideways. */
+const offMiddle = (button: Locator) =>
+  button.evaluate((e) => {
+    const box = e.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(e.querySelector(".button-words") ?? e.querySelector(".busy-words") ?? e);
+    const words = range.getBoundingClientRect();
+    return Math.abs(words.left + words.right - box.left - box.right) / 2;
+  });
+
+test("a button with one sign is 44 px wide on a touch phone", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.goto("/parts/button");
+  const state = page.locator("#state-one-sign");
+  for (const name of oneSign) {
+    const button = state.getByRole("button", { name });
+    const box = await button.boundingBox();
+    expect(box?.width, name).toBeGreaterThanOrEqual(44);
+    expect(box?.height, name).toBeGreaterThanOrEqual(44);
+    expect(await offMiddle(button), name).toBeLessThanOrEqual(1);
+  }
+  // A link that looks like a button.
+  const link = await state.evaluate((e) => {
+    const a = e.appendChild(document.createElement("a"));
+    a.href = "#";
+    a.className = "button";
+    a.textContent = "x";
+    return a.getBoundingClientRect().width;
+  });
+  expect(link).toBeGreaterThanOrEqual(44);
+  const busy = state.getByRole("button", { name: "Add a dot" });
+  await busy.tap();
+  await expect(busy.locator(".busy-time")).toBeVisible();
+  expect((await busy.boundingBox())?.width).toBeGreaterThanOrEqual(44);
+  expect(await offMiddle(busy)).toBeLessThanOrEqual(1);
+  await context.close();
+});
+
+test("a button with one sign keeps its width with a mouse", async ({ page }) => {
+  await page.goto("/parts/button");
+  for (const name of oneSign) {
+    const button = page.locator("#state-one-sign").getByRole("button", { name });
+    // As wide as its sign and padding ask, which is under the 44 px of a touch screen.
+    const [width, asked] = await button.evaluate((e) => {
+      const width = e.getBoundingClientRect().width;
+      (e as HTMLElement).style.minWidth = "0";
+      return [width, e.getBoundingClientRect().width];
+    });
+    expect(width, name).toBe(asked);
+    expect(width, name).toBeLessThan(44);
+  }
+});

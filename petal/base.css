@@ -177,6 +177,14 @@ textarea {
 .button[aria-busy="true"] {
   cursor: progress;
 }
+/* A sign alone is narrower than a finger. A pictured button is named three times to go over its own least width, which
+   comes later; the plain one once, so that a product's own wider one still counts. */
+@media (pointer: coarse) {
+  .button,
+  .button.button.pictured {
+    min-width: var(--control);
+  }
+}
 
 .field,
 .select {
