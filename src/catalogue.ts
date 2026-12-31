@@ -56,6 +56,7 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
         use: "To move through a range, such as the moves of a game.",
       },
       { slug: "check", title: "Check", parts: ["Check"], use: "For something that is either on or off." },
+      { slug: "switch", title: "Switch", parts: ["Switch"], use: "For a setting that takes effect at once." },
       { slug: "hold", title: "Hold", parts: ["Hold"], use: "For a button that must not be pressed by accident." },
       {
         slug: "confirm",

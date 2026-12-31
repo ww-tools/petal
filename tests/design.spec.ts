@@ -12,9 +12,11 @@ test.afterEach(async ({ page }) => {
 
 // A page without the state a rule is to judge keeps that rule as well. So what must be on a page to be judged is named
 // here: on Radios a choice that is off in a group that is on, whose words the contrast rule does not pass over;
-// on Button the narrowest there is, a small picture over one sign, for the width a finger needs.
+// on Button the narrowest there is, a small picture over one sign, for the width a finger needs; on Switch one with
+// its name unseen, for the same.
 const judged: Record<string, string> = {
   "/parts/button": "#state-one-sign .button.pictured",
+  "/parts/switch": "#state-name-beside-the-switch .switch-row",
   "/parts/radios": ".radios:not(:disabled) .radio:has(input:disabled)",
 };
 test.afterEach(async ({ page }) => {

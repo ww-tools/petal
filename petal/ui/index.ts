@@ -43,6 +43,7 @@ export { SideList } from "./SideList";
 export { Skeleton } from "./Skeleton";
 export { Slider } from "./Slider";
 export { Snippet } from "./Snippet";
+export { Switch } from "./Switch";
 export { type Column, Table } from "./Table";
 export { Tabs } from "./Tabs";
 export { Tips } from "./Tips";

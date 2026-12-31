@@ -79,6 +79,7 @@ function App() {
         <ui.Button pressed={liked} onPress={() => like(!liked)}>Like</ui.Button>
         <ui.Carousel label="Receipts" items={rows} id={id} name={name}>{(row) => <p>{row.name}</p>}</ui.Carousel>
         <ui.Check label="Paid" checked onChange={nothing} />
+        <ui.Switch label="Reminders" checked onChange={nothing} />
         <ui.Confirm name="Delete all" onYes={nothing} />
         <ui.Count value={2} label="expenses" />
         <ui.Dialog title="Rename" open={false} onClose={nothing}><p>Name</p></ui.Dialog>

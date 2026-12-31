@@ -8,6 +8,7 @@ import {
   Hold,
   Select,
   Slider,
+  Switch,
   toast,
   useDraft,
   useSaved,
@@ -628,6 +629,43 @@ export function Checks() {
       <State name="Long words">
         <div className="narrow">
           <Check
+            label="Remind everyone who has not yet paid their share, once a week, until the whole bill is settled"
+            checked={long}
+            onChange={setLong}
+          />
+        </div>
+      </State>
+    </>
+  );
+}
+
+export function SwitchSets() {
+  const [mail, setMail] = useState(false);
+  const [dark, setDark] = useState(true);
+  const [beside, setBeside] = useState(true);
+  const [long, setLong] = useState(false);
+  return (
+    <>
+      <State name="Working" note="Press the switch or its words, or the space bar.">
+        <Switch label="Email me about new expenses" checked={mail} onChange={setMail} />
+        <Switch label="Show settled expenses" checked={dark} onChange={setDark} />
+      </State>
+      <State
+        name="Name beside the switch"
+        note="The words beside it name it, so only screen readers get the switch's own name."
+      >
+        <div className="across">
+          <span>Reminders</span>
+          <Switch label="Reminders" labelUnseen checked={beside} onChange={setBeside} />
+        </div>
+      </State>
+      <State name="Disabled">
+        <Switch label="Count me in" disabled checked onChange={() => {}} />
+        <Switch label="Let others add expenses" disabled checked={false} onChange={() => {}} />
+      </State>
+      <State name="Long words">
+        <div className="narrow">
+          <Switch
             label="Remind everyone who has not yet paid their share, once a week, until the whole bill is settled"
             checked={long}
             onChange={setLong}

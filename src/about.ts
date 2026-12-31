@@ -145,6 +145,14 @@ const [files, setFiles] = useState<File[]>([]);
 />`,
     details: ["The check mark draws itself when you tick it."],
   },
+  switch: {
+    code: `<Switch
+  label="Email me about new expenses"
+  checked={mail}
+  onChange={setMail}
+/>`,
+    details: ["The knob slides to the other side when the setting changes."],
+  },
   hold: {
     code: `<Hold onHeld={remove}>
   Delete photo

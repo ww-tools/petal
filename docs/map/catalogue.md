@@ -47,7 +47,7 @@
 - What easily goes wrong? The PNG is made from the SVG by hand, so change both. A missing file is answered with the page itself and 200, so look at the type.
 
 ## Try what cannot be used now
-- What is there? A state "Disabled" on Button, Hold, Radios, Field, Select, Check, Slider, Menu and List: the control is faded, its name is not. On Radios also "One switched off": "Bank transfer" alone has a faded mark and soft words, between two choices that work.
+- What is there? A state "Disabled" on Button, Hold, Radios, Field, Select, Check, Switch, Slider, Menu and List: the control is faded, its name is not. On Radios also "One switched off": "Bank transfer" alone has a faded mark and soft words, between two choices that work.
 - How does the person get to it? Each of those pages; "Disabled" in "States".
 - How to try it with Playwright? Open `/parts/menu`, press "What to do with the album": the focus is on "Rename" ("Print" above it is disabled) and pointing at "Move to" opens nothing. See tests/parts.spec.ts. With `page.emulateMedia({ forcedColors: "active" })` the item with the keyboard is underlined, on `/parts/menu` also in a submenu.
 - What easily goes wrong? The arrow keys stuck on a disabled item; a submenu opened by pointing (that is script, which `disabled` does not stop); a hover background on a faded item; a swiped action left enabled.
@@ -99,6 +99,12 @@
 - How does the person get to it? "Select", "Radios" or "Labeled" in the list, then the name in "States".
 - How to try it with Playwright? Open `/parts/radios`, check "Card" in the group "Paid in": it stands on the line of the words. See tests/passed-on.spec.ts.
 - What easily goes wrong? A gap left above the control; the control too wide for the column, so it wraps under the words (the column is narrow at 390 and again at 1440, try both).
+
+## Turn a setting on or off
+- What is there? On Switch: "Working" (two made-up settings), "Name beside the switch", "Disabled" (one on, one off) and "Long words". The knob is at the left while off, at the right while on.
+- How does the person get to it? "Switch" in the list of parts, under "Buttons and fields".
+- How to try it with Playwright? Open `/parts/switch`, press the words "Email me about new expenses": the switch of that name (role `switch`) is checked; Space turns it off again. See tests/switch.spec.ts.
+- What easily goes wrong? The knob lying over the box and taking the press; a disabled one fading its words; forced colors, where the browser's own box shows instead; a knob or edge too faint in one color set. A reload puts the demos back.
 
 ## Move through a range
 - What is there? On Slider: "Working" (moves of a game in words), "Steps" (a share in steps of 5), "Name beside the slider", "Disabled" (one of a game with no moves) and "Long words".

@@ -257,6 +257,23 @@ describe("drift: each rule, with a look-alike and an exception", () => {
     expect(excepted(good)).toEqual(["src/a.tsx:5"]);
   });
 
+  test("an element with role switch is a Switch", () => {
+    const bad = app({
+      "src/a.tsx":
+        'export const a = (\n  <p>\n    <input type="checkbox" role="switch" />\n    <button type="button" role="switch" aria-checked={on}>Sound</button>\n    <input type="checkbox" role={"switch"} disabled />\n    <span role="switch" tabIndex={0} />\n  </p>\n);',
+    });
+    const { findings } = drift(product(bad));
+    expect(findings.filter((f) => f.rule === 3).map((f) => `${f.line} ${f.what}. ${f.use}`)).toEqual(
+      [3, 4, 5, 6].map((line) => `${line} a switch made here. Switch from petal/ui`),
+    );
+    const good = app({
+      "src/a.tsx":
+        'export const a = (\n  <p>\n    <input type="checkbox" role="switch" ref={at} />\n    <button role="switch" ref={at} />\n    <button role="switch" /> {/* petal: a switch of three states */}\n  </p>\n);',
+    });
+    expect(found(good, 3)).toEqual([]);
+    expect(excepted(good)).toEqual(["src/a.tsx:5"]);
+  });
+
   it("3: a top bar, a way back up and scrolling columns under other names", () => {
     const stuck = "{\n  position: sticky;\n  top: 0;\n}\n";
     const scrolls = "{\n  overflow-y: auto;\n}\n";
