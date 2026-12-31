@@ -72,3 +72,130 @@ test("a slider stays where it is while its words change", async ({ page }) => {
     }
   }
 });
+
+async function ending(page: Page) {
+  await page.clock.install();
+  await page.goto("/parts/slider");
+  const here = state(page, "When a change ends");
+  const input = here.getByRole("slider", { name: "Move" });
+  await input.scrollIntoViewIfNeeded();
+  const box = await input.boundingBox();
+  if (!box) throw new Error("no slider");
+  const says = async (count: number, last?: number) => {
+    await expect(here.getByText(`Finished changes: ${count}`, { exact: true })).toBeVisible();
+    const words = last === undefined ? "none yet" : `Move ${last} of 40`;
+    await expect(here.getByText(`Last: ${words}`, { exact: true })).toBeVisible();
+  };
+  /** A point on the track, `part` of the way along. */
+  const at = (part: number) => [box.x + box.width * part, box.y + box.height / 2] as const;
+  await page.clock.pauseAt(Date.now() + 60_000);
+  return { here, input, says, at, box };
+}
+
+test("a slider says once that a drag has ended", async ({ page }) => {
+  const { input, says, at, box } = await ending(page);
+  await page.mouse.move(...at(0.25));
+  await page.mouse.down();
+  await page.mouse.move(...at(0.75), { steps: 5 });
+  await page.mouse.move(...at(0.5), { steps: 5 });
+  await says(0);
+  await page.mouse.up();
+  await says(1, Number(await input.inputValue()));
+  // Let go outside the slider.
+  await page.mouse.move(...at(0.5));
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width + 100, box.y + 200, { steps: 5 });
+  await says(1, 20);
+  await page.mouse.up();
+  await says(2, 40);
+  await page.clock.runFor(2000);
+  await says(2, 40);
+  // Moved by neither pointer nor key, as by a screen reader's gesture.
+  await input.fill("7");
+  await page.clock.runFor(1);
+  await says(3, 7);
+
+  // A finger's drag while another finger already rests elsewhere: that one is the screen's first, not the slider's.
+  const touch = await page.context().newCDPSession(page);
+  const rests = { x: 2, y: 2, id: 0 };
+  const finger = (part: number, id = 1) => ({ x: at(part)[0], y: at(part)[1], id });
+  const touches = (type: "touchStart" | "touchMove" | "touchEnd", ...touchPoints: (typeof rests)[]) =>
+    touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+  await touches("touchStart", rests);
+  await touches("touchStart", rests, finger(0.25));
+  for (const part of [0.4, 0.55, 0.75]) await touches("touchMove", rests, finger(part));
+  await expect(input).not.toHaveValue("7");
+  await page.clock.runFor(2000);
+  await says(3, 7);
+  // A second finger on the same slider is no new press.
+  await touches("touchStart", rests, finger(0.75), finger(0.5, 2));
+  await touches("touchMove", rests, finger(0.6), finger(0.5, 2));
+  await page.clock.runFor(2000);
+  await says(3, 7);
+  await touches("touchEnd", finger(0.5, 2));
+  await touches("touchMove", rests, finger(0.65));
+  await page.clock.runFor(2000);
+  await says(3, 7);
+  await touches("touchEnd", finger(0.65));
+  await says(4, Number(await input.inputValue()));
+  await touches("touchEnd");
+  await page.clock.runFor(2000);
+  await says(4, Number(await input.inputValue()));
+});
+
+test("a slider says once that a run of key presses has ended", async ({ page }) => {
+  const { input, says, at } = await ending(page);
+  await input.press("ArrowRight");
+  await page.clock.runFor(900);
+  await input.press("ArrowUp");
+  await input.press("PageUp");
+  await page.clock.runFor(900);
+  await says(0);
+  await page.clock.runFor(200);
+  const first = Number(await input.inputValue());
+  await says(1, first);
+
+  // A held key is still being pressed, however long.
+  await page.keyboard.down("ArrowLeft");
+  await page.keyboard.down("ArrowLeft");
+  await page.clock.runFor(5000);
+  await says(1, first);
+  await page.keyboard.up("ArrowLeft");
+  await page.clock.runFor(1100);
+  await says(2, first - 2);
+
+  // At once: another key, the focus leaving, a press on it.
+  await input.press("Home");
+  await page.keyboard.down("Control");
+  await says(3, 0);
+  await page.keyboard.up("Control");
+  await input.press("End");
+  await input.blur();
+  await says(4, 40);
+  await input.press("ArrowDown");
+  await page.mouse.move(...at(0.25));
+  await page.mouse.down();
+  await says(5, 39);
+  await page.mouse.up();
+  await says(6, Number(await input.inputValue()));
+  await page.clock.runFor(2000);
+  await says(6, Number(await input.inputValue()));
+});
+
+test("a slider says nothing when its value did not change", async ({ page }) => {
+  const { input, says, at } = await ending(page);
+  // Where the thumb already is: 12 of 40, between the thumb's own half widths at the ends.
+  const box = await input.boundingBox();
+  if (!box) throw new Error("no slider");
+  await page.mouse.click(box.x + 8 + (box.width - 16) * 0.3, at(0)[1]);
+  await expect(input).toHaveValue("12");
+  await says(0);
+  await input.press("Home");
+  await page.clock.runFor(1100);
+  await says(1, 0);
+  await input.press("ArrowLeft");
+  await input.press("Home");
+  await page.clock.runFor(1100);
+  await input.press("Tab");
+  await says(1, 0);
+});
