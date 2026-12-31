@@ -744,3 +744,111 @@ test("in a box full of buttons the button takes a place over the names at the le
   await button.click();
   await expect.poll(() => band.evaluate((e) => e.scrollTop)).toBe(0);
 });
+
+test("the bar puts status on a row of its own on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto("/parts/top-bar");
+  const demo = page.getByRole("region", { name: "A top bar with a status" });
+  const top = demo.locator(".top-bar");
+  const name = top.getByRole("link", { name: "Home", exact: true });
+  const menu = top.getByRole("button", { name: "Pages of Home, now Expenses" });
+  const action = top.getByRole("button", { name: "Add expense" });
+  const select = top.getByRole("combobox", { name: "Shown" });
+  const middle = async (locator: Locator) => {
+    const at = await box(locator);
+    return at.y + at.height / 2;
+  };
+  // The bar's height is told to the box a moment after it changes.
+  const told = () =>
+    expect
+      .poll(() =>
+        demo.evaluate((e) => {
+          const high = e.querySelector(".top-bar")?.getBoundingClientRect().height ?? 0;
+          return e.style.getPropertyValue("--top-bar-height") === `${Math.floor(high)}px`;
+        }),
+      )
+      .toBe(true);
+
+  await expect(menu).toBeVisible();
+  const first = await middle(name);
+  for (const part of [menu, action]) expect(await middle(part)).toBeCloseTo(first, 0);
+  const [link, list, end] = [await box(name), await box(select), await box(action)];
+  expect(list.y).toBeGreaterThanOrEqual(link.y + link.height);
+  // As wide as the row: from where the name starts to where the action ends.
+  expect(list.x).toBeCloseTo(link.x, 0);
+  expect(list.x + list.width).toBeCloseTo(end.x + end.width, 0);
+  expect((await box(top)).height).toBeLessThanOrEqual(664 / 3);
+  await expect(top.locator(".top-status label")).toHaveCSS("width", "1px");
+  await told();
+
+  // Also at 1024, where the demo's box is narrow: the status shrinks before it leaves the row.
+  for (const width of [1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(menu).toBeHidden();
+    const [status, wide, after] = [await box(top.locator(".top-status")), await box(top), await box(action)];
+    // One row: the name, the pages and the action lie within the height of the status, which is a list and a line.
+    for (const part of [name, top.getByRole("link", { name: "People" }), action]) {
+      expect(await middle(part)).toBeGreaterThan(status.y);
+      expect(await middle(part)).toBeLessThan(status.y + status.height);
+    }
+    expect(status.x).toBeGreaterThanOrEqual(after.x + after.width);
+    expect(wide.x + wide.width - status.x - status.width).toBeLessThan(40);
+    await told();
+  }
+});
+
+test("over 700 px nothing in the bar lies over where one is when it has a status too", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/parts/top-bar");
+  const demo = page.getByRole("region", { name: "A top bar with a status" });
+  await expect(demo.getByRole("combobox", { name: "Shown" })).toBeVisible();
+  // No bar here has both, so the page's own Trail, or plain words, is put where TopBar draws `where`. The box is taken
+  // out of its column, to be as wide as a window.
+  const found = await demo.evaluate((e) => {
+    const bar = e.querySelector(".top-bar") as HTMLElement;
+    const pages = bar.querySelector(".top-pages") as HTMLElement;
+    const trail = document.querySelector(".app > .top-bar .trail") as HTMLElement;
+    const action = bar.querySelector(".top-actions") as HTMLElement;
+    const status = bar.querySelector(".top-status") as HTMLElement;
+    const where = document.createElement("div");
+    where.className = "top-where";
+    action.before(where);
+    Object.assign(e.style, { position: "fixed", top: "0", left: "0", zIndex: "20" });
+    const wrong: string[] = [];
+    const rows: { about: string; paged: boolean; width: number; one: boolean; high: number }[] = [];
+    for (const kind of ["trail", "words"])
+      for (const paged of [false, true]) {
+        where.replaceChildren(
+          kind === "trail" ? trail.cloneNode(true) : "Everything we spent in the summer by the lake",
+        );
+        pages.style.display = paged ? "" : "none";
+        for (let width = 701; width <= 1400; width += 9) {
+          e.style.width = `${width}px`;
+          const about = `${kind}${paged ? " and pages" : ""} at ${width}`;
+          const words = document.createRange();
+          words.selectNodeContents(where);
+          for (const part of bar.children) {
+            const b = part.getBoundingClientRect();
+            if (part === where || !b.width) continue;
+            for (const a of words.getClientRects())
+              if (a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1)
+                wrong.push(`${part.className} over ${about}`);
+          }
+          const [all, last, before] = [bar, status, action].map((part) => part.getBoundingClientRect()) as [
+            DOMRect,
+            DOMRect,
+            DOMRect,
+          ];
+          if (bar.scrollWidth > bar.clientWidth) wrong.push(`wider than the bar: ${about}`);
+          if (all.right - last.right > 40) wrong.push(`status not at the far right: ${about}`);
+          const one = before.top < last.bottom && before.bottom > last.top;
+          rows.push({ about, paged, width, one, high: all.height });
+        }
+      }
+    return { wrong: [...new Set(wrong)], rows };
+  });
+  expect(found.wrong).toEqual([]);
+  // A third of a phone's height at most, and one row wherever there is room: without pages at every such width.
+  expect(found.rows.filter((row) => row.high > 664 / 3)).toEqual([]);
+  expect(found.rows.filter((row) => !row.one && (!row.paged || row.width > 1000))).toEqual([]);
+});

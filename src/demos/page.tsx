@@ -1,4 +1,4 @@
-import { BackToTop, Band, Button, Entrance, Menu, PageHead, ScrollColumns, TopBar, toast } from "petal";
+import { BackToTop, Band, Button, Entrance, Menu, PageHead, ScrollColumns, Select, TopBar, toast } from "petal";
 import { useRef, useState } from "react";
 import { State } from "./State";
 
@@ -96,8 +96,15 @@ const flower = (
   </svg>
 );
 
+const shownWords = {
+  all: "All expenses",
+  mine: "Mine",
+  open: "Not yet paid back, also from earlier months",
+};
+
 export function TopBars() {
   const [month, setMonth] = useState("June");
+  const [shown, setShown] = useState<keyof typeof shownWords>("all");
   return (
     <>
       <State
@@ -133,6 +140,27 @@ export function TopBars() {
         {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard has to reach what scrolls */}
         <section className="window narrow" aria-label="A top bar with a mark" tabIndex={0}>
           <TopBar name="The house by the lake and everything in it" home="#home" mark={flower} />
+          <div className="stack">
+            <Days />
+          </div>
+        </section>
+      </State>
+      <State wide name="Actions and status" note="In a narrow window the status has a row of its own.">
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard has to reach what scrolls */}
+        <section className="window" aria-label="A top bar with a status" tabIndex={0}>
+          <TopBar
+            name="Home"
+            home="#home"
+            pages={pages}
+            status={
+              <>
+                <Select label="Shown" words={shownWords} value={shown} onChoose={setShown} />
+                <p className="small soft">Saved a minute ago</p>
+              </>
+            }
+          >
+            <Button onPress={() => toast("Expense added")}>Add expense</Button>
+          </TopBar>
           <div className="stack">
             <Days />
           </div>

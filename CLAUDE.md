@@ -77,6 +77,8 @@ Notes, not orders that outrank a brief.
 ### TopBar
 - A second TopBar outside a box that scrolls takes over the page's `--top-bar-height`: give a demo its own box, with `isolation: isolate`, or its bar
   lies over the page's (both have z-index 10).
+- A part of the bar with `flex-basis: 0` and `min-width: 0` counts as nothing when the row breaks, so its words lie under
+  the next part. Try `where`, `pages`, an action and `status` together from 701 px up, with a long option in the Select.
 
 ### ScrollColumns
 - A strip that scrolls sideways is a scroll box, so its sticky names stick to it, not to the page: the part tells CSS

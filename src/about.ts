@@ -471,8 +471,12 @@ toast("That was not sent.", "problem");`,
   mark={<img src="/icon.svg" alt="" width="64" height="64" />}
   pages={[{ href: "/bills", name: "Bills" }]}
   go={go}
+  status={<Select label="Shown" words={words} value={shown} onChoose={setShown} />}
 />`,
-    details: [grows],
+    details: [
+      grows,
+      "status says how things stand for the whole product: at the far right, on a row of its own in a narrow window.",
+    ],
   },
   "back-to-top": {
     code: `<main>

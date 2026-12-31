@@ -94,8 +94,38 @@
 .top-actions {
   margin: 0 0 0 auto;
 }
+/* At the far right, after the actions when there are some. It shrinks to 10rem and wraps its words before it takes a
+   line of its own; it grows first, up to what it holds. */
+.top-status {
+  flex: 999 1 10rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s1);
+  min-width: 0;
+  max-width: max-content;
+  margin-left: auto;
+  overflow-wrap: anywhere;
+}
+.top-status > * {
+  max-width: 20rem;
+}
+/* The actions take the room left before it, so that it is at the far right also when it has a line to itself. */
+.top-actions:has(~ .top-status) {
+  flex-grow: 1;
+  justify-content: flex-end;
+}
+/* Beside a status, `where` asks for room of its own and never gets narrower than its words: with a basis of 0 the row
+   counts it as nothing, so nothing wraps and the actions lie over it. The two share what is free, up to what each holds. */
+@media (min-width: 701px) {
+  .top-where:has(~ .top-status) {
+    flex: 999 1 10rem;
+    min-width: min-content;
+    max-width: max-content;
+  }
+}
 /* A Select here keeps its name for screen readers only, so that the bar stays low. */
-.top-actions .labeled > label {
+.top-actions .labeled > label,
+.top-status .labeled > label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -255,9 +285,14 @@
   .top-menu {
     display: block;
   }
-  .top-where {
+  .top-where,
+  .top-status {
     order: 1;
     flex-basis: 100%;
+  }
+  .top-status,
+  .top-status > * {
+    max-width: none;
   }
   .columns[data-shared] {
     grid-template-columns: minmax(0, 1fr);
