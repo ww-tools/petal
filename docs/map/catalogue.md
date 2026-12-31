@@ -166,6 +166,12 @@
 - How to try it with Playwright? Open `/parts/warning`, press "Save the list": a status says "Saved, but 1 photo was too large to keep." See tests/warning.spec.ts.
 - What easily goes wrong? The words too light by day in one of the color sets; the dot gone in forced colors; wrapped words under the dot; a warning that arrives with its live region, which a screen reader may not say. Nothing is kept after a reload.
 
+## Read and close messages
+- What is there? On Toast, "Show news", "Show a problem" and "Show a long message". Messages pile up at the bottom right and spread out on pointing, focus or a tap; each has "Close". News leaves by itself, a problem stays. Nothing is kept after a reload.
+- How does the person get to it? "Toast" in the list of parts, under "Messages".
+- How to try it with Playwright? Open `/parts/toast`, press "Show a problem" four times, point at the pile and press the top "Close" with `page.mouse`, then leave the pointer: the others stay spread out. See tests/toast.spec.ts.
+- What easily goes wrong? The pile folding under a resting pointer; empty room left over the page after the pointer left or a dialog took the messages; the focus after the last Close.
+
 ## Save a date as it changes
 - What is there? On DateField, date boxes with "Saved: …" beside each: "Working", "Empty", "Between two days" (May 2027), "Cannot be saved", "Error", "Disabled" and "Long words". Nothing is kept after a reload.
 - How does the person get to it? "DateField" in the list of parts, under "Buttons and fields".

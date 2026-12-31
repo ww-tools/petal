@@ -65,7 +65,8 @@ interface ItemProps {
   bottom: number;
   height: number | undefined;
   onHeight: (id: number, height: number) => void;
-  onClose: (id: number) => void;
+  /** `presses` is the click's `detail`: 0 from the keyboard. */
+  onClose: (id: number, presses: number) => void;
 }
 
 function Item({ message, open, behind, bottom, height, onHeight, onClose }: ItemProps) {
@@ -105,7 +106,7 @@ function Item({ message, open, behind, bottom, height, onHeight, onClose }: Item
     >
       <div ref={inside} className="toast-in">
         <span className={kind === "problem" ? "needs" : undefined}>{text}</span>
-        <button type="button" className="button bare" onClick={() => onClose(id)}>
+        <button type="button" className="button bare" onClick={(e) => onClose(id, e.detail)}>
           Close
         </button>
       </div>
@@ -128,6 +129,8 @@ export function Toasts() {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [tapped, setTapped] = useState(false);
+  /** The pile's height when a mouse pressed Close: until the pointer leaves, it gets no lower than this. */
+  const [kept, setKept] = useState(0);
   const cameFrom = useRef<HTMLElement | null>(null);
   const touched = useRef(false);
   const open = hovered || focused || tapped;
@@ -148,6 +151,7 @@ export function Toasts() {
       setHovered(false);
       setFocused(false);
       setTapped(false);
+      setKept(0);
     };
     moves.add(place);
     place();
@@ -162,6 +166,7 @@ export function Toasts() {
     setFocused(false);
     setTapped(false);
     setHeights({});
+    setKept(0);
   }, [shown]);
   useEffect(() => {
     if (!tapped) return;
@@ -172,10 +177,14 @@ export function Toasts() {
     return () => document.removeEventListener("pointerdown", elsewhere);
   }, [tapped]);
 
-  const closeByHand = (id: number): void => {
+  const closeByHand = (id: number, presses: number): void => {
     const buttons = (): HTMLButtonElement[] => [...(box.current?.querySelectorAll("button") ?? [])];
     const at = buttons().indexOf(document.activeElement as HTMLButtonElement);
-    flushSync(() => close(id));
+    flushSync(() => {
+      // Else the pile shrinks from under a resting pointer and folds.
+      if (presses > 0 && !touched.current) setKept(height);
+      close(id);
+    });
     // The focused button is gone: on to the next message, or back to where the person was.
     if (at < 0) return;
     const next = buttons()[at] ?? buttons().at(-1);
@@ -203,7 +212,7 @@ export function Toasts() {
     above += height + STEP;
     return { height, bottom };
   });
-  const top = places.reduce((most, p) => Math.max(most, p.bottom + p.height), 0);
+  const height = places.reduce((most, p) => Math.max(most, p.bottom + p.height), kept);
 
   const pile = (
     // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard spreads the pile by focusing a Close button.
@@ -215,7 +224,10 @@ export function Toasts() {
       aria-atomic="false"
       data-open={open}
       onPointerEnter={(e) => e.pointerType !== "touch" && setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
+      onPointerLeave={() => {
+        setHovered(false);
+        setKept(0);
+      }}
       onPointerDown={(e) => {
         touched.current = e.pointerType !== "mouse";
       }}
@@ -227,7 +239,7 @@ export function Toasts() {
         if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
       }}
     >
-      <div className="toast-pile" style={{ height: top }}>
+      <div className="toast-pile" style={{ height }}>
         {shown.map((m, i) => (
           <Item
             key={m.id}
