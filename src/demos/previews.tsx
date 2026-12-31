@@ -39,6 +39,7 @@ import {
   Select,
   SideList,
   Skeleton,
+  Slider,
   Snippet,
   setLook,
   Table,
@@ -147,6 +148,11 @@ const splits = { even: "Evenly", shares: "Shares", exact: "Exact" };
 function Split() {
   const [split, setSplit] = useState<keyof typeof splits>("even");
   return <Radios label="Split the bill" words={splits} value={split} onChoose={setSplit} />;
+}
+
+function Moves() {
+  const [move, setMove] = useState(12);
+  return <Slider label="Move" max={40} value={move} onChange={setMove} words={(n) => `Move ${n} of 40`} />;
 }
 
 const rounds = { week: "Every week", month: "Every month", year: "Every year" };
@@ -747,6 +753,7 @@ export const previews: Record<string, ComponentType<PreviewProps>> = {
   labeled: Days,
   radios: Split,
   select: Repeats,
+  slider: Moves,
   check: Paid,
   hold: () => <Hold onHeld={say("Photo deleted")}>Delete photo</Hold>,
   confirm: () => <Confirm name="Delete group" onYes={say("Group deleted")} />,

@@ -98,6 +98,7 @@ function App() {
         <ui.Rolling value={12} />
         <ui.Select label="Currency" words={{ eur: "Euro" }} value="eur" onChoose={nothing} />
         <ui.Skeleton rows={2} />
+        <ui.Slider label="Move" max={4} value={2} onChange={nothing} />
         <ui.Table label="Sums" rows={rows} id={id} columns={[{ id: "name", name: "Name", cell: name }]} />
         <ui.Tabs name="tab" words={{ all: "All", mine: "Mine" }}>{(open) => <p>{open}</p>}</ui.Tabs>
         <ui.LinkTabs label="Views" tabs={[{ href: "/a", name: "A", current: true }]} go={nothing} />

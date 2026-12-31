@@ -232,6 +232,9 @@ function plainElements(code, report) {
       // Check gives no ref; Field and Button do.
       if (type === "checkbox") {
         if (!has(tag, /^ref$/)) say("a plain tick box", "Check");
+      } else if (type === "range") {
+        // Slider gives none either.
+        if (!has(tag, /^ref$/)) say("a plain range <input>", "Slider");
       } else if (/^(text|number|date|email|password|search)$/.test(type))
         say(`a plain ${type} <input>`, field(!/^(number|date)$/.test(type)));
       else if (type === "button") say("a plain <input> button", "Button");

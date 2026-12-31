@@ -47,7 +47,7 @@
 - What easily goes wrong? The PNG is made from the SVG by hand, so change both. A missing file is answered with the page itself and 200, so look at the type.
 
 ## Try what cannot be used now
-- What is there? A state "Disabled" on Button, Hold, Radios, Field, Select, Check, Menu and List: the control is faded, its name is not.
+- What is there? A state "Disabled" on Button, Hold, Radios, Field, Select, Check, Slider, Menu and List: the control is faded, its name is not.
 - How does the person get to it? Each of those pages; "Disabled" in "States".
 - How to try it with Playwright? Open `/parts/menu`, press "What to do with the album": the focus is on "Rename" ("Print" above it is disabled) and pointing at "Move to" opens nothing. See tests/parts.spec.ts. With `page.emulateMedia({ forcedColors: "active" })` the item with the keyboard is underlined, on `/parts/menu` also in a submenu.
 - What easily goes wrong? The arrow keys stuck on a disabled item; a submenu opened by pointing (that is script, which `disabled` does not stop); a hover background on a faded item; a swiped action left enabled.
@@ -95,10 +95,16 @@
 - What easily goes wrong? An example too long for one line is cut at large sizes (keep it short there); a wrong entry must still shake with `ref` given; an unseen name leaving a gap, or its error going unseen with it.
 
 ## Read a control's name in the words beside it
-- What is there? "Name beside the box" on Select, "Name beside the choices" on Radios and "Name beside the control" on Labeled (`labelUnseen`): the name is drawn only in the words beside, and screen readers still get it.
+- What is there? "Name beside the box" on Select, "Name beside the choices" on Radios, "Name beside the slider" on Slider and "Name beside the control" on Labeled (`labelUnseen`): the name is drawn only in the words beside, and screen readers still get it.
 - How does the person get to it? "Select", "Radios" or "Labeled" in the list, then the name in "States".
 - How to try it with Playwright? Open `/parts/radios`, check "Card" in the group "Paid in": it stands on the line of the words. See tests/passed-on.spec.ts.
 - What easily goes wrong? A gap left above the control; the control too wide for the column, so it wraps under the words (the column is narrow at 390 and again at 1440, try both).
+
+## Move through a range
+- What is there? On Slider: "Working" (moves of a game in words), "Steps" (a share in steps of 5), "Name beside the slider", "Disabled" (one of a game with no moves) and "Long words".
+- How does the person get to it? "Slider" in the list of parts, under "Buttons and fields".
+- How to try it with Playwright? Open `/parts/slider`, focus the slider "Move" under "Working", press End: "Move 40 of 40". Drag it with `page.mouse`: the words follow. See tests/slider.spec.ts. The words in sight are the first child of `.slider-words`.
+- What easily goes wrong? Words that wrap to another line moving the slider under the finger (their room is kept); long words at 390; a value outside the range; `max` equal to `min`. A reload puts the values back.
 
 ## Choose among tabs
 - What is there? On Tabs: "Working" (the open tab is in the address), "Long words" (the strip scrolls), "A picture above" (a jug over Small, Medium and Large; opens on Medium, not in the address) and "Keeps what was typed" (a field under Bread and under Drinks).

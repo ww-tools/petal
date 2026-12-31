@@ -127,6 +127,16 @@ const [files, setFiles] = useState<File[]>([]);
 />`,
     details: [],
   },
+  slider: {
+    code: `<Slider
+  label="Move"
+  max={40}
+  value={move}
+  onChange={setMove}
+  words={(n) => \`Move \${n} of 40\`}
+/>`,
+    details: ["The words keep the room of the longest, so the slider stays put."],
+  },
   check: {
     code: `<Check
   label="Paid"

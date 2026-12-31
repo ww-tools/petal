@@ -239,6 +239,24 @@ describe("drift: each rule, with a look-alike and an exception", () => {
     expect(found(good, 3)).toEqual([]);
   });
 
+  it("a plain range input is a Slider", () => {
+    const bad = app({
+      "src/a.tsx":
+        'export const a = (\n  <p>\n    <input type="range" max={9} />\n    <input type={"range"} disabled />\n  </p>\n);',
+    });
+    const { findings } = drift(product(bad));
+    expect(findings.filter((f) => f.rule === 3).map((f) => `${f.line} ${f.what}. ${f.use}`)).toEqual([
+      "3 a plain range <input>. Slider from petal/ui",
+      "4 a plain range <input>. Slider from petal/ui",
+    ]);
+    const good = app({
+      "src/a.tsx":
+        'export const a = (\n  <p>\n    <input type="range" ref={at} />\n    <input type="range" list="marks" />\n    <input type="range" /> {/* petal: two thumbs */}\n  </p>\n);',
+    });
+    expect(found(good, 3)).toEqual([]);
+    expect(excepted(good)).toEqual(["src/a.tsx:5"]);
+  });
+
   it("3: a top bar, a way back up and scrolling columns under other names", () => {
     const stuck = "{\n  position: sticky;\n  top: 0;\n}\n";
     const scrolls = "{\n  overflow-y: auto;\n}\n";
