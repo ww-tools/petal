@@ -1,4 +1,4 @@
-import { type FormEvent, useRef, useState } from "react";
+import { type FormEvent, type MouseEvent, useRef, useState } from "react";
 import { Button, Dialog, Field, Menu, Snippet, Tooltip, toast } from "petal";
 import { State } from "./State";
 
@@ -24,6 +24,9 @@ export function Menus() {
           ]}
         />
       </State>
+      <State name="At a card" note="Press the card, right-click it, or use the menu key on it.">
+        <CardMenu />
+      </State>
       <State name="Disabled" note="What cannot be done now is faded and passed over.">
         <Menu
           name="Album"
@@ -48,6 +51,31 @@ export function Menus() {
           ]}
         />
       </State>
+    </>
+  );
+}
+
+function CardMenu() {
+  const [at, setAt] = useState<HTMLElement | null>(null);
+  const open = (event: MouseEvent<HTMLButtonElement>): void => {
+    event.preventDefault();
+    setAt(event.currentTarget);
+  };
+  return (
+    <>
+      <button type="button" className="button second" aria-haspopup="menu" onClick={open} onContextMenu={open}>
+        Water the plants
+      </button>
+      <Menu
+        at={at}
+        onClose={() => setAt(null)}
+        label="What to do with the chore"
+        items={[
+          { name: "Start", act: say("Started") },
+          { name: "Move to", items: [{ name: "Done", act: say("Moved to Done") }] },
+          { name: "Remove", forever: true, act: say("Chore removed") },
+        ]}
+      />
     </>
   );
 }
