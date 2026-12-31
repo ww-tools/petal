@@ -41,6 +41,7 @@ Notes, not orders that outrank a brief.
 
 - rules.ts runs on well over a thousand pages in one check, which has 15 minutes on a busy computer. A question to
   Playwright per control took half of it: ask inside the page (`look`), and Playwright only what stays in doubt.
+- All browser tests as one check outgrew that, so mandalia.json runs two shards. Add a third when one nears the limit.
 
 ### Select
 - A native select cannot wrap its chosen words: `.select-value` shows them over it. What styles the words of `.select`
