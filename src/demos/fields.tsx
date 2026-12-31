@@ -122,6 +122,12 @@ function Unfolds({ words, children }: { words: string; children: string }) {
   );
 }
 
+const dot = (
+  <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true">
+    <circle cx="4" cy="4" r="4" fill="currentColor" />
+  </svg>
+);
+
 /** A made-up signature. */
 const signature = (
   <svg className="signature" width="160" height="48" viewBox="0 0 160 48" aria-hidden="true">
@@ -194,6 +200,25 @@ export function Buttons() {
         <Button kind="bare" className="underlined" onPress={() => toast("The house rules are open")}>
           Read the house rules
         </Button>
+      </State>
+      <State name="One sign" note="On a touch screen each is wide enough for a finger.">
+        <div className="across">
+          <Button label="One less" onPress={() => toast("One less")}>
+            −
+          </Button>
+          <Button label="One more" onPress={() => toast("One more")}>
+            +
+          </Button>
+          <Button label="Move up" onPress={() => toast("Moved up")}>
+            ↑
+          </Button>
+          <Button label="Move down" onPress={() => toast("Moved down")}>
+            ↓
+          </Button>
+          <Button label="Add a dot" picture={dot} onPress={() => slowly(2500).then(() => toast("Dot added"))}>
+            +
+          </Button>
+        </div>
       </State>
     </>
   );
