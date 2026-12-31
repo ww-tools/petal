@@ -19,6 +19,9 @@ type Props = {
   className?: string;
   onKeyDown?: KeyboardEventHandler<HTMLButtonElement>;
   onBlur?: FocusEventHandler<HTMLButtonElement>;
+  onFocus?: FocusEventHandler<HTMLButtonElement>;
+  /** -1 keeps it from Tab, such as for all but one of a grid that the arrow keys move in. */
+  tabIndex?: number;
   /** Shown above the words, such as a signature. Decoration: the words alone name the button. */
   picture?: ReactNode;
 } & (
@@ -68,6 +71,8 @@ export function Button({
   className,
   onKeyDown,
   onBlur,
+  onFocus,
+  tabIndex,
   picture,
   children,
   ...props
@@ -92,6 +97,8 @@ export function Button({
       disabled={disabled}
       onKeyDown={onKeyDown}
       onBlur={onBlur}
+      onFocus={onFocus}
+      tabIndex={tabIndex}
       onClick={(event) => {
         if (!submit) void run(onPress);
         // Enter in a field arrives here too, as a click on the form's first submit button.

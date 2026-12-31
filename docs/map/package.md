@@ -28,3 +28,9 @@
 - How does the person get to it? A product writes it in its own markup, once it has a Petal that knows it.
 - How to try it with Playwright? tests/design-rules.spec.ts, "named frame".
 - What easily goes wrong? The mark on a box around the scroller does nothing; a frame wider than the window still fails as the page; an empty name or a mark around the page is a finding.
+
+## Move among a product's buttons with the arrow keys
+- What is there? `Button` passes `tabIndex`, `onFocus`, `onKeyDown`, `onBlur` and `ref` to the `<button>` (petal/ui/Button.tsx); the grid and its arrow keys are the product's own. No screen in Petal.
+- How does the person get to it? A product gives `tabIndex={0}` to one button and `-1` to the others.
+- How to try it with Playwright? tests/passed-on.spec.ts, "tabIndex": Tab goes past a button with -1.
+- What easily goes wrong? If no button keeps 0, Tab skips them all, such as after the one that had it is removed.

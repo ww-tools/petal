@@ -87,6 +87,7 @@ function App() {
         className="mine"
         onKeyDown={(e) => log.push("button key " + e.key)}
         onBlur={() => log.push("button blur")}
+        onFocus={() => log.push("button focus")}
         onPress={() => setOpen(!open)}
       >
         More
@@ -94,6 +95,7 @@ function App() {
       <p id="more" hidden={!open}>Anna</p>
       <Button onPress={() => opener.current?.focus()}>Give back</Button>
       <Button onPress={() => {}}>Plain</Button>
+      <Button tabIndex={-1} onPress={() => {}}>Passed by</Button>
       <div id="narrow" style={{ width: 200 }}>
         <Button picture={picture} onPress={() => new Promise((done) => setTimeout(done, 2000))}>Sign</Button>
       </div>
@@ -204,7 +206,7 @@ test("a button gives its ref and shows a picture above its name", async ({ page 
   await expect(more).toBeFocused();
   await more.press("a");
   await more.blur();
-  expect(await logged(page)).toEqual(["button key a", "button blur"]);
+  expect(await logged(page)).toEqual(["button focus", "button key a", "button blur"]);
 
   const sign = button(page, "Sign");
   const picture = sign.locator(".button-picture");
@@ -227,6 +229,21 @@ test("a button gives its ref and shows a picture above its name", async ({ page 
   expect([busy.width, busy.height]).toEqual([before.width, before.height]);
   await expect(sign.locator(".busy-words")).toHaveCSS("opacity", "0");
   await expect(button(page, "Send").locator(".button-picture")).toBeVisible();
+});
+
+test("Button: pass on tabIndex and onFocus", async ({ page }) => {
+  await open(page);
+  await button(page, "Plain").focus();
+  await expect(button(page, "Plain")).not.toHaveAttribute("tabindex");
+  // Tab goes past the one with -1, which can still be given the focus.
+  await page.keyboard.press("Tab");
+  await expect(button(page, "Sign")).toBeFocused();
+  await expect(button(page, "Passed by")).toHaveAttribute("tabindex", "-1");
+  await button(page, "Passed by").focus();
+  await expect(button(page, "Passed by")).toBeFocused();
+  expect(await logged(page)).toEqual([]);
+  await button(page, "More").focus();
+  expect(await logged(page)).toEqual(["button focus"]);
 });
 
 test("a field passes on example, keyboard, keys, cursor, direction and font", async ({ page }) => {
