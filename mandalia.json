@@ -4,7 +4,7 @@
   "checks": [
     { "name": "format", "run": "biome format ." },
     { "name": "lint and types", "run": "node tools/package.mjs && biome lint . && tsc --noEmit" },
-    { "name": "design rules", "run": "node petal/design/check.mjs petal src index.html" },
+    { "name": "design rules", "run": "node petal/design/check.mjs petal src index.html public" },
     { "name": "nothing kept beside Petal", "run": "node petal/design/drift.mjs" },
     { "name": "tests", "run": "vitest run" },
     { "name": "build", "run": "vite build" },

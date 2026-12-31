@@ -34,3 +34,9 @@
 - How does the person get to it? A product gives `tabIndex={0}` to one button and `-1` to the others.
 - How to try it with Playwright? tests/passed-on.spec.ts, "tabIndex": Tab goes past a button with -1.
 - What easily goes wrong? If no button keeps 0, Tab skips them all, such as after the one that had it is removed.
+
+## Keep a picture's own colors in a product's design check
+- What is there? Literal and named colors in an .svg file are no finding (`report` in `check()`, petal/design/check.mjs; petal/DESIGN.md, "Checked automatically"). No screen.
+- How does the person get to it? A product puts its approved picture in public/ or src/ as it is.
+- How to try it with Playwright? Not a page: design/check.test.mjs, or `node petal/design/check.mjs public`.
+- What easily goes wrong? Gradients, shadows, fonts, sparkles and button words are still findings there; a drawing inside code is still held to the colors.

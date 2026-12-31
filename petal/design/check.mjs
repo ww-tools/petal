@@ -701,7 +701,10 @@ export function check(root = process.cwd(), folders = FOLDERS) {
     const excused = new Set();
     const source = readFileSync(join(root, path), "utf8").replaceAll("\r\n", "\n");
     const code = uncomment(source, kind, excused);
+    // A picture shown as an icon or in an <img> cannot see the page's color variables.
+    const picture = path.endsWith(".svg");
     const report = (rule, at, why) => {
+      if (picture && rule === "color" && /^(literal|named) color/.test(why)) return;
       const line = lineOf(code, at);
       if (!excused.has(line)) add(line, rule, why);
     };
