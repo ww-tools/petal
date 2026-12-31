@@ -41,6 +41,7 @@ export { ScrollColumns } from "./ScrollColumns";
 export { Select } from "./Select";
 export { SideList } from "./SideList";
 export { Skeleton } from "./Skeleton";
+export { Slider } from "./Slider";
 export { Snippet } from "./Snippet";
 export { type Column, Table } from "./Table";
 export { Tabs } from "./Tabs";

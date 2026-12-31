@@ -7,6 +7,7 @@ import {
   Form,
   Hold,
   Select,
+  Slider,
   toast,
   useDraft,
   useSaved,
@@ -527,6 +528,56 @@ export function Selects() {
         <div className="stack narrow">
           <Select label="Currency" disabled words={{ eur: "Euro" }} value="eur" onChoose={() => {}} />
           <Select label="Language" disabled quiet words={{ en: "English" }} value="en" onChoose={() => {}} />
+        </div>
+      </State>
+    </>
+  );
+}
+
+export function Sliders() {
+  const [move, setMove] = useState(12);
+  const [share, setShare] = useState(50);
+  const [beside, setBeside] = useState(3);
+  const [leg, setLeg] = useState(1);
+  return (
+    <>
+      <State name="Working" note="Drag it, press on it, or use the arrow keys, Home and End.">
+        <div className="narrow">
+          <Slider label="Move" max={40} value={move} onChange={setMove} words={(n) => `Move ${n} of 40`} />
+        </div>
+      </State>
+      <State name="Steps" note="In steps of 5.">
+        <div className="narrow">
+          <Slider label="Your share" max={100} step={5} value={share} onChange={setShare} words={(n) => `${n} %`} />
+        </div>
+      </State>
+      <State name="Name beside the slider" note="The words beside it name it, so only screen readers get its own name.">
+        <div className="narrow">
+          <span>Nights at the house</span>
+          <Slider label="Nights at the house" labelUnseen min={1} max={14} value={beside} onChange={setBeside} />
+        </div>
+      </State>
+      <State name="Disabled" note="A game with no moves has nothing to move through.">
+        <div className="stack narrow">
+          <Slider label="Move" max={40} value={12} disabled onChange={() => {}} words={(n) => `Move ${n} of 40`} />
+          <Slider label="New game" max={0} value={0} disabled onChange={() => {}} words={() => "No moves yet"} />
+        </div>
+      </State>
+      <State name="Long words">
+        <div className="narrow">
+          <Slider
+            label="How far along the walk around the lake that we took last summer"
+            max={2}
+            value={leg}
+            onChange={setLeg}
+            words={(n) =>
+              [
+                "At the house",
+                "Halfway, at the boat shed where the oars are kept and the path turns uphill",
+                "Donaudampfschifffahrtsgesellschaftskapitänswitwenversicherung",
+              ][n] ?? ""
+            }
+          />
         </div>
       </State>
     </>

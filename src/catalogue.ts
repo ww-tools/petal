@@ -49,6 +49,12 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
       { slug: "labeled", title: "Labeled", parts: ["Labeled"], use: "For a small name over any control." },
       { slug: "radios", title: "Radios", parts: ["Radios"], use: "To choose one of a few values, all in sight." },
       { slug: "select", title: "Select", parts: ["Select"], use: "To choose one of a fixed set of values." },
+      {
+        slug: "slider",
+        title: "Slider",
+        parts: ["Slider"],
+        use: "To move through a range, such as the moves of a game.",
+      },
       { slug: "check", title: "Check", parts: ["Check"], use: "For something that is either on or off." },
       { slug: "hold", title: "Hold", parts: ["Hold"], use: "For a button that must not be pressed by accident." },
       {

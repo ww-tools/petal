@@ -1,4 +1,4 @@
-/* Choices, words edited in place, forms, help, names over controls and radio buttons. */
+/* Choices, words edited in place, forms, help, names over controls, radio buttons and sliders. */
 .choices {
   display: grid;
   /* An answer is a container (for the two columns below), so its words give it no width. The first column asks for
@@ -246,6 +246,58 @@
   min-width: 0;
 }
 .radios:disabled .radio {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* The name at the left, the value in words at the right. The words' column is as wide as their longest, so no line of
+   theirs or of the name comes or goes as the value changes. */
+.slider {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.slider-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(60%);
+  align-items: baseline;
+  column-gap: var(--s3);
+}
+.slider-head > label {
+  overflow-wrap: anywhere;
+}
+.slider-words {
+  display: grid;
+  grid-column: 2;
+  justify-items: end;
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+/* With no name in sight, the words have the whole line. */
+.slider-head > .unseen + .slider-words {
+  grid-column: 1 / -1;
+}
+.slider-words > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  max-width: 100%;
+}
+.slider-room {
+  visibility: hidden;
+}
+.slider-room::before {
+  content: attr(data-words);
+}
+.slider > input {
+  width: 100%;
+  min-width: 0;
+  height: var(--control);
+  margin: 0;
+  accent-color: var(--line);
+  cursor: pointer;
+}
+/* Only the control fades, as a tick box does: its name and value are still read. */
+.slider > input:disabled {
   opacity: 0.55;
   cursor: default;
 }
