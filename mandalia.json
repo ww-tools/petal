@@ -8,7 +8,8 @@
     { "name": "nothing kept beside Petal", "run": "node petal/design/drift.mjs" },
     { "name": "tests", "run": "vitest run" },
     { "name": "build", "run": "vite build" },
-    { "name": "browser tests", "run": "playwright test" }
+    { "name": "browser tests, first half", "run": "playwright test --shard=1/2" },
+    { "name": "browser tests, second half", "run": "playwright test --shard=2/2" }
   ],
   "run": { "command": "node server.js", "health": "/api/health", "pages": "dist" },
   "schedules": []
