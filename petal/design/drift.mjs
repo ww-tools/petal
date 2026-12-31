@@ -214,7 +214,10 @@ function plainElements(code, report) {
     const beyondButton = () =>
       has(tag, /^(aria-haspopup|popovertarget|popoverTarget|draggable)$/) ||
       has(tag, /^on(Pointer|Mouse|Touch|Drag|pointer|mouse|touch|drag|[Kk]ey([Uu]p|[Pp]ress))/);
-    if (role && ROLES[role]) say(`an element with role ${role}, made here`, ROLES[role]);
+    // On an input or a button too, which the rules below would pass over. Switch gives no ref, as Check.
+    if (role === "switch") {
+      if (!has(tag, /^ref$/)) say("a switch made here", "Switch");
+    } else if (role && ROLES[role]) say(`an element with role ${role}, made here`, ROLES[role]);
     else if (role) continue;
     else if (name === "button") {
       const type = value(tag, "type");

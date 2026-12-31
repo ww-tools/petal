@@ -40,6 +40,7 @@ import {
   SideList,
   Skeleton,
   Slider,
+  Switch,
   Snippet,
   setLook,
   Table,
@@ -171,6 +172,11 @@ function Note() {
 function Paid() {
   const [paid, setPaid] = useState(false);
   return <Check label="Paid" checked={paid} onChange={setPaid} />;
+}
+
+function Reminders() {
+  const [on, setOn] = useState(true);
+  return <Switch label="Reminders" checked={on} onChange={setOn} />;
 }
 
 function PhotoMenu() {
@@ -755,6 +761,7 @@ export const previews: Record<string, ComponentType<PreviewProps>> = {
   select: Repeats,
   slider: Moves,
   check: Paid,
+  switch: Reminders,
   hold: () => <Hold onHeld={say("Photo deleted")}>Delete photo</Hold>,
   confirm: () => <Confirm name="Delete group" onYes={say("Group deleted")} />,
   menu: PhotoMenu,

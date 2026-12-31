@@ -70,6 +70,8 @@ Notes, not orders that outrank a brief.
 ### Colors
 - A variable that names a color with var() (--light-rule) is worked out where it is declared: declare it in the color
   block of tokens.css, or a part with data-colors keeps the page's.
+- No design check measures a control's edge or mark. --rule-2 on --field is under 3:1 (sage by lamplight): Switch uses
+  --soft, and tests/switch.spec.ts measures every set.
 
 ### Light
 - `shine` changes `data-light` a moment later (view transition): a write right after it is undone by it, and a second

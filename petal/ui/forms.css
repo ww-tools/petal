@@ -1,4 +1,4 @@
-/* Choices, words edited in place, forms, help, names over controls, radio buttons and sliders. */
+/* Choices, words edited in place, forms, help, names over controls, radio buttons, sliders and switches. */
 .choices {
   display: grid;
   /* An answer is a container (for the two columns below), so its words give it no width. The first column asks for
@@ -312,6 +312,79 @@
 .slider > input:disabled {
   opacity: 0.55;
   cursor: default;
+}
+
+/* The browser's own checkbox is the track; the knob lies over it, at the left while off and at the right while on. */
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: var(--control);
+  min-height: var(--control);
+  cursor: pointer;
+}
+/* With its name unseen, the switch is in the middle of what takes the press. */
+.switch-row:has(> .unseen) {
+  justify-content: center;
+}
+.switch-words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.switch-box {
+  display: grid;
+  flex: none;
+}
+.switch-box > * {
+  grid-area: 1 / 1;
+}
+.switch {
+  appearance: none;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--soft);
+  border-radius: var(--s3);
+  background: var(--field);
+  cursor: pointer;
+}
+.switch:checked {
+  border-color: var(--line);
+  background: var(--line);
+}
+.switch-knob {
+  align-self: center;
+  justify-self: start;
+  width: 16px;
+  height: 16px;
+  margin-left: var(--s1);
+  border-radius: 50%;
+  background: var(--soft);
+  pointer-events: none;
+  transition:
+    translate var(--quick),
+    background-color var(--quick);
+}
+.switch:checked + .switch-knob {
+  background: var(--ground);
+  translate: 16px;
+}
+/* Only the control fades: its name is still read. */
+.switch-box:has(> :disabled) {
+  opacity: 0.55;
+}
+.switch-row:has(:disabled),
+.switch:disabled {
+  cursor: default;
+}
+/* The browser's own box tells on from off there. */
+@media (forced-colors: active) {
+  .switch {
+    appearance: auto;
+  }
+  .switch-knob {
+    display: none;
+  }
 }
 
 .writing {
