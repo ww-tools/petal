@@ -109,3 +109,68 @@ it("petal-move writes the address of a release, which passes petal-drift, and ke
   expect(move(root, address).changed).toEqual([]);
   expect(drift(root).findings.filter((f) => f.rule === 9)).toEqual([]);
 });
+
+it("petal-move changes a command quoted in a test as it does in package.json", () => {
+  const [check, drifted] = ["node vendor/petal/design/check.mjs", "node ./vendor/petal/design/drift.mjs"];
+  const settings = JSON.stringify({ scripts: { check: `${check} src && ${drifted}` } });
+  const run = [
+    `execSync("${check}");`,
+    `exec("${drifted}", done);`,
+    `spawn("${check} src", { shell: true });`,
+    `spawnSync("node", ["vendor/petal/design/drift.mjs"]);`,
+  ];
+  const root = product({
+    "package.json": settings,
+    "mandalia.json": JSON.stringify({ checks: [{ run: drifted }] }),
+    "petal-1.2.3.tgz": "",
+    "tests/check.spec.ts": `expect(a).toContain('${check} src && ${drifted}');\nexpect(b).toBe(\`${check}\`);\n`,
+    "tests/run.spec.mjs": run.join("\n"),
+  });
+  move(root, "1.2.3");
+  expect(JSON.parse(read(root, "package.json")).scripts.check).toBe("petal-check src && petal-drift");
+  expect(JSON.parse(read(root, "mandalia.json")).checks[0].run).toBe("petal-drift");
+  expect(read(root, "tests/check.spec.ts")).toBe(
+    "expect(a).toContain('petal-check src && petal-drift');\nexpect(b).toBe(`petal-check`);\n",
+  );
+  expect(read(root, "tests/run.spec.mjs")).toBe(run.join("\n").replaceAll("vendor/petal", "node_modules/petal"));
+  expect(move(root, "1.2.3").changed).toEqual([]);
+});
+
+const folderNamed = `for (const folder of ["src", "vendor"]) look(folder);
+const all = join(root, 'vendor');
+const also = join(root, \`vendor\`);
+const both = ["vendor", readFileSync("vendor/petal/x.zip")];
+const other = "vendors";
+`;
+const listed = (left) => left.filter((line) => line.startsWith("tests/")).map((line) => line.split(": ")[0]);
+
+it("petal-move removes an empty vendor folder and lists the lines that name it", () => {
+  const root = product({
+    "package.json": PACKAGE,
+    "petal-1.2.3.tgz": "",
+    "tests/folders.spec.ts": folderNamed,
+    "notes.md": 'The folder "vendor" held it.\n',
+  });
+  const { left } = move(root, "1.2.3");
+  expect(existsSync(join(root, "vendor"))).toBe(false);
+  expect(read(root, "tests/folders.spec.ts")).toBe(folderNamed);
+  expect(listed(left)).toEqual([1, 2, 3, 4].map((line) => `tests/folders.spec.ts:${line}`));
+  expect(left).toContain("tests/folders.spec.ts:2: const all = join(root, 'vendor');");
+  expect(left.filter((line) => line.startsWith("notes.md"))).toEqual([]);
+  expect(move(root, "1.2.3").changed).toEqual([]);
+});
+
+it("petal-move does not list the vendor folder while another library is in it or on an update", () => {
+  const files = { "package.json": PACKAGE, "petal-1.2.3.tgz": "", "tests/a.spec.ts": 'look("vendor");\n' };
+  const alone = product(files);
+  expect(listed(move(alone, "1.2.3").left)).toEqual(["tests/a.spec.ts:1"]);
+  writeFileSync(join(alone, "petal-1.3.0.tgz"), "");
+  expect(listed(move(alone, "1.3.0").left)).toEqual([]);
+
+  // Any file keeps the folder, also one that is not looked into.
+  for (const other of ["vendor/charts/index.ts", "vendor/logo.png"]) {
+    const root = product({ ...files, [other]: "" });
+    expect(listed(move(root, "1.2.3").left), other).toEqual([]);
+    expect(existsSync(join(root, other)), other).toBe(true);
+  }
+});

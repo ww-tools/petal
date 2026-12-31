@@ -6,7 +6,17 @@
 // Run with a newer file, it updates a product that has moved, and removes the older files from the product root.
 // It changes what it can tell for sure and lists the rest. Running it again changes nothing. Only Node, no packages.
 // It does not run npm: package-lock.json and node_modules are up to whoever runs it.
-import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { RELEASE } from "./design/drift.mjs";
@@ -24,11 +34,16 @@ const PATHS = (file) => CODE.test(file) || /\.(css|html?)$/.test(file) || /^(pac
 const SPECIFIER =
   /(\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|\bmock\s*\(\s*|@import\s+(?:url\(\s*)?)(["'`])([^"'`\n]+)\2/g;
 const COMMAND = /\bnode\s+(?:\.\/)?vendor\/petal\/design\/(check|drift)\.mjs/g;
+/** A line that runs a command itself. There the short name would be found only with node_modules/.bin on the PATH. */
+const RUNS = /\b(?:exec\w*|spawn\w*|fork)\s*\(/;
 const PATH = /((?:\.{1,2}\/|\/)*)(?<![\w-])vendor\/petal(?![\w.-])(\/[\w./-]*)?/g;
 /** The name `npm run pack` gives the file of a version. */
 const PACKED = /^petal-(\d+\.\d+\.\d+(?:-[\w.]+)?)\.tgz$/;
 const PIECES = /(["'])vendor\1(\s*,\s*)(["'])petal\3/g;
 const LEFT = /vendor\/petal(?![\w-])|["']vendor["']\s*,\s*["']petal["']/;
+
+/** The folder's name alone, as code puts a path together from it. */
+const FOLDER = /(["'`])vendor\1/;
 
 /** Every file of the product, as paths from its root. Its copy of Petal goes away, so it is not looked into. */
 function walk(root, folder = "") {
@@ -91,10 +106,17 @@ function inPackage(rest) {
   return !path || existsSync(join(PETAL, path));
 }
 
+/** A line of code with the commands it quotes, not those it runs, as package.json is to have them. */
+function quoted(line) {
+  if (RUNS.test(line)) return line;
+  return line.replace(COMMAND, (whole, check, at) => (/["'`]/.test(line.slice(0, at)) ? `petal-${check}` : whole));
+}
+
 /** The text of one file as it is after the move. */
 function moved(file, text, names) {
   let next = text;
   if (/^(package|mandalia)\.json$/.test(file)) next = next.replace(COMMAND, "petal-$1");
+  if (CODE.test(file)) next = next.split("\n").map(quoted).join("\n");
   if (CODE.test(file) || /\.(css|html?)$/.test(file))
     next = next.replace(SPECIFIER, (whole, start, quote, spec, at, all) => {
       const rest = inCopy(file, spec);
@@ -195,9 +217,14 @@ export function move(root, given) {
     if (next !== text) changed.push(file);
   }
   for (const file of changed) writeFileSync(join(root, file), texts.get(file));
+  let emptied = false;
   if (copy) {
     rmSync(join(root, COPY), { recursive: true, force: true });
     changed.push(`${COPY}/ (removed)`);
+    // Git keeps no empty folder, so a fresh checkout would not have it.
+    const vendor = join(root, "vendor");
+    emptied = lstatSync(vendor).isDirectory() && readdirSync(vendor).length === 0;
+    if (emptied) rmdirSync(vendor);
   }
   for (const name of older) {
     rmSync(join(root, name));
@@ -208,7 +235,8 @@ export function move(root, given) {
     text.split("\n").forEach((line, i) => {
       // Another library is never changed here, but one that reaches into the copy no longer finds it.
       const reaches = [...line.matchAll(SPECIFIER)].some((m) => inCopy(file, m[3]) !== null);
-      if (file.startsWith("vendor/") ? reaches : LEFT.test(line)) left.push(`${file}:${i + 1}: ${line.trim()}`);
+      const named = LEFT.test(line) || (emptied && CODE.test(file) && FOLDER.test(line));
+      if (file.startsWith("vendor/") ? reaches : named) left.push(`${file}:${i + 1}: ${line.trim()}`);
     });
   }
   const unitTests = /"vitest"\s*:/.test(before);

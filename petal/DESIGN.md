@@ -68,7 +68,7 @@ npm exec --package=./petal-<version>.tgz -- petal-move petal-<version>.tgz
 npm install
 ```
 
-It takes out vendor/petal, puts petal in package.json, and changes imports, CSS imports, paths, the checks in mandalia.json and scripts in package.json. It lists what it could not change; running it again changes nothing. `petal-move` also takes a release address: `npm exec --package=<address> -- petal-move <address>`. A version alone (`petal-move 1.2.3`) means the file petal-1.2.3.tgz in the product root; when that is not there, nothing is changed.
+It takes out vendor/petal, puts petal in package.json, and changes imports, CSS imports, paths, the checks in mandalia.json and scripts in package.json. A check's command quoted in a test becomes `petal-check` or `petal-drift` too, except on a line that runs it (`execSync` and the like), where it points into node_modules/petal. vendor/ goes too when nothing else is in it; then the lines of code that name only the folder (`"vendor"`) are listed, for you to change as each test means. It lists what it could not change; running it again changes nothing. `petal-move` also takes a release address: `npm exec --package=<address> -- petal-move <address>`. A version alone (`petal-move 1.2.3`) means the file petal-1.2.3.tgz in the product root; when that is not there, nothing is changed.
 
 A product that has not moved keeps its copy in vendor/petal, changes nothing in it, and imports by path (`"../vendor/petal/ui"`).
 
