@@ -235,6 +235,8 @@ Beside the names in tokens.css, only these values may be written for margin, pad
 
 An exception in a file needs a comment on that line that starts with `design:` and says why, such as `padding-right: 26px; /* design: room for the arrow */`. A link inside a sentence may be lower than 36 px, and on a phone smaller than 44 px.
 
+A picture file that ends in .svg needs no such comment for its literal and named colors: shown as an icon or in an `<img>`, it cannot see the page's color variables. Every other rule holds in it, gradients and shadows too. A drawing written inside a .tsx, .ts, .js or .html file takes its colors from the variables, as everything there does.
+
 The browser checks have one exception, for a person's own document shown in the product, such as the pages of their PDF: its sizes and colors are theirs, not the product's. Mark the box that holds it, and say what it holds: `<div data-design-document="the pages of the person's PDF">`. Do not hide such layers in a test, which hides real faults too.
 
 - Left out, for that box and everything in it: control-height, control-width, field-text, bar-height, clipped-text, contrast and sideways scrolling of a part. So a box that scrolls a wide document sideways carries the mark itself, or is inside the box that does.

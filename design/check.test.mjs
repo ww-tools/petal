@@ -37,7 +37,6 @@ const bad = {
     ["src/a.ts", 'export const brand = "#a0b1c2";', 1],
     ["src/a.ts", 'el.style.background = "hsl(1 2% 3%)";', 1],
     ["index.html", '<body style="color: black"></body>', 1],
-    ["public/a.svg", '<svg>\n<rect fill="#000"/>\n</svg>', 2],
   ],
   spacing: [
     ["src/a.css", "a { margin-top: 13px; }", 1],
@@ -103,6 +102,32 @@ for (const [rule, cases] of Object.entries(bad)) {
     });
   });
 }
+
+it("colors written out in an .svg file are allowed", () => {
+  for (const text of [
+    '<svg>\n<rect fill="#000"/>\n</svg>',
+    '<svg><rect fill="red" stroke="rgb(0 0 0)"/></svg>',
+    '<svg><rect style="fill: #9e2c55; stroke: white"/></svg>',
+    "<svg>\n<style>\n  rect { fill: oklch(50% 0.1 20); stroke: Black; }\n</style>\n<rect/>\n</svg>",
+  ])
+    expect(found("public/a.svg", text)).toEqual([]);
+});
+
+it("an .svg file is still held to the other rules, and a drawing in code to the colors", () => {
+  for (const [text, rule] of [
+    ['<svg><text font-size="13">x</text></svg>', "font-size"],
+    ['<svg><text font-family="Arial">x</text></svg>', "font-family"],
+    ['<svg><rect style="fill: linear-gradient(#000, #fff)"/></svg>', "color"],
+    ['<svg><rect style="filter: drop-shadow(0 0 1px #000)"/></svg>', "color"],
+    ["<svg><style>rect { box-shadow: 0 0 1px #000; }</style></svg>", "color"],
+    ["<svg><text>\u2728</text></svg>", "sparkle"],
+    ["<svg><button>Submit</button></svg>", "button-label"],
+  ])
+    expect(found("public/a.svg", text)).toEqual([`public/a.svg:1 ${rule}`]);
+  expect(found("public/sparkles.svg", '<svg><rect fill="#000"/></svg>')).toEqual(["public/sparkles.svg:1 sparkle"]);
+  const drawn = 'const a = (\n  <svg>\n    <rect fill="#000"/>\n  </svg>\n);';
+  expect(found("src/a.tsx", drawn)).toEqual(["src/a.tsx:3 color"]);
+});
 
 describe("what passes", () => {
   it.each([
