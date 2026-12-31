@@ -62,7 +62,7 @@ export const groups: readonly { name: string; entries: readonly Entry[] }[] = [
   {
     name: "Menus and dialogs",
     entries: [
-      { slug: "menu", title: "Menu", parts: ["Menu"], use: "For a few things to do, under one button." },
+      { slug: "menu", title: "Menu", parts: ["Menu"], use: "For a few things to do, under one button or at a card." },
       {
         slug: "tooltip",
         title: "Tooltip",

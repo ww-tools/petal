@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { Hold } from "./Hold";
 import { place, placeBeside } from "./place";
 import "./overlays.css";
@@ -19,20 +20,42 @@ export type MenuItem =
   | { name: string; act: () => void; forever?: boolean; disabled?: boolean; items?: never }
   | { name: string; items: readonly MenuItem[]; disabled?: boolean; act?: never };
 
-interface Props {
-  /** What the button shows: a few words, or a picture marked `aria-hidden`. */
-  name: ReactNode;
-  /** The name of the button and its menu for screen readers. */
+interface Shared {
+  /** The name of the menu, and of its button, for screen readers. */
   label: string;
   items: readonly MenuItem[];
+}
+
+interface ButtonProps extends Shared {
+  /** What the button shows: a few words, or a picture marked `aria-hidden`. */
+  name: ReactNode;
   /** Added to the button's classes, to place or shape it. */
   className?: string;
   /** Passed on to the button, such as `ref` or pointer handlers. */
   button?: Omit<ComponentProps<"button">, "type" | "className" | "popoverTarget" | "aria-label" | "children">;
+  at?: never;
+  onClose?: never;
 }
 
-/** A button that opens a short list of things to do. Works by pointer, by touch and by keyboard. */
-export function Menu({ name, label, items, className, button }: Props) {
+interface AtProps extends Shared {
+  /** The element the menu is open at, or null while it is closed. */
+  at: HTMLElement | null;
+  /** The menu has closed itself: set `at` to null. */
+  onClose: () => void;
+  name?: never;
+  className?: never;
+  button?: never;
+}
+
+/**
+ * A short list of things to do, under its own button or, with `at`, at any element. Works by pointer, by touch and by
+ * keyboard.
+ */
+export function Menu(props: ButtonProps | AtProps) {
+  return props.at === undefined ? <ButtonMenu {...props} /> : <AtMenu {...props} />;
+}
+
+function ButtonMenu({ name, label, items, className, button }: ButtonProps) {
   const id = useId();
 
   const opened = (list: HTMLElement): void => {
@@ -64,10 +87,78 @@ export function Menu({ name, label, items, className, button }: Props) {
   );
 }
 
+/**
+ * The menu without a button. The product may open it while a mouse button or a finger is still down (a long press),
+ * and the browser closes an "auto" popover opened then as soon as that lets go. So this one is "manual" and closes
+ * itself.
+ */
+function AtMenu({ at, onClose, label, items }: AtProps) {
+  const id = useId();
+  const closing = useRef(onClose);
+  closing.current = onClose;
+  const hide = useRef<() => void>(undefined);
+
+  // Committed at once, so that an item which opens the menu again is not undone by this.
+  const done = (): void => {
+    hide.current?.();
+    flushSync(() => closing.current());
+  };
+
+  useEffect(() => {
+    const list = document.getElementById(id);
+    if (at === null || list === null) return;
+    const before = document.activeElement as HTMLElement | null;
+    list.showPopover();
+    place(at, list);
+    first(list)?.focus();
+
+    const shut = (): void => {
+      if (!list.matches(":popover-open")) return;
+      const inside = list.contains(document.activeElement);
+      for (const sub of list.querySelectorAll<HTMLElement>(".menu:popover-open")) sub.hidePopover();
+      list.hidePopover();
+      if (!inside) return;
+      // Back to where the keyboard was; the page itself is no such place.
+      (before?.isConnected && before !== document.body ? before : at).focus();
+    };
+    hide.current = shut;
+    const close = (): void => {
+      shut();
+      closing.current();
+    };
+    const pressed = (event: Event): void => {
+      if (!list.contains(event.target as Node)) close();
+    };
+    const escaped = (event: globalThis.KeyboardEvent): void => {
+      // A submenu or a button being held has its own use for Escape.
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      // Also keeps a dialog around the menu open.
+      event.preventDefault();
+      close();
+    };
+    document.addEventListener("pointerdown", pressed, true);
+    document.addEventListener("keydown", escaped);
+    return () => {
+      document.removeEventListener("pointerdown", pressed, true);
+      document.removeEventListener("keydown", escaped);
+      shut();
+    };
+  }, [at, id]);
+
+  // What it was opened at has left the page: what the items would do has no place any more.
+  useEffect(() => {
+    if (at !== null && !at.isConnected) closing.current();
+  });
+
+  return <List id={id} manual label={label} items={items} done={done} />;
+}
+
 interface ListProps {
   id: string;
   label: string;
   items: readonly MenuItem[];
+  /** Closed by script only, not by the browser. */
+  manual?: boolean;
   /** Closes the whole menu. */
   done: () => void;
   onOpen?: (list: HTMLElement) => void;
@@ -133,7 +224,7 @@ function heading(from: Point, to: Point, list: Element, sub: Element): boolean {
   return turns.every((t) => t >= 0) || turns.every((t) => t <= 0);
 }
 
-function List({ id, label, items, done, onOpen, onShown, back }: ListProps) {
+function List({ id, label, items, manual, done, onOpen, onShown, back }: ListProps) {
   const resting = useRef<number>(undefined);
   const last = useRef<Point>(undefined);
   useEffect(() => () => clearTimeout(resting.current), []);
@@ -195,10 +286,11 @@ function List({ id, label, items, done, onOpen, onShown, back }: ListProps) {
   return (
     <div
       id={id}
-      popover="auto"
+      popover={manual ? "manual" : "auto"}
       role="menu"
       aria-label={label}
       className="menu"
+      onContextMenu={(event) => event.preventDefault()}
       onKeyDown={walk}
       onPointerDown={keep}
       onPointerMove={hover}

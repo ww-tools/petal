@@ -158,6 +158,14 @@ const [files, setFiles] = useState<File[]>([]);
   name="Photo"
   label="What to do with the photo"
   items={[{ name: "Rename", act: rename }]}
+/>
+
+// Without a button, at any element:
+<Menu
+  at={card}
+  onClose={() => setCard(null)}
+  label="What to do with the chore"
+  items={items}
 />`,
     details: [grows, "A submenu stays open while the pointer travels to it.", hold],
   },
