@@ -114,6 +114,33 @@ test("a slider says once that a drag has ended", async ({ page }) => {
   await input.fill("7");
   await page.clock.runFor(1);
   await says(3, 7);
+
+  // A finger's drag while another finger already rests elsewhere: that one is the screen's first, not the slider's.
+  const touch = await page.context().newCDPSession(page);
+  const rests = { x: 2, y: 2, id: 0 };
+  const finger = (part: number, id = 1) => ({ x: at(part)[0], y: at(part)[1], id });
+  const touches = (type: "touchStart" | "touchMove" | "touchEnd", ...touchPoints: (typeof rests)[]) =>
+    touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+  await touches("touchStart", rests);
+  await touches("touchStart", rests, finger(0.25));
+  for (const part of [0.4, 0.55, 0.75]) await touches("touchMove", rests, finger(part));
+  await expect(input).not.toHaveValue("7");
+  await page.clock.runFor(2000);
+  await says(3, 7);
+  // A second finger on the same slider is no new press.
+  await touches("touchStart", rests, finger(0.75), finger(0.5, 2));
+  await touches("touchMove", rests, finger(0.6), finger(0.5, 2));
+  await page.clock.runFor(2000);
+  await says(3, 7);
+  await touches("touchEnd", finger(0.5, 2));
+  await touches("touchMove", rests, finger(0.65));
+  await page.clock.runFor(2000);
+  await says(3, 7);
+  await touches("touchEnd", finger(0.65));
+  await says(4, Number(await input.inputValue()));
+  await touches("touchEnd");
+  await page.clock.runFor(2000);
+  await says(4, Number(await input.inputValue()));
 });
 
 test("a slider says once that a run of key presses has ended", async ({ page }) => {

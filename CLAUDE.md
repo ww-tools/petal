@@ -59,6 +59,7 @@ Notes, not orders that outrank a brief.
 
 ### Dragging
 - A finger's scroll is stopped only by a `touchmove` listener that is not passive and was on the element before the touch: React's `onTouchMove` cannot, and `touch-action` is read when the finger lands. Try by real touches (CDP `Input.dispatchTouchEvent`); Playwright's mouse shows none of it.
+- A pointer's `isPrimary` is about the whole screen, not the part: with a thumb resting anywhere, the finger that drags is not primary.
 
 ### Catalogue
 - A part's page with `.chore-board` in it is laid out as a board, over the whole width: give another demo's cards a

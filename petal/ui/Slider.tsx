@@ -98,8 +98,9 @@ function useChangeEnd(onChangeEnd: Props["onChangeEnd"]) {
     },
     handlers: {
       onPointerDown(e: PointerEvent) {
-        // A second finger is no new press.
-        if (!e.isPrimary) return;
+        // A second finger on this slider is no new press. isPrimary alone is about the whole screen: the only finger here
+        // is not primary while another rests elsewhere.
+        if (!e.isPrimary && now.current.pointer !== undefined) return;
         release();
         end();
         if (e.button !== 0) return;
