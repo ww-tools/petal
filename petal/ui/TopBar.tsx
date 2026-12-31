@@ -18,6 +18,9 @@ interface Props {
   where?: ReactNode;
   /** One or two actions for the whole product. */
   children?: ReactNode;
+  /** How things stand for the whole product, such as a Select of what is shown with a line or two of status: at the
+   *  far right, on a row of its own when narrow. */
+  status?: ReactNode;
   /** One line on where one is: tabs, filters or column heads. */
   under?: ReactNode;
 }
@@ -28,7 +31,7 @@ const load = (to: string): void => location.assign(to);
  * The top of every page, which stays in sight. What it covers when the page is scrolled is told to the page, or to the
  * box it is in: --top-bar-height for what else sticks, and scroll-padding-top so that no target hides under it.
  */
-export function TopBar({ name, mark, home = "/", pages = [], go = load, where, children, under }: Props) {
+export function TopBar({ name, mark, home = "/", pages = [], go = load, where, children, status, under }: Props) {
   const bar = useRef<HTMLElement>(null);
   const line = useRef<HTMLDivElement>(null);
   const lined = under !== undefined;
@@ -109,6 +112,7 @@ export function TopBar({ name, mark, home = "/", pages = [], go = load, where, c
         )}
         {where && <div className="top-where">{where}</div>}
         {children && <div className="across top-actions">{children}</div>}
+        {status && <div className="top-status">{status}</div>}
       </header>
       {lined && (
         <div ref={line} className="top-under">

@@ -94,8 +94,28 @@
 .top-actions {
   margin: 0 0 0 auto;
 }
+/* At the far right, after the actions when there are some. Long words wrap in it before it takes a line of its own. */
+.top-status {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s1);
+  min-width: 0;
+  max-width: min(20rem, 100%);
+  margin-left: auto;
+  overflow-wrap: anywhere;
+}
+/* The actions take the room before it, so that it is at the far right also when it has a line to itself. After a
+   `where`, that takes the room. */
+.top-actions:has(~ .top-status) {
+  flex-grow: 1;
+  justify-content: flex-end;
+}
+.top-where ~ .top-actions:has(~ .top-status) {
+  flex-grow: 0;
+}
 /* A Select here keeps its name for screen readers only, so that the bar stays low. */
-.top-actions .labeled > label {
+.top-actions .labeled > label,
+.top-status .labeled > label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -255,9 +275,13 @@
   .top-menu {
     display: block;
   }
-  .top-where {
+  .top-where,
+  .top-status {
     order: 1;
     flex-basis: 100%;
+  }
+  .top-status {
+    max-width: none;
   }
   .columns[data-shared] {
     grid-template-columns: minmax(0, 1fr);

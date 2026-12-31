@@ -744,3 +744,52 @@ test("in a box full of buttons the button takes a place over the names at the le
   await button.click();
   await expect.poll(() => band.evaluate((e) => e.scrollTop)).toBe(0);
 });
+
+test("the bar puts status on a row of its own on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto("/parts/top-bar");
+  const demo = page.getByRole("region", { name: "A top bar with a status" });
+  const top = demo.locator(".top-bar");
+  const name = top.getByRole("link", { name: "Home", exact: true });
+  const menu = top.getByRole("button", { name: "Pages of Home, now Expenses" });
+  const action = top.getByRole("button", { name: "Add expense" });
+  const select = top.getByRole("combobox", { name: "Shown" });
+  const middle = async (locator: Locator) => {
+    const at = await box(locator);
+    return at.y + at.height / 2;
+  };
+  // The bar's height is told to the box a moment after it changes.
+  const told = () =>
+    expect
+      .poll(() =>
+        demo.evaluate((e) => {
+          const high = e.querySelector(".top-bar")?.getBoundingClientRect().height ?? 0;
+          return e.style.getPropertyValue("--top-bar-height") === `${Math.floor(high)}px`;
+        }),
+      )
+      .toBe(true);
+
+  await expect(menu).toBeVisible();
+  const first = await middle(name);
+  for (const part of [menu, action]) expect(await middle(part)).toBeCloseTo(first, 0);
+  const [link, list, end] = [await box(name), await box(select), await box(action)];
+  expect(list.y).toBeGreaterThanOrEqual(link.y + link.height);
+  // As wide as the row: from where the name starts to where the action ends.
+  expect(list.x).toBeCloseTo(link.x, 0);
+  expect(list.x + list.width).toBeCloseTo(end.x + end.width, 0);
+  expect((await box(top)).height).toBeLessThanOrEqual(664 / 3);
+  await expect(top.locator(".top-status label")).toHaveCSS("width", "1px");
+  await told();
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(menu).toBeHidden();
+  const [status, wide, after] = [await box(top.locator(".top-status")), await box(top), await box(action)];
+  // One row: the name, the pages and the action lie within the height of the status, which is a list and a line.
+  for (const part of [name, top.getByRole("link", { name: "People" }), action]) {
+    expect(await middle(part)).toBeGreaterThan(status.y);
+    expect(await middle(part)).toBeLessThan(status.y + status.height);
+  }
+  expect(status.x).toBeGreaterThanOrEqual(after.x + after.width);
+  expect(wide.x + wide.width - status.x - status.width).toBeLessThan(40);
+  await told();
+});
