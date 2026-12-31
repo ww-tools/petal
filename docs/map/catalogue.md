@@ -107,10 +107,10 @@
 - What easily goes wrong? The knob lying over the box and taking the press; a disabled one fading its words; forced colors, where the browser's own box shows instead; a knob or edge too faint in one color set. A reload puts the demos back.
 
 ## Move through a range
-- What is there? On Slider: "Working" (moves of a game in words), "Steps" (a share in steps of 5), "Name beside the slider", "Disabled" (one of a game with no moves) and "Long words".
+- What is there? On Slider: "Working" (moves of a game in words), "Steps" (a share in steps of 5), "Name beside the slider", "Disabled" (one of a game with no moves), "Long words" and "When a change ends" (counts the finished changes and shows the last value).
 - How does the person get to it? "Slider" in the list of parts, under "Buttons and fields".
-- How to try it with Playwright? Open `/parts/slider`, focus the slider "Move" under "Working", press End: "Move 40 of 40". Drag it with `page.mouse`: the words follow. See tests/slider.spec.ts. The words in sight are the first child of `.slider-words`.
-- What easily goes wrong? Words that wrap to another line moving the slider under the finger (their room is kept); long words at 390; a value outside the range; `max` equal to `min`. A reload puts the values back.
+- How to try it with Playwright? Open `/parts/slider`, focus the slider "Move" under "Working", press End: "Move 40 of 40". Drag it with `page.mouse`: the words follow. See tests/slider.spec.ts. The words in sight are the first child of `.slider-words`. Under "When a change ends" drag and let go: "Finished changes: 1". Arrow presses count once, a second after the last.
+- What easily goes wrong? Words that wrap to another line moving the slider under the finger (their room is kept); long words at 390; a value outside the range; `max` equal to `min`; a change counted twice or not at all (let go outside the slider, another key, the focus leaving, a finger that scrolls the page). A reload puts the values and the count back.
 
 ## Choose among tabs
 - What is there? On Tabs: "Working" (the open tab is in the address), "Long words" (the strip scrolls), "A picture above" (a jug over Small, Medium and Large; opens on Medium, not in the address) and "Keeps what was typed" (a field under Bread and under Drinks).

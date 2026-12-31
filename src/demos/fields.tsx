@@ -565,6 +565,9 @@ export function Sliders() {
   const [share, setShare] = useState(50);
   const [beside, setBeside] = useState(3);
   const [leg, setLeg] = useState(1);
+  const [kept, setKept] = useState(12);
+  const [done, setDone] = useState<{ count: number; last?: number }>({ count: 0 });
+  const moveWords = (n: number) => `Move ${n} of 40`;
   return (
     <>
       <State name="Working" note="Drag it, press on it, or use the arrow keys, Home and End.">
@@ -604,6 +607,20 @@ export function Sliders() {
               ][n] ?? ""
             }
           />
+        </div>
+      </State>
+      <State name="When a change ends" note="A drag counts once when let go, a run of key presses a second after it.">
+        <div className="stack narrow">
+          <Slider
+            label="Move"
+            max={40}
+            value={kept}
+            onChange={setKept}
+            onChangeEnd={(last) => setDone(({ count }) => ({ count: count + 1, last }))}
+            words={moveWords}
+          />
+          <p className="small soft">Finished changes: {done.count}</p>
+          <p className="small soft">Last: {done.last === undefined ? "none yet" : moveWords(done.last)}</p>
         </div>
       </State>
     </>

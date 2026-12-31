@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { type KeyboardEvent, type PointerEvent, useEffect, useId, useLayoutEffect, useRef } from "react";
 import "./forms.css";
 
 interface Props {
@@ -8,6 +8,11 @@ interface Props {
   value: number;
   /** Called while the slider is moved. */
   onChange: (value: number) => void;
+  /**
+   * Called once when a change is over, with the last value given to `onChange`: a drag or press when it is let go, a
+   * run of key presses a second after the last key, or sooner once the slider is left or another key goes down.
+   */
+  onChangeEnd?: (value: number) => void;
   max: number;
   min?: number;
   step?: number;
@@ -28,12 +33,114 @@ function longest(words: (value: number) => string, min: number, max: number, ste
   return [...new Set(all)].sort((a, b) => b.length - a.length).slice(0, 8);
 }
 
+const MOVING_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"]);
+
+/** Tells when the changes of one drag, or of one run of key presses, are over. */
+function useChangeEnd(onChangeEnd: Props["onChangeEnd"]) {
+  const latest = useRef(onChangeEnd);
+  useLayoutEffect(() => {
+    latest.current = onChangeEnd;
+  });
+  const now = useRef({
+    value: 0,
+    /** A value was given that no call has told of. */
+    owed: false,
+    /** The pointer that is down on the slider. */
+    pointer: undefined as number | undefined,
+    /** The moving keys that are down. */
+    keys: new Set<string>(),
+    timer: undefined as ReturnType<typeof setTimeout> | undefined,
+    unlisten: undefined as (() => void) | undefined,
+  });
+
+  const end = () => {
+    const at = now.current;
+    clearTimeout(at.timer);
+    at.keys.clear();
+    if (!at.owed) return;
+    at.owed = false;
+    latest.current?.(at.value);
+  };
+  const release = () => {
+    now.current.unlisten?.();
+    now.current.unlisten = undefined;
+    now.current.pointer = undefined;
+  };
+  const letGo = (pointer: number) => {
+    if (now.current.pointer !== pointer) return;
+    release();
+    end();
+  };
+
+  // Off the page nothing more is told.
+  useEffect(() => {
+    const at = now.current;
+    return () => {
+      clearTimeout(at.timer);
+      at.unlisten?.();
+      at.pointer = undefined;
+      at.owed = false;
+      at.keys.clear();
+    };
+  }, []);
+
+  return {
+    change(value: number, give: (value: number) => void) {
+      const at = now.current;
+      // Neither pointer nor key: something else moves it, such as a screen reader's gesture.
+      const alone = at.pointer === undefined && at.keys.size === 0;
+      if (alone) end();
+      give(value);
+      at.value = value;
+      at.owed = true;
+      // A moment later, when the product has drawn the value and given its newest function.
+      if (alone) at.timer = setTimeout(end);
+    },
+    handlers: {
+      onPointerDown(e: PointerEvent) {
+        // A second finger is no new press.
+        if (!e.isPrimary) return;
+        release();
+        end();
+        if (e.button !== 0) return;
+        now.current.pointer = e.pointerId;
+        // On the window, as the pointer may be let go anywhere.
+        const up = (event: globalThis.PointerEvent) => letGo(event.pointerId);
+        window.addEventListener("pointerup", up, true);
+        window.addEventListener("pointercancel", up, true);
+        now.current.unlisten = () => {
+          window.removeEventListener("pointerup", up, true);
+          window.removeEventListener("pointercancel", up, true);
+        };
+      },
+      onLostPointerCapture: (e: PointerEvent) => letGo(e.pointerId),
+      onKeyDown(e: KeyboardEvent) {
+        const at = now.current;
+        // What is done during a drag belongs to the drag.
+        if (at.pointer !== undefined) return;
+        // With Cmd the browser does not move it.
+        if (!MOVING_KEYS.has(e.key) || e.metaKey) return end();
+        clearTimeout(at.timer);
+        at.keys.add(e.code || e.key);
+      },
+      onKeyUp(e: KeyboardEvent) {
+        const at = now.current;
+        if (at.keys.delete(e.code || e.key) && at.keys.size === 0) at.timer = setTimeout(end, 1000);
+      },
+      onBlur() {
+        if (now.current.pointer === undefined) end();
+      },
+    },
+  };
+}
+
 /** A place in a range, moved to by the browser's own slider. */
 export function Slider({
   label,
   labelUnseen,
   value,
   onChange,
+  onChangeEnd,
   max,
   min = 0,
   step = 1,
@@ -41,6 +148,7 @@ export function Slider({
   disabled,
 }: Props) {
   const id = useId();
+  const changes = useChangeEnd(onChangeEnd);
   // As the input itself does with a value outside its range.
   const within = Math.max(min, Math.min(value, max));
   const shown = words(within);
@@ -67,7 +175,8 @@ export function Slider({
         value={within}
         disabled={disabled}
         aria-valuetext={shown}
-        onChange={(e) => onChange(e.target.valueAsNumber)}
+        onChange={(e) => changes.change(e.target.valueAsNumber, onChange)}
+        {...changes.handlers}
       />
     </div>
   );

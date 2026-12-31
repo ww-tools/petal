@@ -133,9 +133,13 @@ const [files, setFiles] = useState<File[]>([]);
   max={40}
   value={move}
   onChange={setMove}
+  onChangeEnd={save}
   words={(n) => \`Move \${n} of 40\`}
 />`,
-    details: ["The words keep the room of the longest, so the slider stays put."],
+    details: [
+      "The words keep the room of the longest, so the slider stays put.",
+      "onChangeEnd is called once per drag or run of key presses: for one undo step or one save.",
+    ],
   },
   check: {
     code: `<Check
