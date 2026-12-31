@@ -109,14 +109,19 @@
 .top-status > * {
   max-width: 20rem;
 }
-/* The actions take the room before it, so that it is at the far right also when it has a line to itself. After a
-   `where`, that takes the room. */
+/* The actions take the room left before it, so that it is at the far right also when it has a line to itself. */
 .top-actions:has(~ .top-status) {
   flex-grow: 1;
   justify-content: flex-end;
 }
-.top-where ~ .top-actions:has(~ .top-status) {
-  flex-grow: 0;
+/* Beside a status, `where` asks for room of its own and never gets narrower than its words: with a basis of 0 the row
+   counts it as nothing, so nothing wraps and the actions lie over it. The two share what is free, up to what each holds. */
+@media (min-width: 701px) {
+  .top-where:has(~ .top-status) {
+    flex: 999 1 10rem;
+    min-width: min-content;
+    max-width: max-content;
+  }
 }
 /* A Select here keeps its name for screen readers only, so that the bar stays low. */
 .top-actions .labeled > label,
