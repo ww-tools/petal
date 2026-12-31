@@ -424,3 +424,25 @@ test("a button shows an underline given through its class", async ({ page }) => 
   expect(await line(choice.locator(".choice-words"))).toBe("underline");
   expect(await red(choice)).toBeGreaterThan(20);
 });
+
+test("radios can have a single choice switched off", async ({ page }) => {
+  await page.goto("/parts/radios");
+  const group = page.getByRole("group", { name: "How you pay back" });
+  const cash = group.getByRole("radio", { name: "Cash" });
+  const transfer = group.getByRole("radio", { name: "Bank transfer" });
+  const card = group.getByRole("radio", { name: "Card" });
+  await expect(transfer).toBeDisabled();
+  // Forced: Playwright waits for a label's control to be enabled, a person presses all the same.
+  await group.getByText("Bank transfer").click({ force: true });
+  await expect(transfer).not.toBeChecked();
+  await expect(cash).toBeChecked();
+  await cash.press("ArrowRight");
+  await expect(card).toBeChecked();
+  await expect(card).toBeFocused();
+  await cash.check();
+  await expect(cash).toBeChecked();
+
+  const settled = page.getByRole("group", { name: "Split, already settled" });
+  await expect(settled).toHaveAttribute("disabled");
+  for (const radio of await settled.getByRole("radio").all()) await expect(radio).toBeDisabled();
+});
