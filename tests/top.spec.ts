@@ -781,15 +781,18 @@ test("the bar puts status on a row of its own on a phone", async ({ page }) => {
   await expect(top.locator(".top-status label")).toHaveCSS("width", "1px");
   await told();
 
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(menu).toBeHidden();
-  const [status, wide, after] = [await box(top.locator(".top-status")), await box(top), await box(action)];
-  // One row: the name, the pages and the action lie within the height of the status, which is a list and a line.
-  for (const part of [name, top.getByRole("link", { name: "People" }), action]) {
-    expect(await middle(part)).toBeGreaterThan(status.y);
-    expect(await middle(part)).toBeLessThan(status.y + status.height);
+  // Also at 1024, where the demo's box is narrow: the status shrinks before it leaves the row.
+  for (const width of [1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(menu).toBeHidden();
+    const [status, wide, after] = [await box(top.locator(".top-status")), await box(top), await box(action)];
+    // One row: the name, the pages and the action lie within the height of the status, which is a list and a line.
+    for (const part of [name, top.getByRole("link", { name: "People" }), action]) {
+      expect(await middle(part)).toBeGreaterThan(status.y);
+      expect(await middle(part)).toBeLessThan(status.y + status.height);
+    }
+    expect(status.x).toBeGreaterThanOrEqual(after.x + after.width);
+    expect(wide.x + wide.width - status.x - status.width).toBeLessThan(40);
+    await told();
   }
-  expect(status.x).toBeGreaterThanOrEqual(after.x + after.width);
-  expect(wide.x + wide.width - status.x - status.width).toBeLessThan(40);
-  await told();
 });
