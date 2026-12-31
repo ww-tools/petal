@@ -11,14 +11,16 @@ interface Props<K extends string> {
   onChoose: (value: K) => void;
   /** Draws a choice in place of its words, which still name it for a screen reader. */
   draw?: (value: K) => ReactNode;
-  disabled?: boolean;
+  /** `true` switches off the whole group, a list just those choices. */
+  disabled?: boolean | readonly K[];
 }
 
 /** One of a few values, all of them in sight. */
 export function Radios<K extends string>({ label, labelUnseen, words, value, onChoose, draw, disabled }: Props<K>) {
   const name = useId();
+  const off = typeof disabled === "object" ? disabled : [];
   return (
-    <fieldset className="radios" disabled={disabled}>
+    <fieldset className="radios" disabled={disabled === true}>
       <legend className={labelUnseen ? "unseen" : "small soft"}>{label}</legend>
       <div className="across">
         {(Object.entries(words) as [K, string][]).map(([key, shown]) => (
@@ -29,6 +31,7 @@ export function Radios<K extends string>({ label, labelUnseen, words, value, onC
               value={key}
               aria-label={draw ? shown : undefined}
               checked={key === value}
+              disabled={off.includes(key)}
               onChange={() => onChoose(key)}
             />
             <span>{draw ? draw(key) : shown}</span>

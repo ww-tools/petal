@@ -124,6 +124,8 @@ Notes, not orders that outrank a brief.
   `isMobile` and `hasTouch`.
 - What a test must prove goes in no file named like a test (`*.spec.ts`, `*.test.ts`): mandalia keeps those when it
   takes a change out to see the new test fail. So designTests is in `petal/design/screens.ts`.
+- A design test passes on a page that lacks the new state. For a state that a design test must prove, name it in
+  `judged` in tests/design.spec.ts.
 - Only the browser knows `product.localhost`: Playwright's `request` fails there with EAI_AGAIN, so fetch from the page.
 - tests/parts.spec.ts compares where buttons of /parts/button are on screen: a state added above theirs makes the click
   scroll and fails it. Add new states after them.

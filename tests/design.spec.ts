@@ -9,3 +9,14 @@ designTests({ test, expect }, JSON.parse(readFileSync(new URL("design-pages.json
 test.afterEach(async ({ page }) => {
   await expect(page.getByText("There is no part at this address")).toHaveCount(0);
 });
+
+// A page without the state a rule is to judge keeps that rule as well. So what must be on a page to be judged is named
+// here: on Radios a choice that is off in a group that is on, whose words the contrast rule does not pass over.
+const judged: Record<string, string> = {
+  "/parts/radios": ".radios:not(:disabled) .radio:has(input:disabled)",
+};
+test.afterEach(async ({ page }) => {
+  const { pathname } = new URL(page.url(), "http://none");
+  const what = judged[pathname];
+  if (what) await expect(page.locator(what), `${pathname} does not show what its rules are to judge`).toBeVisible();
+});

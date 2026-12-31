@@ -249,6 +249,18 @@
   opacity: 0.55;
   cursor: default;
 }
+/* A single choice that is off, in a group that is on. Only its mark fades: the label is not :disabled, and its words
+   must still be read. */
+.radios:not(:disabled) .radio:has(:disabled) {
+  color: var(--soft);
+  cursor: default;
+}
+.radios:not(:disabled) .radio:has(:disabled:not(:checked)) {
+  background: var(--field);
+}
+.radios:not(:disabled) .radio input:disabled {
+  opacity: 0.55;
+}
 
 /* The name at the left, the value in words at the right. The words' column is as wide as their longest, so no line of
    theirs or of the name comes or goes as the value changes. */

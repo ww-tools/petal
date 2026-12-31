@@ -116,7 +116,7 @@ const [files, setFiles] = useState<File[]>([]);
   value={split}
   onChoose={setSplit}
 />`,
-    details: [],
+    details: ["Given a list of values, disabled switches off just those choices. Say why in words beside the group."],
   },
   select: {
     code: `<Select

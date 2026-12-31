@@ -278,12 +278,14 @@ const reminded = {
   all: "Everyone who has not yet paid their share, once a week, until the whole bill is settled",
   none: "Donaudampfschifffahrtsgesellschaftskapitänswitwen",
 };
+const ways = { cash: "Cash", transfer: "Bank transfer", card: "Card" };
 const marks = { even: "1 : 1 : 1", shares: "2 : 1 : 1", exact: "12 + 8 + 4" };
 
 export function RadioSets() {
   const [split, setSplit] = useState<keyof typeof splits>("even");
   const [drawn, setDrawn] = useState<keyof typeof splits>("shares");
   const [beside, setBeside] = useState<keyof typeof paid>("cash");
+  const [way, setWay] = useState<keyof typeof ways>("cash");
   return (
     <>
       <State name="Working">
@@ -309,6 +311,9 @@ export function RadioSets() {
       </State>
       <State name="Disabled">
         <Radios label="Split, already settled" words={splits} value="even" onChoose={() => {}} disabled />
+      </State>
+      <State name="One switched off" note="The group has no bank account yet, so no one can pay into it.">
+        <Radios label="How you pay back" words={ways} value={way} onChoose={setWay} disabled={["transfer"]} />
       </State>
       <State name="Long words">
         <div className="narrow">
