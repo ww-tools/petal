@@ -15,6 +15,7 @@ test("every shared part is in the catalogue", () => {
 
   const shown = entries.flatMap((entry) => entry.parts);
   expect(shown).toContain("Meter");
+  expect(helpers).toEqual(expect.arrayContaining(["useMatches", "moved"]));
   expect([...shown, ...helpers].sort()).toEqual(Object.keys(petal).sort());
 
   // Each has an address of its own, which the design rules are held to.

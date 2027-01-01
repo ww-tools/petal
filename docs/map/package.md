@@ -5,6 +5,12 @@
 - How to try it with Playwright? tests/package.spec.ts installs it into an empty product, offline, and opens the page.
 - What easily goes wrong? A new kind of file in petal/ is left out until `SHARED` in tools/package.mjs names it; a part that is not exported from petal/ui/index.ts cannot be imported at all; npm's public registry has another package "petal".
 
+## Use a helper in a product's own code
+- What is there? Helpers that show nothing, among them `useMatches(query)` and `moved(list, from, to)` (`helpers` in src/catalogue.ts; petal/DESIGN.md, "Shared parts"). No screen.
+- How does the person get to it? A product imports it from "petal".
+- How to try it with Playwright? Not a page of its own: unit/catalogue.test.ts; `useMatches` lays out the catalogue below 701 px.
+- What easily goes wrong? The drift check reports a product's own function under an exported name (`COMMON` in design/drift.mjs spares common words).
+
 ## Make the Even digit fonts
 - What is there? `npm run fonts` writes petal/fonts/even-*.woff2 from the @fontsource packages listed in `FONTS` in tools/even-digits.mjs; `npm run fonts -- --check` only checks them. No screen.
 - How does the person get to it? A terminal in Petal after `npm ci`. Another typeface: the steps at the top of the script.

@@ -15,6 +15,7 @@ import {
   TopBar,
   Trail,
   useLook,
+  useMatches,
 } from "petal";
 import { type ComponentType, useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
@@ -43,7 +44,6 @@ import { previews } from "./demos/previews";
 import { Tables } from "./demos/tables";
 import { Folds, Links, TipSets, Whens, Workings } from "./demos/waiting";
 import { ContentsDemo, SideLists, Snippets, Trails } from "./demos/wayfinding";
-import { useMatches } from "./useMatches";
 
 const demos: Record<string, ComponentType> = {
   button: Buttons,

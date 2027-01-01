@@ -67,6 +67,7 @@ const COMMON = {
   place: /getBoundingClientRect/,
   shine: /data-light|dataset\.light/,
   toast: /<\w|createElement|setTimeout|\.push\(/,
+  moved: /\.(splice|toSpliced)\(/,
 };
 
 /** The fingerprints of the code of the Petal at `petal`, from its sources. The package carries them in parts.json. */
@@ -379,7 +380,8 @@ function ownParts(code, names, report) {
     const component = /^[A-Z]/.test(name);
     if (component && !wraps && !/<[A-Za-z>]|createElement\(/.test(own)) continue;
     if (!component && indent !== "") continue;
-    if (COMMON[name] && !COMMON[name].test(body)) continue;
+    // A list helper is short: what follows it is not looked at, where a splice would be another's.
+    if (COMMON[name] && !COMMON[name].test(name === "moved" ? own : body)) continue;
     report(m.index + indent.length, name, `its own ${name}`);
   }
   // Handed out under a Petal name: export { Mine as Button }, export const Button = Mine.

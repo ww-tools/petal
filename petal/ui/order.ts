@@ -1,5 +1,6 @@
 /* The arithmetic of List: where rows go, and which row is next. No page needed. */
 
+/** A new list with the item at `from` moved to place `to`; `list` is not changed. To animate a change, see `move`. */
 export function moved<T>(list: readonly T[], from: number, to: number): T[] {
   const next = [...list];
   next.splice(to, 0, ...next.splice(from, 1));

@@ -627,3 +627,25 @@ test("drift: petal named by anything but its packed file is found", () => {
     "package.json:3 more than one packed Petal lies here (petal-1.2.2.tgz, petal-1.2.3.tgz)",
   ]);
 });
+
+it("an unrelated function called moved is no finding, a copy of Petal's moved or useMatches is", () => {
+  const unrelated = app({
+    "src/a.ts": "const moved = (e) => Math.abs(e.movementX) > 4;\nexport const drop = (l) => l.splice(0, 1);\n",
+  });
+  expect(found(unrelated, 1)).toEqual([]);
+  const own = app({
+    "src/a.ts": `export function moved(list, from, to) {
+  const next = [...list];
+  next.splice(to, 0, ...next.splice(from, 1));
+  return next;
+}
+`,
+    "src/b.ts": "export const moved = (list, from, to) => list.toSpliced(from, 1).toSpliced(to, 0, list[from]);\n",
+    "src/c.ts": "export function useMatches(query) {\n  return matchMedia(query).matches;\n}\n",
+  });
+  expect(found(own, 1)).toEqual([
+    "src/a.ts:1 its own moved",
+    "src/b.ts:1 its own moved",
+    "src/c.ts:1 its own useMatches",
+  ]);
+});
