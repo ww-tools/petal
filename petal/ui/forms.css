@@ -50,18 +50,19 @@
   color: var(--accent-text);
 }
 /* Wide enough, the name has a column of its own, a third of every answer, with the marks under it, and the effect
-   stands beside them. The last row takes what a long effect needs beyond that, so that the marks stay by the name. */
+   stands beside them. The last row takes what a long effect needs beyond that, so that the marks stay by the name.
+   Not in a stacked set. That is said inside :where(), which adds no weight, so a product's own rules still win. */
 @container choice (min-width: 36rem) {
-  .choice-words {
+  :where(.choices:not(.choices-stacked)) .choice-words {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     grid-template-rows: auto auto 1fr;
     align-items: baseline;
     column-gap: var(--s3);
   }
-  .choice-words > * {
+  :where(.choices:not(.choices-stacked)) .choice-words > * {
     grid-column: 1;
   }
-  .choice-words > .choice-effect {
+  :where(.choices:not(.choices-stacked)) .choice-words > .choice-effect {
     grid-area: 1 / 2 / -1;
   }
 }

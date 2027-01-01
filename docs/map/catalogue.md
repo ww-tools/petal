@@ -143,7 +143,7 @@
 - What easily goes wrong? The box, not the window, decides, so look between 1100 and 1300 too, where the column beside the states takes room. Stacked, a screen reader must still find a table. A long word squeezing a short column; a long column name, number or many columns making the page scroll sideways (change the text of a head or an amount at 640 wide); a table in a box sized by its content, which gets no width.
 
 ## Answer a question with one press
-- What is there? On Choices, answers with a name and what each does; "Recommended" in color, "Chosen" after a press. "In a wide box" has names and effects in two columns; the other states are narrow, the effect under the name.
+- What is there? On Choices, answers with a name and what each does; "Recommended" in color, "Chosen" after a press. "In a wide box" has names and effects in two columns; "Stacked in a wide box" (`stacked`) is as wide and has one; the other states are narrow, the effect under the name.
 - How does the person get to it? "Choices" in the list of parts, under "Buttons and fields".
 - How to try it with Playwright? Open `/parts/choices` at 1440, press "Just this once" under "In a wide box": "Chosen" moves to it. See tests/choices.spec.ts.
 - What easily goes wrong? The box, not the window, decides (about 38rem, so larger text stacks sooner); a set in a box sized by its content; a set in a grid or flex item or a fieldset on a phone, which must not make the page scroll sideways; the mark unreadable on a hovered or chosen answer in one color set; a busy answer changing size; a failed save keeps the old choice. A reload forgets the choice.

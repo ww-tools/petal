@@ -44,7 +44,9 @@ export const about: Record<string, About> = {
   choices={[{ label: "Once", effect: "Now." }]}
   onChoose={choose}
 />`,
-    details: [],
+    details: [
+      "In a wide box the effects stand beside the labels. With stacked, each stays under its label at every width.",
+    ],
   },
   field: {
     code: `<Field

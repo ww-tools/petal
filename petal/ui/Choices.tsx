@@ -17,13 +17,15 @@ interface Props {
   recommended?: number;
   /** The position of the one that was chosen. */
   chosen?: number;
+  /** Each effect stays under its label, also in a wide box. */
+  stacked?: boolean;
   /** None can be pressed. So it is, too, while a promise returned by onChoose runs. */
   busy?: boolean;
   onChoose: (position: number) => unknown;
 }
 
 /** Answers to press, each with what it does. */
-export function Choices({ label, choices, recommended, chosen, busy = false, onChoose }: Props) {
+export function Choices({ label, choices, recommended, chosen, stacked = false, busy = false, onChoose }: Props) {
   const [running, run] = useRun();
   const [pressed, setPressed] = useState<number>();
   const off = busy || running;
@@ -33,7 +35,7 @@ export function Choices({ label, choices, recommended, chosen, busy = false, onC
     void run(() => onChoose(position));
   };
   return (
-    <fieldset className="choices" aria-label={label} aria-busy={off}>
+    <fieldset className={stacked ? "choices choices-stacked" : "choices"} aria-label={label} aria-busy={off}>
       {choices.map((choice, position) => (
         <button
           // biome-ignore lint/suspicious/noArrayIndexKey: two answers may have the same words, and they do not move
