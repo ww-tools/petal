@@ -175,7 +175,7 @@
 ## Read and close messages
 - What is there? On Toast, "Show news", "Show a problem" and "Show a long message". Messages pile up at the bottom right and spread out on pointing, focus or a tap; each has "Close". News leaves by itself, a problem stays. Nothing is kept after a reload.
 - How does the person get to it? "Toast" in the list of parts, under "Messages".
-- How to try it with Playwright? Open `/parts/toast`, press "Show a problem" four times, point at the pile and press the top "Close" with `page.mouse`, then leave the pointer: the others stay spread out. See tests/toast.spec.ts.
+- How to try it with Playwright? Open `/parts/toast`, press "Show a problem" four times, point at the pile and press the top "Close" with `page.mouse`, then leave the pointer: the others stay spread out. See tests/toast.spec.ts; over an open Dialog, and after it closes, tests/dialog.spec.ts.
 - What easily goes wrong? The pile folding under a resting pointer; empty room left over the page after the pointer left or a dialog took the messages; the focus after the last Close.
 
 ## Save a date as it changes
