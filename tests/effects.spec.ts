@@ -148,10 +148,14 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     const helpers = window as unknown as Helpers;
     // Looks between any two tasks of the page, so that a busy computer cannot let a movement pass by. Neither this
-    // nor its limit is held up by page.clock.
+    // nor its limit is held up by page.clock: the timer is taken before a test can replace it.
+    const later = window.setTimeout.bind(window);
     helpers.stop = (wanted, ms) =>
       new Promise((done, fail) => {
-        const limit = AbortSignal.timeout(5000);
+        let late = false;
+        later(() => {
+          late = true;
+        }, 5000);
         const channel = new MessageChannel();
         channel.port1.onmessage = () => {
           const all = document.getAnimations();
@@ -165,7 +169,7 @@ test.beforeEach(async ({ page }) => {
               animation.currentTime = ms;
             }
             done();
-          } else if (limit.aborted) fail(new Error(`Nothing moved: ${wanted}`));
+          } else if (late) fail(new Error(`Nothing moved: ${wanted}`));
           else channel.port2.postMessage(0);
         };
         channel.port2.postMessage(0);
