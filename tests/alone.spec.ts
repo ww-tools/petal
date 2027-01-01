@@ -52,6 +52,8 @@ function App() {
   const copy = () => copyText("2");
   const order = ui.useReorder(rows, id, name, nothing);
   const [words, setWords] = ui.useDraft("note");
+  const narrow = ui.useMatches("(max-width: 700px)");
+  const turned = ui.moved(rows, 0, 1);
   return (
     <main className="page stack">
       <ui.TopBar name="Expenses" />
@@ -61,7 +63,7 @@ function App() {
         <ui.Button kind="main" onPress={() => ui.toast("Expense added")}>Add expense</ui.Button>
       </ui.PageHead>
       <ui.Entrance view="expenses">
-        <ui.Avatars label="Who shares" people={rows} />
+        <ui.Avatars label="Who shares" people={narrow ? turned : rows} />
         <ui.Choices label="How often" choices={[{ label: "Once", effect: "Only this time." }]} onChoose={nothing} />
         <ui.DateField label="Leaving" value="2027-05-03" onSave={nothing} />
         <ui.EditableText label="Group" value="Summer" onSave={() => true} />

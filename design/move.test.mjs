@@ -24,7 +24,7 @@ const read = (root, path) => readFileSync(join(root, path), "utf8");
 const PACKAGE = '{\n  "devDependencies": {\n    "vitest": "5.1.2"\n  }\n}\n';
 
 it("says what it could not change, and leaves that as it was", () => {
-  const source = `import { useMatches } from "../vendor/petal/ui/scroller";
+  const source = `import { scrollerOf } from "../vendor/petal/ui/scroller";
 import All from "../vendor/petal/ui/Button";
 import { Field } from "petal";
 `;
@@ -43,6 +43,13 @@ import { Field } from "petal";
   expect(JSON.parse(read(root, "package.json")).dependencies).toEqual({ petal: "file:petal-1.2.3.tgz" });
   expect(existsSync(join(root, "vendor/petal"))).toBe(false);
   expect(move(root, "1.2.3").changed).toEqual([]);
+});
+
+it("petal-move takes useMatches from the package", () => {
+  const source = 'import { useMatches } from "../vendor/petal/ui/scroller";\n';
+  const root = product({ "package.json": PACKAGE, "petal-1.2.3.tgz": "", "src/a.ts": source });
+  move(root, "1.2.3");
+  expect(read(root, "src/a.ts")).toBe('import { useMatches } from "petal";\n');
 });
 
 it("keeps the other libraries listed", () => {

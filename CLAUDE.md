@@ -29,6 +29,8 @@ Notes, not orders that outrank a brief.
   `node tools/package.mjs` before `tsc` alone, and restart `npx vite`.
 - The `exports` in petal/package.json name the sources, not the compiled files: a product's relative import of its
   vendor/petal follows them too. tools/package.mjs turns them into the compiled ones.
+- A new export makes the drift check fail products with a function of their own by that name. For a common word, add it
+  to `COMMON` in petal/design/drift.mjs.
 
 ### Design check
 - A color written in `src/` on purpose needs two exceptions on its line: `/* design: why */` for check.mjs and, after
