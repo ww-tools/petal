@@ -221,7 +221,7 @@
 - What easily goes wrong? The words shown lie over the select, whose own are see-through: a style on `.select` alone (font, padding) moves the two apart; forced colors painting both; an empty value or one that is none of the options; a disabled box whose words do not fade. `getByText` does not find the chosen words: read `data-words`.
 
 ## Press a button with one sign
-- What is there? On Button, the last state "One sign": −, +, ↑, ↓ (named "One less", "One more", "Move up", "Move down") and "Add a dot", a small dot over "+". On a touch screen each is at least 44 px wide, as is every `.button`; with a mouse as wide as its sign asks.
+- What is there? On Button, the last state "One sign": −, +, ↑, ↓ (named "One less", "One more", "Move up", "Move down") and "Add a dot", a small dot over "+". On a touch screen each is at least 44 px wide, as is every `.button`; with a mouse as wide as its sign asks. The state after it, "Beside long text", has a button that keeps its words inside in a row that does not wrap.
 - How does the person get to it? "Button" in the list, then "One sign" in "States".
 - How to try it with Playwright? Open `/parts/button` with `isMobile` and `hasTouch`, press "One more": "One more" is said. "Add a dot" is busy for 2.5 s. See tests/parts.spec.ts.
-- What easily goes wrong? A class that sets `min-width: 0` on a button and outweighs the floor of base.css (a pictured one does); the sign off the middle, also while busy; a row of small buttons too wide on a phone.
+- What easily goes wrong? The floor is on what is in the button (base.css), not a `min-width` on it, and counts on the usual side padding: a class with less padding needs its own width, as `.grip` and `.help` have; the sign off the middle, also while busy; a row of small buttons too wide on a phone.

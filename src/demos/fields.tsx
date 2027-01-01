@@ -221,6 +221,12 @@ export function Buttons() {
           </Button>
         </div>
       </State>
+      <State name="Beside long text" note="In a row that does not wrap, the button is never narrower than its words.">
+        <div className="beside">
+          <p>Your changes to the house rules are kept on this phone until you save them for everyone in the house.</p>
+          <Button onPress={() => toast("Saved")}>Save changes</Button>
+        </div>
+      </State>
     </>
   );
 }

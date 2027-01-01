@@ -488,6 +488,71 @@ test("a button with one sign is 44 px wide on a touch phone", async ({ browser }
   await context.close();
 });
 
+const touchPhone = { viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true };
+
+/** A row 328 px wide that does not wrap, at the end of the Button page at the largest text size. */
+async function narrowRow(page: Page, html: string) {
+  await page.goto("/parts/button?size=largest");
+  await expect(page.locator("html")).toHaveAttribute("data-size", "largest");
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate((inside) => {
+    const row = document.body.appendChild(document.createElement("div"));
+    row.id = "row";
+    row.style.cssText = "display: flex; gap: 8px; width: 328px";
+    row.innerHTML = inside;
+  }, html);
+  return page.locator("#row");
+}
+
+/** How far the words reach into the side padding or beyond, in px. */
+const intoPadding = (button: Locator) =>
+  button.evaluate((e) => {
+    const box = e.getBoundingClientRect();
+    const style = getComputedStyle(e);
+    const range = document.createRange();
+    range.selectNodeContents(e.querySelector(".busy-words") ?? e);
+    const words = range.getBoundingClientRect();
+    return Math.max(
+      box.left + Number.parseFloat(style.paddingLeft) - words.left,
+      words.right - box.right + Number.parseFloat(style.paddingRight),
+    );
+  });
+
+const beside = "The changes are kept on this phone until they are saved for everyone who lives in the house.";
+
+test("a button beside long text keeps its words inside on a touch phone", async ({ browser }) => {
+  const context = await browser.newContext(touchPhone);
+  const page = await context.newPage();
+  // As Button writes it, and a link with the class.
+  for (const button of [
+    '<button type="button" class="button"><span class="busy-words">Save changes</span></button>',
+    '<a href="#" class="button">Close</a>',
+  ]) {
+    const row = await narrowRow(page, `<p>${beside}</p>${button}`);
+    expect(await intoPadding(row.locator(".button")), button).toBeLessThanOrEqual(0.5);
+    expect(await row.evaluate((e) => e.scrollWidth - e.clientWidth), button).toBeLessThanOrEqual(0);
+  }
+  await page.goto("/parts/button?size=largest");
+  const real = page.locator("#state-beside-long-text").getByRole("button", { name: "Save changes" });
+  expect(await intoPadding(real)).toBeLessThanOrEqual(0.5);
+  await context.close();
+});
+
+test("a row of three buttons does not overflow on a touch phone", async ({ browser }) => {
+  const context = await browser.newContext(touchPhone);
+  const page = await context.newPage();
+  const words = ["Save all changes", "Send to everyone", "Keep as a draft"];
+  for (const buttons of [
+    words.map((w) => `<button type="button" class="button"><span class="busy-words">${w}</span></button>`),
+    words.map((w) => `<a href="#" class="button">${w}</a>`),
+  ]) {
+    const row = await narrowRow(page, buttons.join(""));
+    expect(await row.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+    for (const button of await row.locator(".button").all()) expect(await intoPadding(button)).toBeLessThanOrEqual(0.5);
+  }
+  await context.close();
+});
+
 test("a button with one sign keeps its width with a mouse", async ({ page }) => {
   await page.goto("/parts/button");
   for (const name of oneSign) {
