@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // Finds what a product keeps of its own instead of using Petal. Run from the product root:
 //   petal-drift [--json] [folder or file ...]   (without any: the whole product)
-// With a copy of Petal instead of the package: node vendor/petal/design/drift.mjs.
 // DESIGN.md, "Left behind", says what is looked for and how to put each right. Only Node, no packages.
 // A finding is dropped only when its line has a comment "petal: <reason>".
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
@@ -547,7 +546,7 @@ function oldPaths(kit) {
   const escaped = [...new Set([...found, "src/ui/", "src/fonts/"])]
     .sort((a, b) => b.length - a.length)
     .map((p) => p.replace(/[.\\]/g, "\\$&"));
-  // Not inside a longer path: vendor/petal/design/check.mjs is Petal's own.
+  // Not inside a longer path: node_modules/petal/design/check.mjs is Petal's own.
   return new RegExp(`(?<![\\w/.-])((?:\\.\\.?/)*)(${escaped.join("|")})(?![\\w-]|\\.\\w)`, "g");
 }
 
@@ -595,8 +594,7 @@ export function drift(root = process.cwd(), folders = []) {
   const petal = library();
   const { tokens, lists } = readRules();
   const installed = dependsOnPetal(root);
-  const copy = existsSync(join(root, "vendor/petal"));
-  const lib = copy && !installed ? "vendor/petal" : "petal";
+  const lib = "petal";
   const files = walk(root).sort();
   const texts = new Map();
   const read = (path) => {
@@ -628,7 +626,7 @@ export function drift(root = process.cwd(), folders = []) {
     else if (whole && rule !== 0) whole.keys.add(key);
     else findings.set(key, { file, line, rule, what, use });
   };
-  // The package hands out its parts by its own name; a copy, and Petal itself, from the folder ui.
+  // The package hands out its parts by its own name; Petal itself from the folder ui.
   const parts = installed ? lib : `${lib}/ui`;
   const part = (name) => (name.startsWith("what ") ? name.replace("what ", `what ${lib}/`) : `${name} from ${parts}`);
 
@@ -785,12 +783,12 @@ export function drift(root = process.cwd(), folders = []) {
   }
 
   // 8: the library is there and nothing takes anything from it.
-  if (copy || installed) {
+  if (installed) {
     const takes = files.some(
       (f) =>
         !TEST.test(f) &&
         /\.(tsx?|jsx?|mjs|cjs|css|html?|svelte|vue|astro|rs|py)$/.test(f) &&
-        /(?:from|import|src=|href=)\s*\(?\s*["'][^"'\n]*petal(\/|["'])|vendor\/petal\//i.test(
+        /(?:from|import|src=|href=)\s*\(?\s*["'][^"'\n]*petal(\/|["'])/i.test(
           uncomment(read(f), f.endsWith(".css") ? "css" : "js", new Set()),
         ),
     );
@@ -823,15 +821,15 @@ export function drift(root = process.cwd(), folders = []) {
       "the one package.json names, and delete the others",
     );
 
-  if (copy && installed) {
+  // Products take the package; a copy that came back is said, not used.
+  if (manifest && existsSync(join(root, "vendor/petal")))
     add(
       "package.json",
-      line,
+      line || 1,
       9,
-      "vendor/petal is left over, though petal is in package.json",
-      "petal, and delete vendor/petal",
+      `vendor/petal is left over, ${installed ? "though petal is in package.json" : "and Petal is a package now"}`,
+      installed ? "petal, and delete vendor/petal" : 'petal-move (DESIGN.md, "Move from vendor/petal")',
     );
-  }
 
   for (const [file, { reason, keys }] of wholes)
     if (keys.size) exceptions.set(`${file}:1`, { file, line: 1, reason, covers: keys.size });

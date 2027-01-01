@@ -293,9 +293,12 @@ describe("command line", () => {
     expect(run(root, "app").stdout).not.toContain("src/");
   });
 
-  it("leaves a product's copy of Petal out", () => {
-    const root = product({ "vendor/petal/a.css": "a { color: red; }", "vendor/own.css": "a { color: red; }" });
-    expect(check(root, ["vendor"]).map((f) => f.file)).toEqual(["vendor/own.css"]);
+  it("leaves the installed Petal out", () => {
+    const root = product({
+      "node_modules/petal/a.css": "a { color: red; }",
+      "vendor/petal/a.css": "a { color: red; }",
+    });
+    expect(check(root, ["."]).map((f) => f.file)).toEqual(["vendor/petal/a.css"]);
   });
 
   it("says when a folder it is given is not there", () => {

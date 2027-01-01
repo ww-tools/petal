@@ -46,3 +46,15 @@
 - How does the person get to it? A product puts its approved picture in public/ or src/ as it is.
 - How to try it with Playwright? Not a page: design/check.test.mjs, or `node petal/design/check.mjs public`.
 - What easily goes wrong? Gradients, shadows, fonts, sparkles and button words are still findings there; a drawing inside code is still held to the colors.
+
+## Which products have left vendor/petal
+PTL-74 was set to wait for each product's own ticket. Petal's repository cannot see the products, so none of this is checked from here.
+
+| Product | Moved by | State |
+| --- | --- | --- |
+| mandalia and the template | MAND-142 | moved, going by PTL-74's wait |
+| not named in PTL-74 | PAPER-83 | moved, going by PTL-74's wait |
+| Porophet / Rift Study | RIFT-79 | moved, going by PTL-74's wait |
+| not named in PTL-74 | NASH-98 | moved, going by PTL-74's wait |
+| not named in PTL-74 | RIFT2-77 | moved, going by PTL-74's wait |
+| Poroscope | PSC-35 | moved, going by PTL-74's wait |

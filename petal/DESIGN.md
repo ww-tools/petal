@@ -1,13 +1,13 @@
 # The look and behaviour of every mandalia product
 
 mandalia's own look is the design system. Numbers are borrowed from Apple HIG, Material 3, Fluent 2, Carbon, Atlassian and Ant Design; their styles are not mixed in.
-Petal is the source of truth: the values are in tokens.css and base.css, the parts in ui/. Use them; do not invent new ones. Paths here are inside Petal's folder: `petal/` in Petal itself, `node_modules/petal/` in a product (`vendor/petal/` in one that has not moved).
+Petal is the source of truth: the values are in tokens.css and base.css, the parts in ui/. Use them; do not invent new ones. Paths here are inside Petal's folder: `petal/` in Petal itself, `node_modules/petal/` in a product.
 
 ## Use it
 
 A product has Petal as a dependency: the packed file petal-<version>.tgz, which lies in the product root beside package.json, is committed there (a .gitignore that lists `*.tgz` has to let it through) and is named in package.json as `"petal": "file:petal-<version>.tgz"`. A product may instead name a published release by its address, `"petal": "https://github.com/<owner>/petal/releases/download/v<version>/petal-<version>.tgz"`, with the same version in both places; no file lies in the product then. Never a bare version: npm would fetch the unrelated "petal" of its public registry. No registry has this Petal, and the package is marked private so that nobody publishes it.
 
-A step in a product cannot reach Petal's repository. The file is made in Petal by `npm run pack` at a release and added to the product's ticket, or copied into the product by mandalia (which today copies vendor/petal for products that say "shares").
+A step in a product cannot reach Petal's repository. The file is made in Petal by `npm run pack` at a release and added to the product's ticket, or copied into the product by mandalia.
 
 To add it to a product, put the file there and run `npm install ./petal-<version>.tgz`. To update, put the newer file beside the old one and run:
 
@@ -70,7 +70,7 @@ npm install
 
 It takes out vendor/petal, puts petal in package.json, and changes imports, CSS imports, paths, the checks in mandalia.json and scripts in package.json. A check's command quoted in a test becomes `petal-check` or `petal-drift` too, except on a line that runs it (`execSync` and the like), where it points into node_modules/petal. vendor/ goes too when nothing else is in it; then the lines of code that name only the folder (`"vendor"`) are listed, for you to change as each test means. It lists what it could not change; running it again changes nothing. `petal-move` also takes a release address: `npm exec --package=<address> -- petal-move <address>`. A version alone (`petal-move 1.2.3`) means the file petal-1.2.3.tgz in the product root; when that is not there, nothing is changed.
 
-A product that has not moved keeps its copy in vendor/petal, changes nothing in it, and imports by path (`"../vendor/petal/ui"`).
+The checks no longer support a copy in vendor/petal: `petal-drift` reports one, and the move above takes it out.
 
 ## Tokens (the only values allowed)
 - Color: only the names in tokens.css (--ground, --aside, --field, --ink, --soft, --rule, --rule-2, --btn, --on-btn, --btn-hover, --btn-2, --need, --accent-text, --tab, --tab-hover, --line, --cold, --leaf-text, --warn-text). Default set pink-and-cream; day or lamplight follows the computer unless the person chose one (`data-light` on <html>, never a `prefers-color-scheme` rule of your own). No literal colors, gradients, glows or shadows.
@@ -207,7 +207,7 @@ Use these before writing new ones. They work by pointer, touch and keyboard, and
 - **move**, **morph** and **still** (motion.ts): the only way to move something from script. `morph` moves the whole page from how it was to how it is.
 
 ## Checked automatically
-The product's checks fail when a rule is broken and name the rule. `node petal/design/check.mjs petal src index.html` in Petal itself (in a product `petal-check`, which looks at `src`, `index.html` and `public` unless told otherwise, and leaves Petal out; with a copy `node vendor/petal/design/check.mjs`) reads the files. A browser test hands the product's addresses to `designTests` (from `petal/design`), which opens each one
+The product's checks fail when a rule is broken and name the rule. `node petal/design/check.mjs petal src index.html` in Petal itself (in a product `petal-check`, which looks at `src`, `index.html` and `public` unless told otherwise, and leaves Petal out) reads the files. A browser test hands the product's addresses to `designTests` (from `petal/design`), which opens each one
 
 - at 390, 768, 1024, 1280 and 1440 px, by day and by lamplight, in the usual look;
 - by day at the largest text size: at 390 px in each of the five fonts, and at 1024 px in averia;
@@ -219,7 +219,7 @@ In a test of your own:
 
 ```ts
 import { expect, test } from "@playwright/test";
-import { designTests } from "petal/design"; // with a copy: "../vendor/petal/design/design.spec"
+import { designTests } from "petal/design";
 import addresses from "./design-pages.json" with { type: "json" };
 
 designTests({ test, expect }, addresses);
@@ -254,7 +254,7 @@ A frame that is meant to scroll sideways, such as around a data grid or a table 
 
 ## Left behind
 
-`petal-drift [folder ...]` (with a copy `node vendor/petal/design/drift.mjs`) finds what a product keeps of its own instead of using Petal (in Petal itself `node petal/design/drift.mjs`). Without folders it looks through the whole product, leaving out vendor/, node_modules, dist and other built or downloaded folders. It prints one line per finding and exits with 1 when there is any; `--json` gives the same as data. Put it in the product's checks once it passes.
+`petal-drift [folder ...]` finds what a product keeps of its own instead of using Petal (in Petal itself `node petal/design/drift.mjs`). Without folders it looks through the whole product, leaving out vendor/, node_modules, dist and other built or downloaded folders. It prints one line per finding and exits with 1 when there is any; `--json` gives the same as data. Put it in the product's checks once it passes.
 
 | Found | Put it right |
 | --- | --- |
@@ -266,7 +266,7 @@ A frame that is meant to scroll sideways, such as around a data grid or a table 
 | 6 A file in src/ no page reaches, a style for a class written nowhere, a package only the old kit needed | Delete it. |
 | 7 A note or test that sends people to a file of the old kit that is gone or doubled | Point to petal. |
 | 8 Petal is there and nothing is imported from it | Import base.css and the parts. |
-| 9 vendor/petal is left over, though petal is in package.json | Run petal-move, or delete vendor/petal. |
+| 9 vendor/petal is left over: a copy came back | Run petal-move, or delete vendor/petal once petal is in package.json. |
 | 9 package.json names petal by anything but a `file:` .tgz that is in the product or a GitHub release address of it ("Use it") | Name the release address, or put petal-<version>.tgz beside package.json and run `petal-move petal-<version>.tgz`. |
 | 9 More than one petal-<version>.tgz lies in the product root | Keep the one package.json names and delete the others. |
 

@@ -1,4 +1,4 @@
-// A product that has not moved to the package has petal/ as plain source, in vendor/petal, with react and react-dom and nothing else.
+// petal/ works as plain source, as mandalia hands out a library, with react and react-dom and nothing else.
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";

@@ -3,7 +3,7 @@
 Notes, not orders that outrank a brief.
 
 ## Where things are
-- `petal/`: what other products receive (the package "petal", or still a copy in vendor/petal): parts in `ui/`, tokens,
+- `petal/`: what other products receive (the package "petal"): parts in `ui/`, tokens,
   base styles, fonts, design checks, `move.mjs`.
 - `tools/package.mjs`: makes that package, into node_modules/petal for `src/` and into the .tgz others install.
 - `src/`: Petal's own app, the catalogue. `catalogue.ts` lists the pages; add their addresses to `tests/design-pages.json`,
@@ -27,8 +27,10 @@ Notes, not orders that outrank a brief.
 ### Package
 - `src/` imports "petal" from node_modules, made anew by vite.config.ts and the type check: after a change in petal/,
   `node tools/package.mjs` before `tsc` alone, and restart `npx vite`.
-- The `exports` in petal/package.json name the sources, not the compiled files: a product's relative import of its
-  vendor/petal follows them too. tools/package.mjs turns them into the compiled ones.
+- The `exports` in petal/package.json name the sources, not the compiled files. tools/package.mjs turns them into the
+  compiled ones.
+- `"shares"` in mandalia.json is what makes Petal a library to mandalia, not only what copied it into products. Keep it
+  until mandalia is known to hand out the package without it.
 - A new export makes the drift check fail products with a function of their own by that name. For a common word, add it
   to `COMMON` in petal/design/drift.mjs.
 
