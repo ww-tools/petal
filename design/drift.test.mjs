@@ -12,10 +12,10 @@ afterEach(() => {
   for (const root of made.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-function product(files, { library = false } = {}) {
+function product(files, { copy = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), "drift-"));
   made.push(root);
-  if (library) cpSync(petal, join(root, "vendor/petal"), { recursive: true });
+  if (copy) cpSync(petal, join(root, "vendor/petal"), { recursive: true });
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -29,6 +29,7 @@ const found = (files, rule, options) =>
     .map((f) => `${f.file}:${f.line} ${f.what}`);
 const excepted = (files, options) => drift(product(files, options)).exceptions.map((e) => `${e.file}:${e.line}`);
 
+const INSTALLED = '{ "dependencies": { "petal": "file:petal-1.2.3.tgz" } }';
 const PAGE = '<!doctype html>\n<script type="module" src="/src/main.tsx"></script>\n';
 /** A product's files, all of them reached by its one page. */
 const app = (files) => {
@@ -92,15 +93,16 @@ test("drift: a page with its own style in server code is found", () => {
 });
 
 test("drift: a product that uses the library properly passes", () => {
-  const root = product(
-    {
-      "package.json": '{ "dependencies": { "react": "19.3.1", "react-dom": "19.3.1" } }',
-      "index.html": PAGE,
-      "server.js": 'import { createServer } from "node:http";\ncreateServer().listen(3000);\n',
-      "CLAUDE.md": "Parts are in `vendor/petal/ui`; see vendor/petal/DESIGN.md and vendor/petal/design/check.mjs.\n",
-      "src/main.tsx":
-        'import { followLight, Toasts } from "../vendor/petal/ui";\nimport { App } from "./App";\nimport "../vendor/petal/base.css";\nimport "./app.css";\nfollowLight();\nexport const root = [<App key="a" />, <Toasts key="t" />];\n',
-      "src/App.tsx": `import { Button, Field, PageHead } from "../vendor/petal/ui";
+  const root = product({
+    "package.json": INSTALLED,
+    "petal-1.2.3.tgz": "",
+    "index.html": PAGE,
+    "server.js": 'import { createServer } from "node:http";\ncreateServer().listen(3000);\n',
+    "CLAUDE.md":
+      "Parts are in `node_modules/petal/ui`; see node_modules/petal/DESIGN.md and node_modules/petal/design/check.mjs.\n",
+    "src/main.tsx":
+      'import { followLight, Toasts } from "petal";\nimport { App } from "./App";\nimport "petal/base.css";\nimport "./app.css";\nfollowLight();\nexport const root = [<App key="a" />, <Toasts key="t" />];\n',
+    "src/App.tsx": `import { Button, Field, PageHead } from "petal";
 export function App() {
   const move = (by: number) => by + 1;
   return (
@@ -119,15 +121,13 @@ export function App() {
   );
 }
 `,
-      "src/app.css":
-        ".board {\n  display: grid;\n  gap: var(--s3);\n}\n.board .across {\n  gap: var(--s1);\n}\n.button.board {\n  display: none;\n}\n",
-      "tests/design.spec.ts":
-        'import { expect, test } from "@playwright/test";\nimport { designTests } from "../vendor/petal/design/design.spec";\nimport addresses from "./design-pages.json" with { type: "json" };\n\ndesignTests({ test, expect }, addresses);\n',
-      "tests/design-pages.json": '["/"]',
-    },
-    { library: true },
-  );
-  const run = spawnSync(process.execPath, ["vendor/petal/design/drift.mjs"], { cwd: root, encoding: "utf8" });
+    "src/app.css":
+      ".board {\n  display: grid;\n  gap: var(--s3);\n}\n.board .across {\n  gap: var(--s1);\n}\n.button.board {\n  display: none;\n}\n",
+    "tests/design.spec.ts":
+      'import { expect, test } from "@playwright/test";\nimport { designTests } from "petal/design";\nimport addresses from "./design-pages.json" with { type: "json" };\n\ndesignTests({ test, expect }, addresses);\n',
+    "tests/design-pages.json": '["/"]',
+  });
+  const run = spawnSync(process.execPath, [join(petal, "design/drift.mjs")], { cwd: root, encoding: "utf8" });
   expect(run.stdout + run.stderr).toBe("0 findings, 0 exceptions\n");
   expect(run.status).toBe(0);
 });
@@ -151,7 +151,7 @@ describe("drift: each rule, with a look-alike and an exception", () => {
     const good = app({
       "src/a.ts": "export interface List {\n  id: string;\n}\nexport function move(card: number) {\n  return card;\n}",
       "src/b.ts": "const Count = 5;\nexport function ButtonRow() {}\nfunction Check(value: string) { return value; }",
-      "src/c.tsx": 'import { Button as Petal } from "../vendor/petal/ui";\nexport { Petal as Button };',
+      "src/c.tsx": 'import { Button as Petal } from "petal";\nexport { Petal as Button };',
     });
     expect(found(good, 1)).toEqual([]);
     const excuse = app({ "src/a.tsx": "export function List() { // petal: prints only\n  return <ol />;\n}" });
@@ -404,7 +404,8 @@ describe("drift: each rule, with a look-alike and an exception", () => {
       "tests/a.spec.ts:1 sends people to tests/design-rules, which is gone",
     ]);
     const good = {
-      "docs/notes.md": "See vendor/petal/design/check.mjs, petal/tokens.css and tests/design-pages.json.\nsrc/ui/Chart",
+      "docs/notes.md":
+        "See node_modules/petal/design/check.mjs, petal/tokens.css and tests/design-pages.json.\nsrc/ui/Chart",
       // A file of the product's own that took the old name is not the old kit.
       "docs/own.md": "Charts: src/ui/Button.tsx",
       "src/ui/Button.tsx": "export const Chart = 1;",
@@ -416,16 +417,27 @@ describe("drift: each rule, with a look-alike and an exception", () => {
   });
 
   it("8: the library is there and unused", () => {
-    const library = { library: true };
-    expect(found({ "index.html": PAGE, "src/main.tsx": "export const a = 1;" }, 8, library)).toEqual([
+    const has = (files) => ({ "package.json": INSTALLED, "petal-1.2.3.tgz": "", ...files });
+    expect(found(has({ "index.html": PAGE, "src/main.tsx": "export const a = 1;" }), 8)).toEqual([
       "index.html:1 the product has Petal and imports nothing from it",
     ]);
-    const good = { "index.html": PAGE, "src/main.tsx": 'import "../vendor/petal/base.css";' };
-    expect(found(good, 8, library)).toEqual([]);
+    expect(found(has({ "index.html": PAGE, "src/main.tsx": 'import "petal/base.css";' }), 8)).toEqual([]);
     expect(found({ "index.html": PAGE }, 8)).toEqual([]);
-    const excuse = { "index.html": "<!doctype html> <!-- petal: moving over next week -->" };
-    expect(found(excuse, 8, library)).toEqual([]);
-    expect(excepted(excuse, library)).toEqual(["index.html:1"]);
+    const excuse = has({ "index.html": "<!doctype html> <!-- petal: moving over next week -->" });
+    expect(found(excuse, 8)).toEqual([]);
+    expect(excepted(excuse)).toEqual(["index.html:1"]);
+  });
+
+  it("9: a copy in vendor/petal came back", () => {
+    const copy = { copy: true };
+    expect(found({ "package.json": INSTALLED, "petal-1.2.3.tgz": "" }, 9, copy)).toEqual([
+      "package.json:1 vendor/petal is left over, though petal is in package.json",
+    ]);
+    expect(found({ "package.json": "{}" }, 9, copy)).toEqual([
+      "package.json:1 vendor/petal is left over, and Petal is a package now",
+    ]);
+    // Without a package.json there is no file to name, and nothing breaks.
+    expect(found({ "index.html": PAGE }, 9, copy)).toEqual([]);
   });
 
   it("says so when an exception has no reason", () => {

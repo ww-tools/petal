@@ -299,6 +299,9 @@ test("A test runs petal-move on a small product with vendor/petal: it builds as 
   expect(found).toContain("src/Tick.tsx");
   expect(found).toContain("a copy of Petal's Check");
   expect(found).toContain("vendor/petal is left over, though petal is in package.json");
+  // The design check leaves the installed package out, and no longer a copy.
+  write(product, { "vendor/petal/base.css": "a { color: red; }" });
+  expect(run(product, ["node_modules/.bin/petal-check", "vendor"]).said).toContain("vendor/petal/base.css");
 });
 
 test("The packed file holds only what is meant to be shared.", () => {

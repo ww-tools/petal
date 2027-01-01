@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // Fails when a file breaks a rule of DESIGN.md that can be read from the source. Run from the product root:
 //   petal-check [folder or file ...]   (without any: src, index.html, public)
-// With a copy of Petal instead of the package: node vendor/petal/design/check.mjs. Petal itself (vendor/petal or
-// node_modules) is left out, since Petal checks itself.
+// Petal itself, in node_modules, is left out, since Petal checks itself.
 // A finding is dropped only when its line has a comment that starts with "design:" and says why.
 import { existsSync, globSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
@@ -676,7 +675,7 @@ function sources(root, folders) {
   }
   return (
     [...found]
-      .filter((path) => !/(^|\/)(vendor\/petal|node_modules|dist)\//.test(path))
+      .filter((path) => !/(^|\/)(node_modules|dist)\//.test(path))
       // Where the colors are defined is the one place that writes them out.
       .filter((path) => resolve(root, path) !== TOKENS)
       .sort()
