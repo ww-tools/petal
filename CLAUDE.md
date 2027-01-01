@@ -54,6 +54,8 @@ Notes, not orders that outrank a brief.
   a new state hovered, on every kind, by day and by lamplight.
 - A button's underline crosses its inner boxes only while the button is a flex or grid box, and the button's computed
   style says underline either way. Test the inner span, or the pixels with `display: block`.
+- A `min-width` on `.button` replaces a flex item's automatic minimum (its longest word), seen only on touch. The floor
+  for a finger is therefore on what is inside (base.css).
 
 ### Popovers
 - Chrome closes a `popover="auto"` opened during a press when a left button or finger lets go (a long press), though

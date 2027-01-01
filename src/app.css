@@ -28,6 +28,13 @@ main.page {
   width: 11rem;
 }
 
+/* A row that does not wrap, as a product's may be. */
+.beside {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
 /* A part's states, side by side where they fit, each at its natural size. */
 .part {
   display: flex;

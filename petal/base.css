@@ -177,12 +177,32 @@ textarea {
 .button[aria-busy="true"] {
   cursor: progress;
 }
-/* A sign alone is narrower than a finger. A pictured button is named three times to go over its own least width, which
-   comes later; the plain one once, so that a product's own wider one still counts. */
+/* A sign alone is narrower than a finger, and a min-width on the button would let a row squeeze it under its longest
+   word. So the button keeps its automatic least width, and what is in it is at least as wide as 44 px less the padding.
+   A product's own wider min-width on one class still counts. A pictured one breaks its words anywhere: it is named
+   three times to go over its own least width, which comes later. */
 @media (pointer: coarse) {
-  .button,
   .button.button.pictured {
     min-width: var(--control);
+  }
+  .button:not(.pictured) > .busy-words,
+  .button:not(.pictured) > :only-child {
+    min-width: calc(var(--control) - 2 * var(--s3));
+  }
+  /* A picture that is widened so keeps its shape. */
+  .button > img:only-child {
+    object-fit: contain;
+  }
+  /* Words alone, as in a link, cannot be given a width: an empty box under them has it. */
+  .button:where(:not(:has(*))) {
+    display: inline-grid;
+    row-gap: 0;
+    align-content: center;
+  }
+  :where(.button:not(:has(*)))::before {
+    content: "";
+    grid-row: 2;
+    width: calc(var(--control) - 2 * var(--s3));
   }
 }
 
