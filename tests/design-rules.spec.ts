@@ -181,22 +181,40 @@ test("design rule clipped-text fails on a fixed width at the largest text size",
   await expect(open("design: /fixed-width at 390 in averia, largest")).rejects.toThrow("rule clipped-text:");
 });
 
-/** The phone test designTests makes for each address, run in a context of the kind it asks for. */
-async function onPhone(browser: Browser, addresses: string[], serve: (context: BrowserContext) => Promise<unknown>) {
-  const made = new Map<string, Run>();
-  let phone: BrowserContextOptions = {};
-  const note = (title: string, run: Run): void => void made.set(title, run);
+/** Answers every address with a page made up here, laid out at the device's width unless `viewport` says not. */
+const madeUp =
+  (body: (address: string) => string, viewport: (address: string) => boolean = () => true) =>
+  (context: BrowserContext) =>
+    context.route("**/*", (route) => {
+      const name = new URL(route.request().url()).pathname;
+      const meta = viewport(name) ? '<meta name="viewport" content="width=device-width, initial-scale=1">' : "";
+      const page = html(body(name)).replace("<head>", `<head>${meta}<link rel="icon" href="data:,">`);
+      return route.fulfill({ contentType: "text/html", body: page });
+    });
+
+/** The touch test designTests makes for each address on a device, run in a context of the kind that test asks for. */
+async function onTouch(
+  device: "phone" | "tablet",
+  browser: Browser,
+  addresses: string[],
+  serve: (context: BrowserContext) => Promise<unknown>,
+) {
+  const made = new Map<string, [run: Run, options: BrowserContextOptions]>();
+  let asked: BrowserContextOptions = {};
+  const note = (title: string, run: Run): void => void made.set(title, [run, asked]);
   const use = (options: BrowserContextOptions): void => {
-    phone = options;
+    asked = options;
   };
   designTests({ test: runner(note, use), expect }, addresses);
-  const context = await browser.newContext({ ...phone, baseURL: test.info().project.use.baseURL });
+  const title = (address: string): string => `design: ${address} on a touch ${device}`;
+  const options = made.get(title(addresses[0] ?? ""))?.[1];
+  const context = await browser.newContext({ ...options, baseURL: test.info().project.use.baseURL });
   await serve(context);
   return {
     context,
     async open(address: string): Promise<void> {
-      const run = made.get(`design: ${address} on a touch phone`);
-      expect(run, `no phone test for ${address}`).toBeDefined();
+      const run = made.get(title(address))?.[0];
+      expect(run, `no ${device} test for ${address}`).toBeDefined();
       const page = await context.newPage();
       await run?.({ page });
       await page.close();
@@ -228,15 +246,11 @@ test("The design tests open every listed address as a touch phone and fail for a
     "/wide": [/rule sideways-scroll:/, '<div style="width: 500px">wide</div>'],
     "/no-viewport": [/rule sideways-scroll: the page is laid out 980 px wide/, "<p>Small</p>"],
   };
-  const { context, open } = await onPhone(browser, Object.keys(pages), (context) =>
-    context.route("**/*", (route) => {
-      const name = new URL(route.request().url()).pathname;
-      const meta =
-        name === "/no-viewport" ? "" : '<meta name="viewport" content="width=device-width, initial-scale=1">';
-      const body = html(pages[name]?.[1] ?? "").replace("<head>", `<head>${meta}<link rel="icon" href="data:,">`);
-      return route.fulfill({ contentType: "text/html", body });
-    }),
+  const serve = madeUp(
+    (name) => pages[name]?.[1] ?? "",
+    (name) => name !== "/no-viewport",
   );
+  const { context, open } = await onTouch("phone", browser, Object.keys(pages), serve);
   for (const [address, [finding]] of Object.entries(pages)) {
     if (finding) await expect(open(address), address).rejects.toThrow(finding);
     else await open(address);
@@ -244,12 +258,32 @@ test("The design tests open every listed address as a touch phone and fail for a
   await context.close();
 });
 
+test("the design tests find a small control that only a touch tablet shows", async ({ browser }) => {
+  const pages: Record<string, string> = {
+    "/good": '<main><h1>Expenses</h1><input aria-label="Name"><button class="button main">Add</button></main>',
+    "/wide-only": `<style>.wide { display: none } @media (min-width: 768px) { .wide { display: block } }</style>
+      <button class="wide" style="height: 40px">Add</button>`,
+  };
+  const serve = madeUp((name) => pages[name] ?? "");
+  const phone = await onTouch("phone", browser, Object.keys(pages), serve);
+  await phone.open("/good");
+  await phone.open("/wide-only");
+  await phone.context.close();
+
+  const tablet = await onTouch("tablet", browser, Object.keys(pages), serve);
+  await tablet.open("/good");
+  await expect(tablet.open("/wide-only")).rejects.toThrow(
+    /wide-only on a touch tablet breaks[\s\S]*rule control-height: .* 40 px high, less than 44/,
+  );
+  await tablet.context.close();
+});
+
 test("Every page of the catalogue passes them.", async ({ browser }) => {
   test.setTimeout(600_000);
   const listed: string[] = JSON.parse(readFileSync(new URL("design-pages.json", import.meta.url), "utf8"));
   // The pages themselves. design.spec.ts opens the listed looks and dialogs of them too.
   const pages = listed.filter((address) => !address.includes("?"));
-  const { context, open } = await onPhone(browser, pages, async () => {});
+  const { context, open } = await onTouch("phone", browser, pages, async () => {});
   for (const address of pages) await open(address);
   await context.close();
 });

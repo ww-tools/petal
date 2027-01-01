@@ -211,9 +211,9 @@ The product's checks fail when a rule is broken and name the rule. `node petal/d
 
 - at 390, 768, 1024, 1280 and 1440 px, by day and by lamplight, in the usual look;
 - by day at the largest text size: at 390 px in each of the five fonts, and at 1024 px in averia;
-- once by day as a touch phone, 390 by 664 (`isMobile`, `hasTouch`), in the usual look, where "Phone and touch" is checked: control-height and control-width (44 px), field-text (16 px), bar-height (a third of the height) and sideways-scroll (also a page with no viewport tag). A dialog, a popover and a fixed layer from the top third to the bottom edge are no bars.
+- once by day as a touch phone, 390 by 664, and once as a touch tablet, 1024 by 698 (both `isMobile`, `hasTouch`), in the usual look, where "Phone and touch" is checked: control-height and control-width (44 px), field-text (16 px), bar-height (a third of the height) and sideways-scroll (also a page with no viewport tag). A dialog, a popover and a fixed layer from the top third to the bottom edge are no bars.
 
-A failure "on a touch phone" shows in a browser's device view of a phone, or with Playwright's `test.use({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true })`; a narrow window with a mouse does not show it. A failure in the second group names the look, such as `/parts/list at 390 in clear, largest`: choose that font and size on a settings screen (or set "look" in `localStorage`) and make the window that wide. `?type=` and `?size=` in a listed address go over these.
+A failure "on a touch phone" shows in a browser's device view of a phone, or with Playwright's `test.use({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true })`; a narrow window with a mouse does not show it. A failure "on a touch tablet" shows the same way at 1024 by 698: a touch device of that size in the device view, or `test.use({ viewport: { width: 1024, height: 698 }, isMobile: true, hasTouch: true })`; a wide window with a mouse does not show it. A failure in the second group names the look, such as `/parts/list at 390 in clear, largest`: choose that font and size on a settings screen (or set "look" in `localStorage`) and make the window that wide. `?type=` and `?size=` in a listed address go over these.
 
 In a test of your own:
 
