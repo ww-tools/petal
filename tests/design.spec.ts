@@ -14,13 +14,16 @@ test.afterEach(async ({ page }) => {
 // here: on Radios a choice that is off in a group that is on, whose words the contrast rule does not pass over;
 // on Button the narrowest there is, a small picture over one sign, for the width a finger needs; on Switch one with
 // its name unseen, for the same.
-const judged: Record<string, string> = {
-  "/parts/button": "#state-one-sign .button.pictured",
-  "/parts/switch": "#state-name-beside-the-switch .switch-row",
-  "/parts/radios": ".radios:not(:disabled) .radio:has(input:disabled)",
+const judged: Record<string, string[]> = {
+  "/parts/button": ["#state-one-sign .button.pictured"],
+  "/parts/switch": ["#state-name-beside-the-switch .switch-row"],
+  "/parts/radios": [
+    "#state-one-switched-off .radio:has(input:disabled)",
+    "#state-compact-one-switched-off .radios-compact .radio:has(input:disabled)",
+  ],
 };
 test.afterEach(async ({ page }) => {
   const { pathname } = new URL(page.url(), "http://none");
-  const what = judged[pathname];
-  if (what) await expect(page.locator(what), `${pathname} does not show what its rules are to judge`).toBeVisible();
+  for (const what of judged[pathname] ?? [])
+    await expect(page.locator(what), `${pathname} does not show what its rules are to judge`).toBeVisible();
 });

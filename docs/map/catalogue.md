@@ -225,3 +225,9 @@
 - How does the person get to it? "Button" in the list, then "One sign" in "States".
 - How to try it with Playwright? Open `/parts/button` with `isMobile` and `hasTouch`, press "One more": "One more" is said. "Add a dot" is busy for 2.5 s. See tests/parts.spec.ts.
 - What easily goes wrong? The floor is on what is in the button (base.css), not a `min-width` on it, and counts on the usual side padding: a class with less padding needs its own width, as `.grip` and `.help` have; the sign off the middle, also while busy; a row of small buttons too wide on a phone.
+
+## Choose among short choices in a narrow column
+- What is there? On Radios, the last states "Compact in a narrow column" ("Play through", "Edit position" in 240 px) and "Compact, one switched off" ("Bank transfer" has a broken edge). The states before them are the usual form, with circles.
+- How does the person get to it? "Radios" in the list, then the state in "States".
+- How to try it with Playwright? Open `/parts/radios`, press "Edit position": the ground and edge move to it. Tab reaches the chosen one, arrows choose and pass over one that is off. See tests/radios.spec.ts.
+- What easily goes wrong? A style for the usual input (size, opacity when off) showing the unseen one; words breaking at the largest size and in the round font; more than three choices, which no longer fit a narrow column; the choice is not kept over a reload (the demo saves nothing).

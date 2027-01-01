@@ -118,7 +118,10 @@ const [files, setFiles] = useState<File[]>([]);
   value={split}
   onChoose={setSplit}
 />`,
-    details: ["Given a list of values, disabled switches off just those choices. Say why in words beside the group."],
+    details: [
+      "Given a list of values, disabled switches off just those choices. Say why in words beside the group.",
+      "compact puts two or three choices of one or two words on one line in a narrow column, without circles. Use the usual form, with circles, for everything else: longer words, more choices or a wide place.",
+    ],
   },
   select: {
     code: `<Select

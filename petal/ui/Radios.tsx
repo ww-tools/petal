@@ -13,14 +13,25 @@ interface Props<K extends string> {
   draw?: (value: K) => ReactNode;
   /** `true` switches off the whole group, a list just those choices. */
   disabled?: boolean | readonly K[];
+  /** One row that never wraps, without circles: for two or three short choices in a narrow column. */
+  compact?: boolean;
 }
 
 /** One of a few values, all of them in sight. */
-export function Radios<K extends string>({ label, labelUnseen, words, value, onChoose, draw, disabled }: Props<K>) {
+export function Radios<K extends string>({
+  label,
+  labelUnseen,
+  words,
+  value,
+  onChoose,
+  draw,
+  disabled,
+  compact,
+}: Props<K>) {
   const name = useId();
   const off = typeof disabled === "object" ? disabled : [];
   return (
-    <fieldset className="radios" disabled={disabled === true}>
+    <fieldset className={compact ? "radios radios-compact" : "radios"} disabled={disabled === true}>
       <legend className={labelUnseen ? "unseen" : "small soft"}>{label}</legend>
       <div className="across">
         {(Object.entries(words) as [K, string][]).map(([key, shown]) => (
