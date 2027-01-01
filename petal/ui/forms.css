@@ -262,6 +262,50 @@
 .radios:not(:disabled) .radio input:disabled {
   opacity: 0.55;
 }
+/* Compact: one row of columns. Each is at least a finger wide; short words get their room first, long ones wrap in what
+   is left, and room to spare is shared, so the longer words keep the wider choice. */
+.radios-compact > .across {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(var(--control), auto);
+  align-items: stretch;
+  gap: 2px; /* design: the choices nearly join */
+}
+.radios-compact .radio {
+  position: relative;
+  justify-content: center;
+  padding-inline: var(--s2);
+  text-align: center;
+}
+/* The input lies unseen over its whole choice, and takes the press and the keyboard. Its selector weighs as much as the
+   one above for a choice that is off, which would show it. */
+.radios.radios-compact .radio input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
+}
+/* Around the whole choice, and over the neighbor that comes after it. */
+.radios-compact .radio:has(:focus-visible) {
+  z-index: 1;
+  outline: 2px solid var(--line);
+  outline-offset: 2px;
+}
+.radios-compact:disabled .radio:not(:has(:checked)) {
+  background: var(--field);
+}
+/* With no circle to fade, a broken edge tells that a single choice is off. */
+.radios-compact:not(:disabled) .radio:has(:disabled) {
+  border-style: dashed;
+}
+/* Forced colors drop the ground. */
+@media (forced-colors: active) {
+  .radios-compact .radio:has(:checked) > span {
+    text-decoration: underline;
+  }
+}
 
 /* The name at the left, the value in words at the right. The words' column is as wide as their longest, so no line of
    theirs or of the name comes or goes as the value changes. */

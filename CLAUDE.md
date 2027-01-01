@@ -73,6 +73,7 @@ Notes, not orders that outrank a brief.
 
 - Beside the list of states a column can be as narrow as a phone's (380 px at 1440, wide at 1024), and `.across` wraps a
   fieldset or group whole. Try a state at 390 and 1440.
+- Tests find a demo's group or button by name over the whole page: give a new state words of its own.
 
 ### Colors
 - A variable that names a color with var() (--light-rule) is worked out where it is declared: declare it in the color

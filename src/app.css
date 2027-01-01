@@ -287,3 +287,9 @@ main.page {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* As narrow as a side column of a product, for the compact Radios. */
+.column-240 {
+  width: 240px;
+  max-width: 100%;
+}

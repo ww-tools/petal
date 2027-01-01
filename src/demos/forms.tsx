@@ -283,6 +283,7 @@ const reminded = {
   none: "Donaudampfschifffahrtsgesellschaftskapitänswitwen",
 };
 const ways = { cash: "Cash", transfer: "Bank transfer", card: "Card" };
+const doings = { play: "Play through", edit: "Edit position" };
 const marks = { even: "1 : 1 : 1", shares: "2 : 1 : 1", exact: "12 + 8 + 4" };
 
 export function RadioSets() {
@@ -290,6 +291,8 @@ export function RadioSets() {
   const [drawn, setDrawn] = useState<keyof typeof splits>("shares");
   const [beside, setBeside] = useState<keyof typeof paid>("cash");
   const [way, setWay] = useState<keyof typeof ways>("cash");
+  const [doing, setDoing] = useState<keyof typeof doings>("play");
+  const [paidBy, setPaidBy] = useState<keyof typeof ways>("cash");
   return (
     <>
       <State name="Working">
@@ -322,6 +325,23 @@ export function RadioSets() {
       <State name="Long words">
         <div className="narrow">
           <Radios label="Who is reminded" words={reminded} value="all" onChoose={() => {}} />
+        </div>
+      </State>
+      <State name="Compact in a narrow column" note="With compact, short choices stay on one line, here in 240 px.">
+        <div className="column-240">
+          <Radios label="A press on the board" words={doings} value={doing} onChoose={setDoing} compact />
+        </div>
+      </State>
+      <State name="Compact, one switched off" note="A broken edge marks the choice that cannot be taken.">
+        <div className="column-240">
+          <Radios
+            label="How the share is paid"
+            words={ways}
+            value={paidBy}
+            onChoose={setPaidBy}
+            disabled={["transfer"]}
+            compact
+          />
         </div>
       </State>
     </>
