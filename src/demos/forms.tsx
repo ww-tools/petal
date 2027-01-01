@@ -7,7 +7,7 @@ const repeats = [
   { label: "Just this once", effect: "Only December is added. Next month you add it yourself." },
 ];
 
-function Answers({ save, start }: { save: () => Promise<unknown>; start?: number }) {
+function Answers({ save, start, stacked }: { save: () => Promise<unknown>; start?: number; stacked?: boolean }) {
   const [chosen, setChosen] = useState(start);
   return (
     <Choices
@@ -15,6 +15,7 @@ function Answers({ save, start }: { save: () => Promise<unknown>; start?: number
       choices={repeats}
       recommended={0}
       chosen={chosen}
+      stacked={stacked}
       onChoose={(position) => save().then(() => setChosen(position))}
     />
   );
@@ -30,6 +31,9 @@ export function ChoiceSets() {
       </State>
       <State name="In a wide box" note="Names in one column, effects beside them." wide>
         <Answers save={() => slowly(300)} start={0} />
+      </State>
+      <State name="Stacked in a wide box" note="With stacked, one column at every width." wide>
+        <Answers save={() => slowly(300)} start={0} stacked />
       </State>
       <State name="In a narrow box" note="Each effect stands under its name.">
         <div className="narrow">

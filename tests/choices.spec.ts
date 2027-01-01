@@ -127,3 +127,28 @@ test("the recommended answer stands out and stays readable", async ({ page }) =>
       expect(new Set([chosen, plain, pointed]).size).toBe(3);
     }
 });
+
+test("stacked answers keep each effect below its label in a wide box", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/parts/choices");
+  const set = page.locator("#state-stacked-in-a-wide-box").getByRole("group");
+  await set.evaluate((element) => {
+    (element.parentElement as HTMLElement).style.width = "48rem";
+  });
+  const answers = await places(set);
+  expect(answers.length).toBe(2);
+  for (const { name, effect } of answers) {
+    expect(effect?.left).toBe(name?.left);
+    expect(effect?.top).toBeGreaterThanOrEqual(name?.bottom ?? Number.NaN);
+  }
+  // The first answer is both the recommended and the chosen one: the marks follow its effect, one under the other.
+  const [effect, recommended, chosen] = await set
+    .locator(".choice")
+    .first()
+    .locator(".choice-words > span")
+    .evaluateAll((all) => all.map((part) => part.getBoundingClientRect()));
+  expect(recommended?.left).toBe(effect?.left);
+  expect(chosen?.left).toBe(effect?.left);
+  expect(recommended?.top).toBeGreaterThanOrEqual(effect?.bottom ?? Number.NaN);
+  expect(chosen?.top).toBeGreaterThanOrEqual(recommended?.bottom ?? Number.NaN);
+});
