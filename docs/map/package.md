@@ -47,6 +47,12 @@
 - How to try it with Playwright? Not a page: design/check.test.mjs, or `node petal/design/check.mjs public`.
 - What easily goes wrong? Gradients, shadows, fonts, sparkles and button words are still findings there; a drawing inside code is still held to the colors.
 
+## Show a changing number without it jiggling
+- What is there? `.figures` (petal/base.css), which `table`, `time`, `output`, `progress` and `input[type="number"]` have by themselves: digits of one width, in headings and code too. No screen.
+- How does the person get to it? A product uses one of those elements, or puts the class on its own.
+- How to try it with Playwright? tests/figures.spec.ts builds its own page; /parts/look shows two lines of `.figures` in the chosen font.
+- What easily goes wrong? An element not on that list needs the class; `document.fonts.load` of an Even font gives no face unless the text it is given has digits.
+
 ## Which products have left vendor/petal
 PTL-74 was set to wait for each product's own ticket. Petal's repository cannot see the products, so none of this is checked from here.
 
