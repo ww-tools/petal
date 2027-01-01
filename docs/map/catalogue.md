@@ -231,3 +231,9 @@
 - How does the person get to it? "Radios" in the list, then the state in "States".
 - How to try it with Playwright? Open `/parts/radios`, press "Edit position": the ground and edge move to it. Tab reaches the chosen one, arrows choose and pass over one that is off. See tests/radios.spec.ts.
 - What easily goes wrong? A style for the usual input (size, opacity when off) showing the unseen one; words breaking at the largest size and in the round font; more than three choices, which no longer fit a narrow column; the choice is not kept over a reload (the demo saves nothing).
+
+## Switch between day and lamplight, and see things move
+- What is there? "Day" and "Lamplight" (from 1100 px up in the top bar, else under "Light and colors"): the new light is wiped across from the left, also when switched again before it is through. The parts' other movements are on their own pages (Reveal, Opening, Entrance, Avatars, Carousel, Band, Count).
+- How does the person get to it? Every page.
+- How to try it with Playwright? At 1440 wide with `reducedMotion: "no-preference"`, press "Lamplight" then "Day": `data-light` on <html> ends as `day`. tests/effects.spec.ts stops each movement partway and measures it.
+- What easily goes wrong? Switching back before the page has changed (`shine` in petal/ui/light.ts); a skipped change taking `data-morph` from the next one, which then fades instead of wiping (`morph` in motion.ts); anything still moving with less motion asked for.

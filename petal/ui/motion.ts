@@ -14,6 +14,9 @@ export async function move(element: Element, frames: Keyframe[], ms = 180, delay
   await element.animate(frames, timing).finished.catch(() => undefined);
 }
 
+/** The page's change that was started last. */
+let latest: ViewTransition | undefined;
+
 /**
  * Makes a change to the whole page move from how it was to how it is, where the browser can.
  * `change` has to be complete when it returns (with React: flushSync). `kind` is on <html> meanwhile, for CSS.
@@ -26,8 +29,10 @@ export async function morph(kind: "grow" | "wipe", change: () => void): Promise<
   const root = document.documentElement;
   root.dataset.morph = kind;
   const running = document.startViewTransition(change);
+  latest = running;
   // Skipped, when the next one starts or the window is hidden: the change is made all the same.
   running.ready.catch(() => undefined);
   await running.finished.catch(() => undefined);
-  if (root.dataset.morph === kind) delete root.dataset.morph;
+  // One that was skipped ends while the next one runs, which still needs its kind.
+  if (latest === running) delete root.dataset.morph;
 }

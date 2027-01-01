@@ -82,8 +82,10 @@ Notes, not orders that outrank a brief.
   --soft, and tests/switch.spec.ts measures every set.
 
 ### Light
-- `shine` changes `data-light` a moment later (view transition): a write right after it is undone by it, and a second
-  `shine` back to the light still shown does nothing. main.tsx puts the page right before `followLight` for this.
+- `shine` changes `data-light` a moment later (view transition): a write right after it is undone by it. main.tsx puts
+  the page right before `followLight` for this.
+- A test of a movement stops it from inside the page, armed before the action (`stopAt` in tests/effects.spec.ts): most
+  last 200 ms. What a part ends by a timer (Reveal, Band) also needs `page.clock`.
 
 ### TopBar
 - A second TopBar outside a box that scrolls takes over the page's `--top-bar-height`: give a demo its own box, with `isolation: isolate`, or its bar
