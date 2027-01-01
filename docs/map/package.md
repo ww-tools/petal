@@ -5,6 +5,12 @@
 - How to try it with Playwright? tests/package.spec.ts installs it into an empty product, offline, and opens the page.
 - What easily goes wrong? A new kind of file in petal/ is left out until `SHARED` in tools/package.mjs names it; a part that is not exported from petal/ui/index.ts cannot be imported at all; npm's public registry has another package "petal".
 
+## Read every word in another color set
+- What is there? The sets of `lookChoices.colors` (petal/ui/look.ts), each by day and by lamplight, in petal/tokens.css.
+- How does the person get to it? "Colors" on /parts/look; a product sets `data-colors` on <html> or on a part of a page.
+- How to try it with Playwright? tests/contrast.spec.ts measures the pairs of words and ground in its list; tests/warning.spec.ts the amber words.
+- What easily goes wrong? A changed color is too weak in one set only; a new pair of words and ground that is not added to the list is not measured.
+
 ## Use a helper in a product's own code
 - What is there? Helpers that show nothing, among them `useMatches(query)` and `moved(list, from, to)` (`helpers` in src/catalogue.ts; petal/DESIGN.md, "Shared parts"). No screen.
 - How does the person get to it? A product imports it from "petal".
