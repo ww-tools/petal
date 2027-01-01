@@ -120,7 +120,7 @@ const [files, setFiles] = useState<File[]>([]);
 />`,
     details: [
       "Given a list of values, disabled switches off just those choices. Say why in words beside the group.",
-      "compact puts two or three choices of one or two words on one line in a narrow column, without circles.",
+      "compact puts two or three choices of one or two words on one line in a narrow column, without circles. Use the usual form, with circles, for everything else: longer words, more choices or a wide place.",
     ],
   },
   select: {
